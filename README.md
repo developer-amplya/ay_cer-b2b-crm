@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 <p align="center"><a href="https://www.amplya.es" target="_blank"><img src="https://www.softwaredoit.es/logotipos/amplya.jpg" width="400" alt="Amplya Logo"></a></p>
 <p align="center">
 <a href=""><img src="https://amplya.es/wp-content/uploads/2022/01/instalar-gsbase-para-Linux-1920x960.png" width="250" alt="Build Status"></a>
@@ -49,3 +50,6 @@ Es una aplicación para el uso de un CRM sobre la plataforma ay_Obras desarrolla
 * cat id_ed25519.pub -- visualizamos la clave pública y la copiamos a la Deploy Keys como una nueva con nuestro nombre para asi controlar   accesos
 * git clone git@github.com:developer-amplya/Amplya_CRM.git Amplya_CRM - Así Clonamos el repositorio en el directorio Amplya_CRM o donde queramos
 * A partir de ahora ya podemos usar los comandos git pull y git push
+=======
+# ay-obras-nuvol
+>>>>>>> 74ccba42bffd27c956c8872be29d753c444cf5ff
