@@ -5,9 +5,9 @@
 <a href=""><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="250" alt="Build Status"></a>
 </p>
 
-# Acerca de CRM ay_Obras (Laravel 13)
+# Acerca de ay_obras_nuvol (Laravel 13)
 
-Es una aplicación para el uso de un CRM sobre la plataforma ay_Obras desarrollado en Laravel 11 
+Es una aplicación es un port de ay_obras para que se ejecute en la nube mediante Laravel 13
 
 ## Comandos para Crear el Docker.
 
