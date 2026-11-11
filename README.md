@@ -17,7 +17,7 @@ Es una aplicación para el uso de un CRM sobre la plataforma ay_Obras desarrolla
 
 ### Si utilizamos github
 
-- descomprimir el Archivo "Amplya_CRM_Git.zip"
+- descomprimir el Archivo "ay-obras-nuvol_Git.zip"
 - ~~git pull https://github.com/developer-amplya/Amplya_CRM.git Amplya_CRM -- Necesitas el usuario y password de GitHub~~
 - GitKraken  -- Necesitas el usuario y password de GitHub
 
@@ -52,4 +52,5 @@ Es una aplicación para el uso de un CRM sobre la plataforma ay_Obras desarrolla
 * A partir de ahora ya podemos usar los comandos git pull y git push
 =======
 # ay-obras-nuvol
+Se encuentra en la url de pruebas https://ay-obras-nuvol.amplya-whale.es/
 >>>>>>> 74ccba42bffd27c956c8872be29d753c444cf5ff
