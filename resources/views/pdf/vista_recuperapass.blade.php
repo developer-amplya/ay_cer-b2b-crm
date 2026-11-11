@@ -1,0 +1,1 @@
+<?php echo "Apreciado/a cliente/a, <br><br> le hemos enviado un mail para que pueda restablecer su contraseña.<br><br><br>Reciba un cordial saludo." ?>

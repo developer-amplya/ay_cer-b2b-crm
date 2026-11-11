@@ -1,0 +1,1 @@
+<?php echo "Muy Sres. nuestros, <br><br> adjunto les remitimos documento en pdf.<br><br><br>Reciban un cordial saludo." ?>

@@ -1,0 +1,6 @@
+User-agent: *
+# Directories
+#Disallow:
+
+# Files
+Disallow: /log_app.txt
