@@ -398,3 +398,42 @@ Route::post('/obtener_registros_preguntas_orden/{entidad}/{preguntas}/{orden}/{c
 
 Route::get('email/{html_string}', [enviomailController::class, 'enviar_pdf_email'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 Route::get('/ver_documento/{entidad}/{nombre_archivo}', [gestiondocumentosController::class, 'verDocumento'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+
+
+/**
+ * Rutas adicionales Ventana Artículos (ay_obras_dev_11 - Fase 1 y Fase 2)
+ */
+Route::post('/articulos/historico_ventas/{id}', [articulosController::class, 'obtenerHistoricoVentas'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/articulos/historico_compras/{id}', [articulosController::class, 'obtenerHistoricoCompras'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/articulos/instalaciones_obra/{id}', [articulosController::class, 'obtenerInstalacionesObra'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/articulos/recalcular_descompuesto', [articulosController::class, 'recalcularDescompuesto'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/articulos/documentacion/{id}', [articulosController::class, 'obtenerDocumentacion'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/articulos/guardar_documento', [articulosController::class, 'guardarDocumento'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/articulos/borrar_documento/{doc_id}', [articulosController::class, 'borrarDocumento'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/articulos/imagen/{id}', [articulosController::class, 'obtenerImagen'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/articulos/subir_imagen', [articulosController::class, 'subirImagen'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/articulos/borrar_imagen/{id}', [articulosController::class, 'borrarImagen'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/articulos/duplicar/{id}', [articulosController::class, 'duplicarArticulo'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/articulos/listado', [articulosController::class, 'generarListadoArticulos'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::get('/articulos/plantilla_xlsx', [articulosController::class, 'descargarPlantillaXlsx'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/articulos/importar_xlsx', [articulosController::class, 'importarXlsx'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/articulos/previsualizar_bc3', [articulosController::class, 'previsualizarBc3'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/articulos/importar_bc3', [articulosController::class, 'importarBc3'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+
+/**
+ * Rutas adicionales Ventana Clientes (ay_obras_dev_11)
+ */
+Route::post('/clientes/documentacion/{id}', [clientesController::class, 'obtenerDocumentacion'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/clientes/guardar_documento', [clientesController::class, 'guardarDocumento'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/clientes/borrar_documento/{doc_id}', [clientesController::class, 'borrarDocumento'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/clientes/historico_presup_pedidos/{id}', [clientesController::class, 'obtenerHistoricoPresupPedidos'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/clientes/historico_ventas/{id}', [clientesController::class, 'obtenerHistoricoVentas'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/clientes/lineas_documento/{tipo}/{cod}', [clientesController::class, 'obtenerLineasDocumento'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/clientes/historico_articulos/{id}', [clientesController::class, 'obtenerHistoricoArticulos'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/clientes/obras_asistencias/{id}', [clientesController::class, 'obtenerObrasYAsistencias'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/clientes/crm_visitas/{id}', [clientesController::class, 'obtenerVisitasCrm'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/clientes/calcular_riesgo', [clientesController::class, 'calcularRiesgoCliente'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/clientes/duplicar/{id}', [clientesController::class, 'duplicarCliente'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/clientes/listado', [clientesController::class, 'generarListadoClientes'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::get('/clientes/plantilla_xlsx', [clientesController::class, 'descargarPlantillaXlsx'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/clientes/importar_xlsx', [clientesController::class, 'importarXlsx'])->middleware('auth', 'check.role:admin', 'check.ejercicio');

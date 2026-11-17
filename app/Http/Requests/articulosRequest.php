@@ -31,23 +31,38 @@ class articulosRequest extends FormRequest {
      */
     public function rules() {
         return [
-            //Definimos las validaciones de los campos
-            'AR_GRP' => 'required|string',
-            'AR_FAM' => 'required|string',
-            'AR_PRV' => 'required|string',
-            'AR_DENO' => 'nullable|string',
-            'AR_REF' => 'nullable|string',
-            'AR_BAR' => 'nullable|string',
-            'AR_PST' => 'nullable|string',
+            // Validaciones según ay_obras_dev_11 (articulos_client.py / Dcts articulos.json)
+            'AR_DENO' => 'required|string|max:240',
+            'AR_TIPO' => 'required|in:U,D',
+            'AR_FMV' => 'nullable|string|max:10',
+            'AR_MOD' => 'nullable|string|max:100',
+            'AR_SIT' => 'nullable|string|max:5',
+            'AR_INMO' => 'nullable|string|max:5',
+            'AR_ORI' => 'nullable|string|max:50',
+            'AR_GRP' => 'nullable|string|max:6',
+            'AR_FAM' => 'nullable|string|max:6',
+            'AR_PRV' => 'nullable|string|max:5',
+            'AR_REF' => 'nullable|string|max:45',
+            'AR_BAR' => 'nullable|string|max:30',
+            'AR_PST' => 'nullable|string|max:5',
             'AR_PTA' => 'nullable|numeric',
-            'AR_DTO' => 'nullable|numeric|between:0,99.99',
+            'AR_DTO' => 'nullable|numeric|between:-99.99,99.99',
             'AR_PCO' => 'nullable|numeric',
             'AR_PMC' => 'nullable|numeric',
+            'AR_MAR' => 'nullable|numeric',
             'AR_TIVA' => 'nullable|numeric',
             'AR_PVP' => 'nullable|numeric',
+            'AR_PCOM' => 'nullable|numeric',
             'AR_WEB' => 'nullable|string',
-            'AR_CME' => 'nullable|numeric',
             'AR_DSL' => 'nullable|string'
+        ];
+    }
+
+    public function messages() {
+        return [
+            'AR_DENO.required' => 'La Denominación del artículo es obligatoria.',
+            'AR_TIPO.required' => 'Debe indicar el Tipo de Artículo (Unitario o Descompuesto).',
+            'AR_TIPO.in' => 'El Tipo de Artículo debe ser U (Unitario) o D (Descompuesto).',
         ];
     }
 
