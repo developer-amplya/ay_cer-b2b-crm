@@ -926,7 +926,7 @@
                     <!-- LISTA LD (x=3p, y=1.56, w=55, h=22.78) -->
                     <div class="col-sm-9">
                         <div class="gs-grid-card">
-                            <div class="gs-grid-title">Documentación Asociada al Artículo (Tabla <code>darticulos</code>)</div>
+                            <div class="gs-grid-title">Documentación Asociada al Artículo</div>
                             <table id="tabla_ld_darticulos" class="table table-bordered table-striped table-hover">
                                 <thead>
                                     <tr style="background:#f5f3f0;">
@@ -947,7 +947,7 @@
                     <!-- Botones BD0, BD1, BD2, BD4, BD5 (x=55.75, w=12.5) -->
                     <div class="col-sm-3">
                         <div class="gs-grid-card" style="padding:14px;">
-                            <div class="gs-grid-title">Cargar Documento de PC (BD2)</div>
+                            <div class="gs-grid-title">Cargar Documento de PC</div>
                             <div class="form-group" style="margin:0 0 8px 0;">
                                 <label for="doc_da_deno" style="font-size:12px;">Descripción del Documento:</label>
                                 <input type="text" id="doc_da_deno" class="form-control" maxlength="70" placeholder="Descripción...">
@@ -957,7 +957,7 @@
                                 <input type="file" id="doc_archivo_pc" class="form-control" style="height:auto; padding:4px;">
                             </div>
                             <button type="button" id="btn-bd2-cargar-doc" class="btn btn-primary btn-block">
-                                <i class="glyphicon glyphicon-cloud-upload"></i> BD2: Cargar Documento
+                                <i class="glyphicon glyphicon-cloud-upload"></i> Cargar Documento
                             </button>
                         </div>
                     </div>
@@ -1087,7 +1087,7 @@
                         </div>
 
                         <div class="gs-grid-card">
-                            <div class="gs-grid-title">Histórico por Cliente (LS6)</div>
+                            <div class="gs-grid-title">Histórico por Cliente</div>
                             <div class="table-responsive" style="max-height:160px; overflow-y:auto;">
                                 <table class="table table-bordered table-striped table-condensed">
                                     <thead>
@@ -1109,7 +1109,7 @@
                     <!-- Centro (x=38, w=7): R1 (Estilo), RB3 (Item) -->
                     <div class="col-sm-2">
                         <div class="gs-grid-card">
-                            <div class="gs-grid-title">Item (RB3)</div>
+                            <div class="gs-grid-title">Tipo de Valor</div>
                             <label style="font-weight:500;"><input type="radio" name="rb3_ventas" value="imp" checked onchange="dibujarDiagramaVentas()"> Ventas (€)</label><br>
                             <label style="font-weight:500;"><input type="radio" name="rb3_ventas" value="ben" onchange="dibujarDiagramaVentas()"> Beneficios (€)</label><br>
                             <label style="font-weight:500;"><input type="radio" name="rb3_ventas" value="uds" onchange="dibujarDiagramaVentas()"> Unidades</label>
@@ -1167,7 +1167,7 @@
                     <!-- Centro (x=38.25, w=8.25): RB3C (Item) -->
                     <div class="col-sm-2">
                         <div class="gs-grid-card">
-                            <div class="gs-grid-title">Item (RB3C)</div>
+                            <div class="gs-grid-title">Tipo de Valor</div>
                             <label style="font-weight:500;"><input type="radio" name="rb3_compras" value="imp" checked onchange="dibujarDiagramaCompras()"> Compras (€)</label><br>
                             <label style="font-weight:500;"><input type="radio" name="rb3_compras" value="uds" onchange="dibujarDiagramaCompras()"> Unidades</label>
                         </div>
@@ -1211,8 +1211,8 @@
                  ================================================================= -->
             <div id="tab10" class="tab-pane fade gs-panel-body">
                 <div class="gs-grid-card">
-                    <div class="gs-grid-title">Utilidades de Administración e Informática (P4)</div>
-                    <p class="text-muted">Herramientas de mantenimiento global sobre la base de datos de Partidas y Unitarios (<code>ay_obras</code>):</p>
+                    <div class="gs-grid-title">Utilidades de Administración e Informática</div>
+                    <p class="text-muted">Herramientas de mantenimiento global sobre la base de datos de Partidas y Unitarios:</p>
                     <div class="row" style="margin-top:12px;">
                         <div class="col-sm-4">
                             <button type="button" class="btn btn-default btn-block" onclick="ejecutarRecalculoDescompuesto('coste_unitarios')">
@@ -2281,18 +2281,18 @@ if (session()->get('accion')) {
             <div class="modal-header" style="background:#fff7ed; border-bottom:2px solid #fed7aa;">
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
                 <h3 class="modal-title" style="color:#9a3412; font-size:17px; font-weight:700;">
-                    <i class="glyphicon glyphicon-list-alt"></i> Listados e Informes de Partidas y Artículos (<code>gsImp</code>)
+                    <i class="glyphicon glyphicon-list-alt"></i> Listados e Informes de Partidas y Artículos
                 </h3>
             </div>
             <div class="modal-body">
                 <div class="row" style="margin-bottom:10px;">
                     <div class="col-sm-4">
-                        <label style="font-size:12px; font-weight:600;">Seleccionar Informe (<code>a_SEL_INFO</code>):</label>
+                        <label style="font-size:12px; font-weight:600;">Seleccionar Informe:</label>
                         <select id="lis_tipo_informe" class="form-control">
-                            <option value="ar_lis1">ar_lis1 — Listado de Partidas (Código, Grupo, Familia, Descripción, PVP)</option>
-                            <option value="ar_lis3">ar_lis3 — Listado de Partidas CSV / Completo (12 columnas)</option>
-                            <option value="ar_lis2">ar_lis2 — Listado de Inmovilizado en Obra</option>
-                            <option value="ar_inf1">ar_inf1 — Listado de Inventario y Valoración de Stock</option>
+                            <option value="ar_lis1">Listado de Partidas (Código, Grupo, Familia, Descripción, PVP)</option>
+                            <option value="ar_lis3">Listado de Partidas CSV / Completo (12 columnas)</option>
+                            <option value="ar_lis2">Listado de Inmovilizado en Obra</option>
+                            <option value="ar_inf1">Listado de Inventario y Valoración de Stock</option>
                         </select>
                     </div>
                     <div class="col-sm-2">
@@ -2323,15 +2323,15 @@ if (session()->get('accion')) {
 
                 <div class="row" style="margin-bottom:12px;">
                     <div class="col-sm-2">
-                        <label style="font-size:12px; font-weight:600;">Grupo (<code>AR_GRP</code>):</label>
+                        <label style="font-size:12px; font-weight:600;">Grupo:</label>
                         <input type="text" id="lis_grupo" class="form-control" placeholder="Ej: 01">
                     </div>
                     <div class="col-sm-2">
-                        <label style="font-size:12px; font-weight:600;">Familia (<code>AR_FAM</code>):</label>
+                        <label style="font-size:12px; font-weight:600;">Familia:</label>
                         <input type="text" id="lis_familia" class="form-control" placeholder="Ej: 0101">
                     </div>
                     <div class="col-sm-2">
-                        <label style="font-size:12px; font-weight:600;">Proveedor (<code>AR_PRV</code>):</label>
+                        <label style="font-size:12px; font-weight:600;">Proveedor:</label>
                         <input type="text" id="lis_prv" class="form-control" placeholder="Ej: 00001">
                     </div>
                     <div class="col-sm-3">
@@ -2393,12 +2393,12 @@ if (session()->get('accion')) {
                     </div>
                     <div class="col-sm-3" style="padding-top:22px;">
                         <label style="cursor:pointer; font-weight:600; font-size:12.5px;" title="Marca este check para que el motor de creación no busque partidas similares al crear las importadas">
-                            <input type="checkbox" id="bc3_c2_no_corresp" checked> No correspondencia (<code>C2</code>)
+                            <input type="checkbox" id="bc3_c2_no_corresp" checked> No correspondencia
                         </label>
                     </div>
                     <div class="col-sm-3" style="padding-top:18px; text-align:right;">
                         <button type="button" id="btn-b3-analizar-bc3" class="btn btn-primary btn-block" onclick="cargarYPrevisualizarBc3()">
-                            <i class="glyphicon glyphicon-folder-open"></i> B3: Abrir y Analizar BC3
+                            <i class="glyphicon glyphicon-folder-open"></i> Abrir y Analizar BC3
                         </button>
                     </div>
                 </div>
@@ -2410,14 +2410,14 @@ if (session()->get('accion')) {
                         <table class="table table-bordered table-condensed table-hover" style="margin-bottom:0;">
                             <thead>
                                 <tr style="background:#f5f3f0;">
-                                    <th style="width:15%;">Cd. Capítulo (BC3)</th>
+                                    <th style="width:15%;">Cd. Capítulo</th>
                                     <th style="width:50%;">Capítulo a Importar</th>
                                     <th style="width:15%; text-align:center;">Nº Partidas</th>
                                     <th style="width:20%;">Estado / Correspondencia</th>
                                 </tr>
                             </thead>
                             <tbody id="tbody_bc3_g1_capitulos">
-                                <tr><td colspan="4" class="text-center text-muted">Seleccione un fichero .bc3 y pulse "B3: Abrir y Analizar BC3"</td></tr>
+                                <tr><td colspan="4" class="text-center text-muted">Seleccione un fichero .bc3 y pulse "Abrir y Analizar BC3"</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -2470,22 +2470,22 @@ if (session()->get('accion')) {
 
                 <!-- Opciones de dl-info_importa_bc3.json (Proveedor, Grupo, Familia, R1 Creación descompuestos, C1 Crear capítulos) -->
                 <div style="background:#fff7ed; border:1px solid #fed7aa; border-radius:6px; padding:10px 14px;">
-                    <strong style="color:#9a3412; display:block; margin-bottom:8px;">Parámetros de Alta en Base de Datos (<code>dl-info_importa_bc3</code>):</strong>
+                    <strong style="color:#9a3412; display:block; margin-bottom:8px;">Parámetros de Alta en Base de Datos:</strong>
                     <div class="row">
                         <div class="col-sm-2">
-                            <label style="font-size:12px;">Cod. Proveedor (<code>CDPRV</code>):</label>
+                            <label style="font-size:12px;">Cod. Proveedor:</label>
                             <input type="text" id="bc3_cdprv" class="form-control" value="00000" maxlength="5">
                         </div>
                         <div class="col-sm-2">
-                            <label style="font-size:12px;">Cod. Grupo (<code>CDGRP</code>):</label>
+                            <label style="font-size:12px;">Cod. Grupo:</label>
                             <input type="text" id="bc3_cdgrp" class="form-control" value="00" maxlength="2">
                         </div>
                         <div class="col-sm-2">
-                            <label style="font-size:12px;">Cod. Familia (<code>CDFAM</code>):</label>
+                            <label style="font-size:12px;">Cod. Familia:</label>
                             <input type="text" id="bc3_cdfam" class="form-control" value="0000" maxlength="4">
                         </div>
                         <div class="col-sm-4">
-                            <label style="font-size:12px; display:block;">Creación descompuestos (<code>R1</code>):</label>
+                            <label style="font-size:12px; display:block;">Creación descompuestos:</label>
                             <label style="font-weight:500; font-size:12px; margin-right:10px;">
                                 <input type="radio" name="bc3_r1_unitarios" value="0" checked> Usar comodín (000000)
                             </label>
@@ -2495,16 +2495,16 @@ if (session()->get('accion')) {
                         </div>
                         <div class="col-sm-2" style="padding-top:18px;">
                             <label style="font-weight:600; font-size:12px; cursor:pointer;">
-                                <input type="checkbox" id="bc3_c1_capitulos" checked> Crear capítulos (<code>C1</code>)
+                                <input type="checkbox" id="bc3_c1_capitulos" checked> Crear capítulos
                             </label>
                         </div>
                     </div>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-default" data-dismiss="modal">BTC: Cancelar</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
                 <button type="button" id="btn-bta-importar-bc3" class="btn btn-primary" onclick="ejecutarImportacionBc3()">
-                    <i class="glyphicon glyphicon-ok"></i> BTA: Importar Partidas del BC3
+                    <i class="glyphicon glyphicon-ok"></i> Importar Partidas del BC3
                 </button>
             </div>
         </div>
@@ -2520,7 +2520,7 @@ if (session()->get('accion')) {
             <div class="modal-header" style="background:#f0fdf4; border-bottom:2px solid #86efac;">
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
                 <h3 class="modal-title" style="color:#166534; font-size:17px; font-weight:700;">
-                    <i class="glyphicon glyphicon-file"></i> Importar Partidas según plantilla (<code>ws-import-xlsx</code>)
+                    <i class="glyphicon glyphicon-file"></i> Importar Partidas desde Plantilla Excel
                 </h3>
             </div>
             <div class="modal-body">
@@ -2542,7 +2542,7 @@ if (session()->get('accion')) {
                     <div class="col-sm-4" style="padding-top:20px; text-align:right;">
                         <!-- Botón B2: Descargar Plantilla -->
                         <a href="/articulos/plantilla_xlsx" class="btn btn-success" title="Descargar Plantilla para la Importación">
-                            <i class="glyphicon glyphicon-download-alt"></i> B2: Descargar Plantilla (.xlsx)
+                            <i class="glyphicon glyphicon-download-alt"></i> Descargar Plantilla (.xlsx)
                         </a>
                     </div>
                 </div>
@@ -2555,23 +2555,23 @@ if (session()->get('accion')) {
                         <table class="table table-bordered table-striped table-condensed" style="font-size:11.5px;">
                             <thead>
                                 <tr style="background:#f5f3f0;">
-                                    <th>Código (0)</th>
-                                    <th>AR_DENO</th>
-                                    <th>AR_TIPO</th>
-                                    <th>AR_PST</th>
-                                    <th>AR_TIVA</th>
-                                    <th>AR_FMV</th>
-                                    <th>AR_REF</th>
-                                    <th>AR_MOD</th>
-                                    <th>AR_PRV</th>
-                                    <th>AR_GRP</th>
-                                    <th>AR_FAM</th>
-                                    <th>AR_PTA</th>
-                                    <th>AR_DTO</th>
-                                    <th>AR_PCO</th>
-                                    <th>AR_MAR</th>
-                                    <th>AR_PVP</th>
-                                    <th>AR_DSL</th>
+                                    <th>Código</th>
+                                    <th>Denominación</th>
+                                    <th>Tipo</th>
+                                    <th>P. Stock</th>
+                                    <th>Tipo IVA</th>
+                                    <th>Fecha Mod.</th>
+                                    <th>Referencia</th>
+                                    <th>Modelo</th>
+                                    <th>Proveedor</th>
+                                    <th>Grupo</th>
+                                    <th>Familia</th>
+                                    <th>Precio Tarifa</th>
+                                    <th>% Dto.</th>
+                                    <th>Precio Coste</th>
+                                    <th>% Margen</th>
+                                    <th>PVP</th>
+                                    <th>Texto Largo</th>
                                 </tr>
                             </thead>
                             <tbody id="tbody_preview_xlsx">
@@ -2582,9 +2582,9 @@ if (session()->get('accion')) {
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-default" data-dismiss="modal">BTX: Salir</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>
                 <button type="button" id="btn-b1-importar-xlsx" class="btn btn-primary" onclick="ejecutarImportacionXlsx()">
-                    <i class="glyphicon glyphicon-cloud-upload"></i> B1: Import Xlsx
+                    <i class="glyphicon glyphicon-cloud-upload"></i> Importar Excel
                 </button>
             </div>
         </div>

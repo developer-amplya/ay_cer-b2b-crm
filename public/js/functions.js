@@ -139,147 +139,345 @@ function obtenerTodosRegistros(entidad, campos_a_mostrar, callback, argumentos, 
 
 /**
  * +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
- * @name crearListaFiltrada
- * @param {object} registros Resultado de la búsqueda
- * @param {string} campos_a_mostrar Campos que se mostrarán en la lista
- * @returns {undefined}
- * @description Función que crea la lista de resultados de la búsqueda
+ * Motor de Búsqueda y Paginación en Memoria de Alto Rendimiento (BusquedaEngine)
+ * +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ * Procesa instantáneamente miles de registros sin bloquear el navegador,
+ * renderizando progresivamente sólo la página visible en el DOM.
  */
-function crearListaFiltrada(registros, campos_a_mostrar, campos_cabecera) {
+window.BusquedaEngine = {
+    todos: [],
+    filtrados: [],
+    campos: [],
+    cabeceras: [],
+    pagina: 1,
+    porPagina: 25,
+    colOrden: null,
+    ordenAsc: true,
+    termino: '',
 
-    ////console.log((('@crearListaFiltrada');
-    var html = '';
-    var campos_a_mostrar = campos_a_mostrar.split(',');
-    var campos_filtrar = sessionStorage.campos_filtrar.split(',');
-    var campos_filtrar_nombre =sessionStorage.campos_filtrar_nombre.split(',');
+    init: function(registros, campos_a_mostrar, campos_cabecera) {
+        if (!registros) {
+            this.todos = [];
+        } else if (Array.isArray(registros)) {
+            this.todos = registros;
+        } else if (typeof registros === 'object') {
+            this.todos = [registros];
+        } else {
+            this.todos = [];
+        }
 
-    /*if(campos_a_mostrar.indexOf('PG_NMBA') !== -1){
-        ////console.log((('Cambiar title del dialogo de busqueda');
-        //document.getElementById('titulo_busqueda').textContent = 'Previsión de Pagos';
-        $('#titulo_busqueda').text('Previsión de Pagos');
-    }*/
-    var html_new='        var filtros = [\n' +
-        '            { id: 1, name: "Pais2" },\n' +
-        '            { id: 2, name: "Forma de Pago" }\n' +
-        '        ];';
-    html_new=' var filtros =[';
-    //var campos_cabecera_new = campos_cabecera.split(',');
-    var campos_cabecera_new = campos_cabecera;
-    var campos_cabecera_new2 = campos_cabecera_new+','+campos_filtrar_nombre;
-    var campos_cabecera_new2 =campos_cabecera_new2.split(',');
+        this.filtrados = this.todos.slice();
+        this.campos = Array.isArray(campos_a_mostrar) ? campos_a_mostrar : (campos_a_mostrar ? String(campos_a_mostrar).split(',') : []);
+        this.cabeceras = Array.isArray(campos_cabecera) ? campos_cabecera : (campos_cabecera ? String(campos_cabecera).split(',') : []);
+        this.pagina = 1;
+        this.colOrden = null;
+        this.ordenAsc = true;
+        this.termino = '';
 
-    var campos_a_mostrar_new= campos_a_mostrar+','+campos_filtrar;
-    var campos_a_mostrar_new =campos_a_mostrar_new.split(',');
+        // Respetar selección actual de registros por página si existe
+        var rppVal = parseInt($('#busqueda-por-pagina').val(), 10);
+        if (!isNaN(rppVal) && rppVal > 0) {
+            this.porPagina = rppVal;
+        }
 
-    console.log(campos_cabecera_new2,campos_a_mostrar_new);
-    for (j = 0; j < campos_cabecera_new2.length; j++) {
-        html_new += '{id:"'+campos_a_mostrar_new[j].trim()+'",name:"'+ campos_cabecera_new2[j].trim() + '"},\n';
-    }
-    html_new+='];';
-    var campos_cabecera_new2 =campos_cabecera_new2+"";
-    var campos_a_mostrar_new =campos_a_mostrar_new+"";
-    html_new+=' var campos_cabecera_new='+JSON.stringify(campos_cabecera_new)+';';
-    html_new+=' var campos_a_mostrar_new=\"'+(campos_a_mostrar)+'\";';
-    $('#datos-filtro').html('<script> '+html_new+'</script>');
+        // Limpiar campo de búsqueda visual
+        $('.search').val('');
+        $('.btn-clear-search').hide();
 
-    if (campos_cabecera !== undefined) {
-        var campos_cabecera = campos_cabecera.split(',');
-        html += '<tr>';
-        //html += '<thead>';
-        //data-sort="'+campos_a_mostrar[j]+' "
-        //Construimos la cabecera con las columnas del listado
-        for (j = 0; j < campos_cabecera.length; j++) {
-            html += ' <th class="sort" data-sort="' + campos_a_mostrar[j].trim() + '">' + campos_cabecera[j] + '</th>';
+        // Renderizar cabeceras con indicadores de ordenación
+        this.renderCabeceras();
+
+        // Renderizar inmediatamente la primera página visible
+        this.renderPagina();
+
+        // Actualizar badge con el total de registros encontrados
+        var total = this.todos.length;
+        if (total > 0) {
+            $('#badge-contador-busqueda').text(total.toLocaleString('es-ES') + ' registros').show();
+        } else {
+            $('#badge-contador-busqueda').hide();
+        }
+
+        // Ocultar indicador de carga
+        $('#loading-spinner').hide();
+    },
+
+    renderCabeceras: function() {
+        var html = '<tr>';
+        for (var j = 0; j < this.cabeceras.length; j++) {
+            var colId = this.campos[j] ? this.campos[j].trim() : '';
+            var colNombre = this.cabeceras[j] ? this.cabeceras[j].trim() : colId;
+            html += '<th class="sort" data-sort="' + colId + '" title="Clic para ordenar por ' + colNombre + '" style="cursor: pointer; user-select: none;">'
+                + colNombre + ' <span class="sort-icon glyphicon glyphicon-sort" style="font-size: 11px; opacity: 0.55; margin-left: 5px;"></span></th>';
         }
         html += '</tr>';
         $('thead.list-header').html(html);
-        html = '';
-    }
+    },
 
-   //console.log(registros);
-    if (Array.isArray(registros)) {
-        for (i = 0; i < registros.length; i++) {
-            html += '<tr>';
+    renderPagina: function() {
+        var total = this.filtrados.length;
+        var totalPaginas = Math.max(1, Math.ceil(total / this.porPagina));
+        if (this.pagina > totalPaginas) this.pagina = totalPaginas;
+        if (this.pagina < 1) this.pagina = 1;
 
-            for (j = 0; j < campos_a_mostrar.length; j++) {
+        var inicio = (this.pagina - 1) * this.porPagina;
+        var fin = Math.min(inicio + this.porPagina, total);
+        var items = this.filtrados.slice(inicio, fin);
 
-                var campo = 'registros[' + i + '].' + campos_a_mostrar[j];
-                //html += '<td class="registro" data-id-registro="' + (("id" in registros[i]) ? registros[i].id : registros[i][campos_a_mostrar[0]]) + '" data-id-campo="' + (("id" in registros[i]) ? "id" : campos_a_mostrar[0]) + '"> ' + eval(campo) + '</td>';
-                html += '<td class="' + campos_a_mostrar[j].trim() + ' registro" data-id-registro="' + (("id" in registros[i]) ? registros[i].id : registros[i][campos_a_mostrar[0]]) + '" data-id-campo="' + campos_a_mostrar[j].trim() + '"> ' + (j === 0 ? '<a href="#" class="fake-tabindex">' : '') + eval(campo) + (j === 0 ? '</a>' : '') + '</td>';
+        var tbodyHtml = '';
+        var campos = this.campos;
+        var primerCampo = campos.length > 0 ? campos[0].trim() : 'id';
 
+        for (var i = 0; i < items.length; i++) {
+            var item = items[i];
+            if (!item) continue;
+            var idRegistro = ("id" in item && item.id !== undefined && item.id !== null && item.id !== '') ? item.id : (item[primerCampo] !== undefined ? item[primerCampo] : '');
+
+            tbodyHtml += '<tr>';
+            for (var j = 0; j < campos.length; j++) {
+                var campo = campos[j].trim();
+                var valor = (item[campo] !== undefined && item[campo] !== null) ? item[campo] : '';
+                var displayVal = (typeof valor === 'object') ? JSON.stringify(valor) : valor;
+                var safeTitle = String(displayVal).replace(/"/g, '&quot;');
+                var isFirst = (j === 0);
+
+                tbodyHtml += '<td class="' + campo + ' registro" data-id-registro="' + idRegistro + '" data-id-campo="' + campo + '" title="' + safeTitle + '">';
+                if (isFirst) {
+                    tbodyHtml += '<a href="#" class="fake-tabindex" style="font-weight:700; color:#ea580c; text-decoration:none;">' + displayVal + '</a>';
+                } else {
+                    tbodyHtml += displayVal;
+                }
+                tbodyHtml += '</td>';
             }
-            //html += '<td class="registro" data-id-registro="' + registros[i].id + '"></td>';
-            //Si el registro con tiene la propiedad 'id', ésta se establace como data-id, en caso contrario, se establece el primer campo a mostrar (que será: idBajaEntidad, idCategoriaEmpleado, etc.)
-            //////console.log(((registros[i][campos_a_mostrar[0]]);
-            //html += '<td class="registro" data-id-registro="' + (("id" in registros[i]) ? registros[i].id : registros[i][campos_a_mostrar[0]]) + '" data-id-campo="' + (("id" in registros[i]) ? "id" : campos_a_mostrar[0]) + '"><i class="glyphicon glyphicon-ok-sign"></i></td>';
-
-            html += '</tr>';
+            tbodyHtml += '</tr>';
         }
-    } else {
-        html += '<tr>';
 
-        for (j = 0; j < campos_a_mostrar.length; j++) {
-
-            var campo = 'registros.' + campos_a_mostrar[j];
-            //html += '<td class="' + campos_a_mostrar[j] + '"> ' + eval(campo) + '</td>';
-            html += '<td class="registro" data-id-registro="' + (("id" in registros) ? registros.id : registros[campos_a_mostrar[0]]) + '" data-id-campo="' + (("id" in registros) ? "id" : campos_a_mostrar[0]) + '"> ' + eval(campo) + '</td>';
+        if (total === 0) {
+            tbodyHtml = '<tr><td colspan="' + Math.max(1, campos.length) + '" class="text-center text-muted" style="padding: 35px 20px; font-size: 13.5px;"><i class="glyphicon glyphicon-info-sign" style="font-size:18px; display:block; margin-bottom:8px; color:#94a3b8;"></i>No se han encontrado registros coincidentes con los criterios de búsqueda.</td></tr>';
         }
-        //html += '<td class="registro" data-id-registro="' + registros.id + '"></td>';
-        //Si el registro con tiene la propiedad 'id', ésta se establace como data-id, en caso contrario, se establece el primer campo a mostrar (que será: idBajaEntidad, idCategoriaEmpleado, etc.)
-        //////console.log(((registros[campos_a_mostrar[0]]);
-        //html += '<td class="registro" data-id-registro="' + (("id" in registros) ? registros.id : registros[campos_a_mostrar[0]]) + '" data-id-campo="' + (("id" in registros) ? "id" : campos_a_mostrar[0]) + '"><i class="glyphicon glyphicon-ok-sign"></i></td>';
 
-        html += '</tr>';
+        $('tbody.list').html(tbodyHtml);
 
+        // Actualizar información textual de paginación
+        if (total > 0) {
+            $('#busqueda-info').html('Mostrando <strong>' + (inicio + 1).toLocaleString('es-ES') + '</strong> a <strong>' + fin.toLocaleString('es-ES') + '</strong> de <strong>' + total.toLocaleString('es-ES') + '</strong> registros (Pág. ' + this.pagina + ' de ' + totalPaginas + ')');
+        } else {
+            $('#busqueda-info').html('<strong>0</strong> registros encontrados');
+        }
+
+        // Renderizar controles de paginación inteligentes
+        this.renderPaginacion(totalPaginas);
+
+        // Desplazar contenedor al inicio
+        var $contenedor = $('.tabla-busqueda-container');
+        if ($contenedor.length) {
+            $contenedor.scrollTop(0);
+        }
+    },
+
+    renderPaginacion: function(totalPaginas) {
+        var $pag = $('#busqueda-paginacion');
+        if (!$pag.length) {
+            $pag = $('.pagination');
+        }
+        $pag.empty();
+
+        if (totalPaginas <= 1) {
+            $('#busqueda-jump-wrap').hide();
+            return;
+        }
+
+        $('#busqueda-jump-wrap').show();
+        $('#jump-page-input').attr('max', totalPaginas).val(this.pagina);
+
+        var pagActual = this.pagina;
+        var html = '';
+
+        // Botón Primera y Anterior
+        if (pagActual > 1) {
+            html += '<li><a href="#" data-page="1" title="Primera página">&laquo; Primera</a></li>';
+            html += '<li><a href="#" data-page="' + (pagActual - 1) + '" title="Página anterior">&lsaquo;</a></li>';
+        } else {
+            html += '<li class="disabled"><span>&laquo; Primera</span></li>';
+            html += '<li class="disabled"><span>&lsaquo;</span></li>';
+        }
+
+        // Ventana inteligente de números de página (actual +/- 2)
+        var radio = 2;
+        var inicio = Math.max(1, pagActual - radio);
+        var fin = Math.min(totalPaginas, pagActual + radio);
+
+        if (inicio > 1) {
+            html += '<li><a href="#" data-page="1">1</a></li>';
+            if (inicio > 2) {
+                html += '<li class="disabled"><span>...</span></li>';
+            }
+        }
+
+        for (var p = inicio; p <= fin; p++) {
+            if (p === pagActual) {
+                html += '<li class="active"><span>' + p + '</span></li>';
+            } else {
+                html += '<li><a href="#" data-page="' + p + '">' + p + '</a></li>';
+            }
+        }
+
+        if (fin < totalPaginas) {
+            if (fin < totalPaginas - 1) {
+                html += '<li class="disabled"><span>...</span></li>';
+            }
+            html += '<li><a href="#" data-page="' + totalPaginas + '">' + totalPaginas + '</a></li>';
+        }
+
+        // Botón Siguiente y Última
+        if (pagActual < totalPaginas) {
+            html += '<li><a href="#" data-page="' + (pagActual + 1) + '" title="Página siguiente">&rsaquo;</a></li>';
+            html += '<li><a href="#" data-page="' + totalPaginas + '" title="Última página">Última &raquo;</a></li>';
+        } else {
+            html += '<li class="disabled"><span>&rsaquo;</span></li>';
+            html += '<li class="disabled"><span>Última &raquo;</span></li>';
+        }
+
+        $pag.html(html);
+    },
+
+    buscar: function(termino) {
+        this.termino = $.trim(termino).toLowerCase();
+        if (this.termino === '') {
+            this.filtrados = this.todos.slice();
+            $('.btn-clear-search').hide();
+        } else {
+            $('.btn-clear-search').show();
+            var term = this.termino;
+            var campos = this.campos;
+            this.filtrados = this.todos.filter(function(item) {
+                if (!item) return false;
+                for (var j = 0; j < campos.length; j++) {
+                    var val = item[campos[j].trim()];
+                    if (val !== undefined && val !== null && String(val).toLowerCase().indexOf(term) !== -1) {
+                        return true;
+                    }
+                }
+                return false;
+            });
+        }
+
+        // Preservar ordenación activa
+        if (this.colOrden) {
+            this.aplicarOrden();
+        }
+
+        this.pagina = 1;
+        this.renderPagina();
+    },
+
+    ordenar: function(col) {
+        if (!col) return;
+        if (this.colOrden === col) {
+            this.ordenAsc = !this.ordenAsc;
+        } else {
+            this.colOrden = col;
+            this.ordenAsc = true;
+        }
+
+        this.aplicarOrden();
+        this.pagina = 1;
+        this.renderPagina();
+
+        // Actualizar visualmente iconos de cabecera
+        var asc = this.ordenAsc;
+        $('thead.list-header th').each(function() {
+            var $th = $(this);
+            var $icon = $th.find('.sort-icon');
+            if ($th.data('sort') === col) {
+                $icon.removeClass('glyphicon-sort glyphicon-sort-by-attributes glyphicon-sort-by-attributes-alt')
+                     .addClass(asc ? 'glyphicon-sort-by-attributes' : 'glyphicon-sort-by-attributes-alt')
+                     .css({ opacity: 1, color: '#facc15' });
+            } else {
+                $icon.removeClass('glyphicon-sort-by-attributes glyphicon-sort-by-attributes-alt')
+                     .addClass('glyphicon-sort')
+                     .css({ opacity: 0.5, color: '' });
+            }
+        });
+    },
+
+    aplicarOrden: function() {
+        var col = this.colOrden;
+        var asc = this.ordenAsc;
+        if (!col) return;
+
+        this.filtrados.sort(function(a, b) {
+            var va = (a && a[col] !== undefined && a[col] !== null) ? a[col] : '';
+            var vb = (b && b[col] !== undefined && b[col] !== null) ? b[col] : '';
+
+            var na = parseFloat(va);
+            var nb = parseFloat(vb);
+            var esNumA = !isNaN(na) && String(na) === String(va).trim();
+            var esNumB = !isNaN(nb) && String(nb) === String(vb).trim();
+
+            if (esNumA && esNumB) {
+                return asc ? (na - nb) : (nb - na);
+            }
+
+            return asc ? String(va).localeCompare(String(vb), 'es', { numeric: true, sensitivity: 'base' })
+                       : String(vb).localeCompare(String(va), 'es', { numeric: true, sensitivity: 'base' });
+        });
+    },
+
+    irAPagina: function(p) {
+        var pag = parseInt(p, 10);
+        if (isNaN(pag)) return;
+        this.pagina = pag;
+        this.renderPagina();
     }
-    //
+};
 
+/**
+ * +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ * @name crearListaFiltrada
+ * @param {object} registros Resultado de la búsqueda
+ * @param {string} campos_a_mostrar Campos que se mostrarán en la lista
+ * @param {string} campos_cabecera Títulos de columna
+ * @returns {undefined}
+ * @description Función que inicializa el listado de resultados con renderizado progresivo inmediato.
+ */
+function crearListaFiltrada(registros, campos_a_mostrar, campos_cabecera) {
+    var campos_a_mostrar_arr = (typeof campos_a_mostrar === 'string') ? campos_a_mostrar.split(',') : campos_a_mostrar;
+    var campos_filtrar = (sessionStorage.campos_filtrar || '').split(',').filter(Boolean);
+    var campos_filtrar_nombre = (sessionStorage.campos_filtrar_nombre || '').split(',').filter(Boolean);
 
-    // escribimos la lista en el DOM
-    $('tbody.list').html(html);
+    // Preparar configuración de filtros para la ventana modal de filtros
+    var html_new = ' var filtros =[';
+    var campos_cabecera_new = campos_cabecera;
+    var campos_cabecera_new2 = campos_cabecera_new + (campos_filtrar_nombre.length ? ',' + campos_filtrar_nombre.join(',') : '');
+    var campos_cabecera_new2 = campos_cabecera_new2.split(',');
 
-    // llamamos a la clase que filtrará la lista
-    filtrarLista(campos_a_mostrar);
+    var campos_a_mostrar_new = (Array.isArray(campos_a_mostrar_arr) ? campos_a_mostrar_arr.join(',') : campos_a_mostrar) + (campos_filtrar.length ? ',' + campos_filtrar.join(',') : '');
+    var campos_a_mostrar_new = campos_a_mostrar_new.split(',');
+
+    for (var j = 0; j < campos_cabecera_new2.length; j++) {
+        if (campos_a_mostrar_new[j] && campos_cabecera_new2[j]) {
+            html_new += '{id:"' + campos_a_mostrar_new[j].trim() + '",name:"' + campos_cabecera_new2[j].trim() + '"},\n';
+        }
+    }
+    html_new += '];';
+    html_new += ' var campos_cabecera_new=' + JSON.stringify(campos_cabecera_new) + ';';
+    html_new += ' var campos_a_mostrar_new=\"' + (Array.isArray(campos_a_mostrar_arr) ? campos_a_mostrar_arr.join(',') : campos_a_mostrar) + '\";';
+    $('#datos-filtro').html('<script> ' + html_new + '</script>');
+
+    // Inicializar el motor de búsqueda en memoria
+    window.BusquedaEngine.init(registros, campos_a_mostrar_arr, campos_cabecera);
 }
 
 /**
  * +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
  * @name filtrarLista
- * @param {array} campos_a_mostrar
- * @returns {undefined}
- * @description Esta función convierte la lista en una instancia de la clase List,
- * lo que nos permitirá filtrar dicha lista
- */
-/*function filtrarLista(campos_a_mostrar) {
-
- ////console.log((('@filtrarLista');
-
- var options = {
- valueNames: campos_a_mostrar,
- page: 10,
- plugins: [
- ListPagination({})
- ]
- };
- ////console.log(((options);
- var listaBusqueda = new List('buscador', options);
- }
+ * @description Mantenida por compatibilidad con código legado.
  */
 function filtrarLista(campos_a_mostrar) {
-
-    ////console.log((('@filtrarLista');
-
-    var options = {
-        valueNames: campos_a_mostrar,
-        page: 10,
-        pagination: [{
-            name: "pagination",
-            paginationClass: "pagination",
-            outerWindow: 5
-        }]
-    };
-    ////console.log(((options);
-    var listaBusqueda = new List('buscador', options);
+    if (window.BusquedaEngine && window.BusquedaEngine.renderPagina) {
+        window.BusquedaEngine.renderPagina();
+    }
 }
 
 
@@ -342,329 +540,216 @@ function escribirDatos(registro, entidad) {
 
     // estos datos se toman del campo hidden
     //Campos texto
-    ////console.log((('@escribirDatos');
-    ////console.log(((entidad);
-    ////console.log(((registro);
-
     var campos_ajenas = [];
     var ls_ajenas = $("input[data-entidad='" + entidad + "']").data('campos-ajenas');
-    if (ls_ajenas != "") {
+    if (ls_ajenas && typeof ls_ajenas === 'string' && ls_ajenas.trim() !== "") {
         campos_ajenas = ls_ajenas.split(',');
     }
 
     var campos = [];
     var ls_campos = $("input[data-entidad='" + entidad + "']").data('campos');
-    if (ls_campos != "") {
+    if (ls_campos && typeof ls_campos === 'string' && ls_campos.trim() !== "") {
         campos = ls_campos.split(',');
     }
 
     //Campos booleanos
     var campos_boleanos = [];
     var ls_boleanos = $("input[data-entidad='" + entidad + "']").data('campos-boleanos');
-    if (ls_boleanos != "") {
+    if (ls_boleanos && typeof ls_boleanos === 'string' && ls_boleanos.trim() !== "") {
         campos_boleanos = ls_boleanos.split(',');
     }
 
     //MC - 28/02/2017 - Campos select
     var campos_select = [];
     var ls_select = $("input[data-entidad='" + entidad + "']").data('campos-select');
-    if (ls_select != "") {
+    if (ls_select && typeof ls_select === 'string' && ls_select.trim() !== "") {
         campos_select = ls_select.split(',');
     }
 
     //MC - 16/03/2017 - campos grid
     var campos_grid = [];
     var ls_grid = $("input[data-entidad='" + entidad + "']").data('campos-grid');
-    if (ls_grid != "") {
+    if (ls_grid && typeof ls_grid === 'string' && ls_grid.trim() !== "") {
         campos_grid = ls_grid.split(',');
     }
 
     //MC - 24/03/2017 - campos textarea
     var campos_textarea = [];
     var ls_textarea = $("input[data-entidad='" + entidad + "']").data('campos-textarea');
-    if (ls_textarea != "") {
+    if (ls_textarea && typeof ls_textarea === 'string' && ls_textarea.trim() !== "") {
         campos_textarea = ls_textarea.split(',');
     }
 
     // escribimos los campos de texto
     for (i = 0; i < campos.length; i++) {
-        var id = '#' + campos[i];
-        var campo = 'registro.' + campos[i];
-        var valor = eval(campo);
-
-        /*
-         * No funciona, comentado temporalmente
-         * var r = /\\u([\d\w]{4})/gi;
-         valor = valor.replace(r, function (match, grp) {
-         return String.fromCharCode(parseInt(grp, 16));
-         });
-         valor = unescape(valor);*/
-
-        //////console.log((('CAMPO TEXTO: ' + campo + ' VALOR: ' + valor);
-        ////console.log((('CAMPO TEXTO: ' + campo + ' VALOR: ' + eval(campo));
-        //$(id).attr('value', eval(campo)); // utilizamos attr en lugar de val
-        // porque val no cambia el código fuente y no se puede acceder al
-        // valor posteriormente desde javascript
-        $(id).prop('value', eval(campo));
+        var nomCampo = campos[i].trim();
+        if (!nomCampo) continue;
+        var id = '#' + nomCampo;
+        var valor = (registro && typeof registro[nomCampo] !== 'undefined' && registro[nomCampo] !== null) ? registro[nomCampo] : '';
+        $(id).prop('value', valor);
+        $(id).val(valor);
     }
 
-    // marcamos los radio button
+    // marcamos los radio button y checkboxes
     for (i = 0; i < campos_boleanos.length; i++) {
-        var name = campos_boleanos[i];
-        var value = 'registro.' + campos_boleanos[i];
-        ////console.log((('CAMPO BOOLEANO: ' + campos_boleanos + ' VALOR: ' + value);
-        $("input:radio[name=" + name + "][value=" + eval(value) + "]").attr('checked', true);
+        var name = campos_boleanos[i].trim();
+        if (!name) continue;
+        var valBool = (registro && typeof registro[name] !== 'undefined') ? registro[name] : 0;
+        $("input:radio[name=" + name + "][value=" + valBool + "]").prop('checked', true);
+        $("input:checkbox[name=" + name + "]").prop('checked', valBool == 1 || valBool === true || valBool === '1');
     }
-
 
     //MC - 28/02/2017 - Ponemos el valor en los campos select
-    ////console.log((('Campos select ' + campos_select);
     for (i = 0; i < campos_select.length; i++) {
-
-        var id = '#' + campos_select[i];
-        var campo = 'registro.' + campos_select[i];
-        var valor = eval(campo);
-        ////console.log((('ID: ' + id + ' CAMPO: ' + campo + ' VALOR: ' + valor);
-
+        var nomCampo = campos_select[i].trim();
+        if (!nomCampo) continue;
+        var id = '#' + nomCampo;
+        var valor = (registro && typeof registro[nomCampo] !== 'undefined' && registro[nomCampo] !== null) ? registro[nomCampo] : '';
         if (valor !== "") {
-            ////console.log((('Entra a poner valor: ' + valor);
-            //$(id + " option[value=" + eval(campo) + "]").attr("selected", true);
             $(id).val(valor);
         } else {
-            ////console.log((('No hay valor.');
             $(id).val($(id + " option:first").val());
-            //var nuevo_valor = $(id).val();
         }
     }
 
     //MC - 28/02/2017 - Rellenamos los datos de los campos grid
-    ////console.log((('Campos grid ' + campos_grid);
     for (i = 0; i < campos_grid.length; i++) {
-
-        var id = '#' + campos_grid[i];
-        var campo = 'registro.' + campos_grid[i];
-        var valor = eval(campo);
-        //Como se trata de un Object, lo pasamos a array
-        valor = $.map(eval(valor), function (value, index) {
-            return [value];
-        });
+        var nomGrid = campos_grid[i].trim();
+        if (!nomGrid) continue;
+        var id = '#' + nomGrid;
+        var valor = (registro && typeof registro[nomGrid] !== 'undefined') ? registro[nomGrid] : [];
+        if (typeof valor === 'string') {
+            try { valor = JSON.parse(valor); } catch (e) { valor = []; }
+        }
+        if (typeof valor === 'object' && valor !== null && !Array.isArray(valor)) {
+            valor = $.map(valor, function (value, index) { return [value]; });
+        }
+        if (!Array.isArray(valor)) {
+            valor = [];
+        }
 
         var json_valor = JSON.stringify(valor);
-        ////console.log((('ID: ' + id + ' CAMPO: ' + campo + ' VALOR: ' + valor + ' JSON VALOR: ' + json_valor);
+        $(id).prop('value', json_valor);
+        $(id).val(json_valor);
+
         var idtabla = $(id).data('tabla');
-        var $TABLE = $('#' + idtabla); //ID de la tabla datagrid que contiene los datos
+        if (!idtabla) continue;
+        var $TABLE = $('#' + idtabla);
+        if (!$TABLE.length || !$.fn.DataTable.isDataTable($TABLE)) {
+            continue;
+        }
+
         var table = $TABLE.DataTable();
+        table.clear().draw();
 
-        table.clear().draw(); //Limpiamos la tabla
-
-        //Columnas calculadas cuyos datos no vienen de gsBase
         var tdatagrid = document.querySelector('#' + idtabla);
-        console.log('tdatagrid', idtabla,valor);
-        var cols_calculadas = tdatagrid.getAttribute('data-cols-calculadas');
-        ////console.log((("COLUMNAS CALCULADAS -: " + cols_calculadas);
+        var cols_calculadas = tdatagrid ? tdatagrid.getAttribute('data-cols-calculadas') : null;
 
-        if (valor != []) {
-            //////console.log((('Entra a rellenar los datos de la tabla con el valor: ' + valor);
-            var tipo_dato = '';
+        if (valor && valor.length > 0) {
             for (j = 0; j < valor.length; j++) {
                 var datos = valor[j];
-                //console.log("VALOR ELEMENTO : " + j + " ES: ", datos + " TIPO: " + typeof (datos));
-
-				// --- INICIO DEL CÓDIGO NUEVO ---
-        		// Si detectamos que los datos vienen como objetos {c0: "...", c1: "..."}
-        		// los convertimos a array plano para que DataTable no se rompa
-        		console.log('llego');
-        		if (typeof datos === 'object' && datos !== null && !Array.isArray(datos) && 'c0' in datos) {
-        		    var nuevoArray = [];
-        		    // Ordenamos las llaves (c0, c1, c2...) numéricamente para no desordenar las columnas
-            		Object.keys(datos).sort((a, b) => {
-            			 return parseInt(a.substring(1)) - parseInt(b.substring(1));
-            		}).forEach(key => {
-                		nuevoArray.push(datos[key]);
-            		});
-            		datos = nuevoArray; 
-            		console.log('datos_nuevos', datos);
-        		}
-        		// --- FIN DEL CÓDIGO NUEVO ---
-
-
-                if (typeof (datos) === 'object') {
-                    ////console.log((("Es un object");
-                    if ('c0' in datos) {
-                        ////console.log((("ARRAY CON CLAVES");
-                        tipo_dato = 'C';
-                        break;
-                    }
+                if (typeof datos === 'object' && datos !== null && !Array.isArray(datos) && 'c0' in datos) {
+                    var nuevoArray = [];
+                    Object.keys(datos).sort(function (a, b) {
+                        return parseInt(a.substring(1)) - parseInt(b.substring(1));
+                    }).forEach(function (key) {
+                        nuevoArray.push(datos[key]);
+                    });
+                    datos = nuevoArray;
                 }
-
-                //Si se trata de un Object, lo pasamos a array
-                /*
-                 datos = $.map(eval(datos), function (value, index) {
-                 return [value];
-                 });
-                 */
-
-                //Si se trata de un campo con una sola columna necesitamos pasarlo como un array también
                 if (!Array.isArray(datos)) {
-                    ////console.log((("No era un array, lo pasamos a un array de un sólo elemento.");
                     datos = [datos];
                 }
-
-                ////console.log(((datos);
-
-                if ('c0' in datos) {
-                    ////console.log((("ARRAY CON CLAVES");
-                    tipo_dato = 'C';
-                    break;
-                }
-
-                //Si hay columnas calculadas debemos aplicar la fórmula
                 if (cols_calculadas !== null) {
-                    ////console.log((("Tenemos que aplicar la fórmula de la columna calculada.");
                     var cols_calc = cols_calculadas.split(',');
                     for (z = 0; z < cols_calc.length; z++) {
-                        ////console.log((("Entrando a aplicar el cálculo para la columna " + cols_calc[z]);
                         var new_datos = [];
                         var th = $(tdatagrid).find('th').eq(cols_calc[z]);
-                        ////console.log((("TH QUE CONTIENE LA FORMULA ES: ",th);
                         var formula = th.data('formula');
-                        ////console.log((("Formula es " + formula);
-                        if (formula !== "") {
+                        var res = '';
+                        if (formula) {
                             formula = formula.replace(/c\[/g, "datos[");
-                            var res = eval(formula);
-                        } else {
-                            var res = '';
+                            try { res = eval(formula); } catch (e) { res = ''; }
                         }
-                        ////console.log((("La fórmula a aplicar es: " + formula + " El resultado es: " + res);
                         var ult_pos = 0;
                         for (k = 0; k < cols_calc[z]; k++) {
                             new_datos.push(datos[k]);
                             ult_pos = k;
                         }
-                        new_datos.push(res); //Insertamos el elemento calculado
+                        new_datos.push(res);
                         for (k = ult_pos + 1; k < datos.length; k++) {
                             new_datos.push(datos[k]);
                         }
-                        ////console.log((("Nuevo array de datos " + new_datos);
                         datos = new_datos;
                     }
                 }
-
-                //Insertamos los datos
-                console.log('Rellenar los datos de la tabla con el valor: ' + valor[j]);
-                table.row.add(datos).draw(false);
-
-            }
-
-            if (tipo_dato === 'C') {
-                ////console.log((("Procederemos a rellenar su valor con el array con claves!!");
-                var campo = 'registro.' + campos_grid[i] + '_';
-                var valor = eval(campo);
-                //Como se trata de un Object, lo pasamos a array
-                valor = $.map(eval(valor), function (value, index) {
-                    return [value];
-                });
-                if ((valor !== "") && (valor !== "[]")) {
-                    //valor = JSON.parse(valor);
-                    //console.log("Datos old después JSON DECODE: " + valor[0]);
-                    for (var i = 0; i < valor.length; i++) {
-                        var datos = [];
-                        $.each(valor[i], function (clave, valor) {
-                            ////console.log((('Clave es ' + clave + ' y valor es: ' + valor);
-                            datos.push(valor);
-                        });
-                        ////console.log((("Insertando elemento: " + valor[i].c0);
-                        if (datos !== []) {
-                            table.row.add(datos).draw();
-                        }
-
-                    }
+                var numHeaders = $(tdatagrid).find('thead th').length;
+                while (datos.length < numHeaders) {
+                    datos.push('');
                 }
+                table.row.add(datos).draw(false);
             }
-
-            //$(id).attr('value', json_valor); //Ponemos el valor en el campo hidden también
-            $(id).prop('value', json_valor); //Ponemos el valor en el campo hidden también
-
-
         }
-        //Añadimos a cada fila del grid, que la primera celda sea un <a> para poder recibir el foco a través de teclado.
-        $('#'+idtabla+' tbody').find("tr").each( function(){
+
+        $('#' + idtabla + ' tbody').find("tr").each(function () {
             var valorPrimeraCelda = $(this).find('td:first').html();
-            if (valorPrimeraCelda !== "Ningún dato disponible en esta tabla"){
+            if (valorPrimeraCelda && valorPrimeraCelda !== "Ningún dato disponible en esta tabla") {
                 $(this).find("td:first").html('<a href="#" class="fake-tabindex-grid">' + valorPrimeraCelda + '</a>');
             }
-            // KIKE: 20/01/2025añadimos botones y acciones en tiempo de contruir la tabla
-            //var valorPenultimaCelda = $(this).find('td').eq(-2).html();
-            //console.log(valorPenultimaCelda);
-            //if (valorPenultimaCelda == "Hiden"){
-            //    $(this).find('td').eq(-2).empty().append('<input type="hidden" id="FC_VISITA_' + valorPrimeraCelda + '" name="FC_VISITA_' + valorPrimeraCelda + '" class="form-control" value="' + valorPrimeraCelda + '">');
-           // }
-            var valorUltimaCelda = $(this).find('td:last').html();
-            console.log(valorUltimaCelda);
-            if (valorUltimaCelda == "Button_Insert"){
-                $(this).find("td:last").empty().append('<input type="hidden" id="FC_VISITA_' + valorPrimeraCelda + '" name="FC_VISITA_' + valorPrimeraCelda + '" class="form-control" value="' + valorPrimeraCelda + '">');
-                $(this).find("td:last").append('<button type="button" onclick="funcion_crea_clave_ajena(this,'+valorPrimeraCelda+')" aria-labelledby="FC_VISITA_' + valorPrimeraCelda + '" class="in-form-btn crear-clave-ajena" title="Abre el formulario correspondiente (cambio de ventana)" data-entidad="visitas" data-formulario="form-fclientes" data-clave-ajena="FC_VISITA_' + valorPrimeraCelda + '"><i class="glyphicon glyphicon-plus-sign"></i></button>');
-            }
-
         });
     }
 
-	// escribimos los campos textarea
-	for (i = 0; i < campos_textarea.length; i++) {
-		var id = '#' + campos_textarea[i];
-		var campoPath = 'registro.' + campos_textarea[i];
-		var contenido = eval(campoPath); 
-		var valorFinal = '';
+    // escribimos los campos textarea
+    for (i = 0; i < campos_textarea.length; i++) {
+        var nomCampo = campos_textarea[i].trim();
+        if (!nomCampo) continue;
+        var id = '#' + nomCampo;
+        var contenido = (registro && typeof registro[nomCampo] !== 'undefined' && registro[nomCampo] !== null) ? registro[nomCampo] : '';
+        var valorFinal = '';
 
-		// 1. Si el contenido es un STRING simple
-		if (typeof contenido === 'string') {
-			// Si empieza por '[', es un JSON de grid, NO lo ponemos en el textarea
-			if (contenido.trim().startsWith('[')) {
-				continue; 
-			}
-			// Si es un string normal, lo asignamos tal cual llega
-			valorFinal = contenido;
-		} 
-		// 2. Si el contenido es un ARRAY (formato antiguo de líneas separadas)
-		else if (Array.isArray(contenido)) {
-			for (j = 0; j < contenido.length; j++) {
-				if (j === 0) {
-					valorFinal = contenido[j];
-				} else {
-					valorFinal += '\r\n' + contenido[j];
-				}
-			}
-		}
-
-		// Finalmente, asignamos el valor al campo
-		$(id).val(valorFinal);
-	}
-
-    //Escribimos las claves ajenas
-    ////console.log((('Campos claves ajenas ' + campos_ajenas);
-    for (i = 0; i < campos_ajenas.length; i++) {
-        var nom_campo = campos_ajenas[i]; //El nombre del campo que contiene el dato
-        var id = '#' + campos_ajenas[i];  //El id del campo donde debemos escribir el valor
-        //El nombre del campo puede ser simple o configurado campo1|campo2, donde:
-        //campo1 indica el nombre del campo que contiene el dato
-        //campo2 indica el nombre del campo en el formulario donde debemos escribir el valor de campo1
-        if (/\|/.test(nom_campo)) {
-            var info_campo = nom_campo.split('|');
-            nom_campo = info_campo[0];
-            id = '#' + info_campo[1];
+        if (typeof contenido === 'string') {
+            if (contenido.trim().startsWith('[')) {
+                continue;
+            }
+            valorFinal = contenido;
+        } else if (Array.isArray(contenido)) {
+            for (j = 0; j < contenido.length; j++) {
+                var linea = contenido[j];
+                if (typeof linea === 'object' && linea !== null && 'c0' in linea) {
+                    linea = linea.c0;
+                }
+                if (j === 0) {
+                    valorFinal = linea;
+                } else {
+                    valorFinal += '\r\n' + linea;
+                }
+            }
         }
 
-        var campo = 'registro.' + nom_campo;
-        var valor = eval(campo);
-        ////console.log((('CAMPO AJENA: ' + campo + ' VALOR: ' + valor + ' CAMPO DESTINO: ' + id);
-        //$(id).removeAttr('value');
-        //$(id).attr('value', eval(campo));
-        $(id).prop('value', eval(campo));
-        //En el caso de la lupa, hacer traducción: id<->campos_ajenas.id, XX_DENO<->campos_ajenas.XX_DENO
+        $(id).val(valorFinal);
     }
 
-    // asignamos la ruta y la id del registro al botón de borrar
-    $('.borrar-' + entidad).attr('href', '/borrar_en_' + entidad + '/' + registro.id);
+    // Escribimos las claves ajenas
+    for (i = 0; i < campos_ajenas.length; i++) {
+        var nom_campo = campos_ajenas[i].trim();
+        if (!nom_campo) continue;
+        var id = '#' + nom_campo;
+        if (/\|/.test(nom_campo)) {
+            var info_campo = nom_campo.split('|');
+            nom_campo = info_campo[0].trim();
+            id = '#' + info_campo[1].trim();
+        }
+        var valor = (registro && typeof registro[nom_campo] !== 'undefined' && registro[nom_campo] !== null) ? registro[nom_campo] : '';
+        $(id).prop('value', valor);
+        $(id).val(valor);
+    }
+
+    // Asignamos la ruta y la id del registro al botón de borrar
+    if (registro && (registro.id || registro['0'])) {
+        var regId = registro.id || registro['0'];
+        $('.borrar-' + entidad).attr('href', '/borrar_en_' + entidad + '/' + regId);
+    }
+    $(document).trigger('registro:cargado', [registro, entidad]);
 
 }
 

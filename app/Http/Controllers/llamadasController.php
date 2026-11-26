@@ -4,7 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Http\Requests\llamadasRequest;
-use App\Auth\ConexGsbase; #Librería de conexión con gsBase
+use App\Auth\ConexGsbase;
+use Illuminate\Support\Facades\Auth;
 
 class llamadasController extends Controller {
 
@@ -18,242 +19,165 @@ class llamadasController extends Controller {
     }
 
     /**
-     * Show the application dashboard.
+     * Muestra la vista principal del módulo de Llamadas.
      *
+     * @param Request $request
      * @return \Illuminate\Http\Response
      */
     public function index(Request $request) {
-        //Ruta Origen
         $request->session()->put('ruta_origen', '/llamadas');
-        return view('layouts.llamadas');
+        $valor_inicial = $request->input('id', '');
+        return view('layouts.llamadas', compact('valor_inicial'));
     }
 
     /**
-     * +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-     * @name crear
-     * @param $request
-     * @return redirect
+     * Prepara el array asociativo para enviar a gsBase en alta o modificación de llamadas.
+     *
+     * @param Request $request
+     * @return array
+     */
+    private function prepararDatosLlamada(Request $request) {
+        $ll_ccl = trim((string)$request->input('LL_CCL', ''));
+        $ll_fec = trim((string)$request->input('LL_FEC', ''));
+        $ll_hor = trim((string)$request->input('LL_HOR', ''));
+        $ll_vd  = trim((string)$request->input('LL_VD', ''));
+        $ll_inc = trim((string)$request->input('LL_INC', ''));
+        $ll_res = trim((string)$request->input('LL_RES', 'N'));
+
+        // Formateo de las observaciones (incidencia) como array de filas para gsBase
+        $obs = [];
+        if ($ll_inc !== '') {
+            $lineas = preg_split('/\r\n|\r|\n/', $ll_inc);
+            foreach ($lineas as $linea) {
+                $obs[] = ['c0' => $linea];
+            }
+        }
+
+        return [
+            'tabla'  => 'llamadas',
+            'LL_CCL' => $ll_ccl,
+            'LL_FEC' => $ll_fec,
+            'LL_HOR' => $ll_hor,
+            'LL_VD'  => $ll_vd,
+            'LL_INC' => $obs,
+            'LL_RES' => $ll_res
+        ];
+    }
+
+    /**
+     * Formatea el registro devuelto por gsBase para recargar el formulario con withInput().
+     * Convierte la incidencia multilínea en string de texto y grids/objetos en cadenas JSON,
+     * previniendo el error TypeError / htmlspecialchars() en Blade.
+     *
+     * @param mixed $res
+     * @return array
+     */
+    private function formatearRespuestaLlamadas($res) {
+        $res = (array) $res;
+        foreach ($res as $clave => $valor) {
+            if (is_array($valor) || is_object($valor)) {
+                if ($clave === 'LL_INC') {
+                    $lineas = [];
+                    foreach ((array)$valor as $elem) {
+                        if (is_array($elem)) {
+                            $lineas[] = $elem['c0'] ?? implode(' ', $elem);
+                        } elseif (is_object($elem)) {
+                            $lineas[] = $elem->c0 ?? '';
+                        } else {
+                            $lineas[] = (string)$elem;
+                        }
+                    }
+                    $res[$clave] = implode("\r\n", $lineas);
+                } else {
+                    $res[$clave] = json_encode($valor);
+                }
+            }
+        }
+        return $res;
+    }
+
+    /**
+     * Inserta un nuevo registro de llamada en gsBase.
+     *
+     * @param llamadasRequest $request
+     * @return \Illuminate\Http\RedirectResponse
      */
     public function insertarLlamadas(llamadasRequest $request) {
-        //Leemos los datos del formulario      
-        $ll_ccl = $request->LL_CCL;
-        $ll_fec = $request->LL_FEC;
-        $ll_hor = $request->LL_HOR;
-        $ll_vd = $request->LL_VD;
-        $ll_inc = $request->LL_INC;
-        $ll_res = $request->LL_RES;
+        $datos = $this->prepararDatosLlamada($request);
 
-        //A los campos que vengan vacíos debemos asignarles el valor vacío sino al hacer el JSON los convierte a null y da error al insertar en gsBase
-        $ls_campos = array('ll_hor', 'll_inc');
-        foreach ($ls_campos as $campo) {
-            $valor = $$campo;
-            if ($valor == "") {
-                $$campo = '';
-            }
-        }
-
-        //Pasamos las observaciones como un array de una columna
-        $obs = array();
-        if ("$ll_inc" != "") {
-            $obs = array(array('c0' => $ll_inc));
-        }
-
-        $datos = array('tabla' => 'llamadas', 'LL_CCL' => $ll_ccl, 'LL_FEC' => $ll_fec, 'LL_HOR' => $ll_hor, 'LL_VD' => $ll_vd, 'LL_INC' => $obs, 'LL_RES' => $ll_res);
-        $datos = json_encode($datos);
-
-        /*$nombre_archivo = config('app.log_app');
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . " DATOS de entrada insertar llamadas: " . $datos . "\n");
-        }*/
-        //Realizamos la solicitud a gsBase 
         $conexGsbase = new ConexGsbase();
-        $res = $conexGsbase->request_gsBase('ws-web', 'a_insert', $datos, TRUE);
+        $resRaw = $conexGsbase->request_gsBase('ws-web', 'a_insert', json_encode($datos), true);
+        $res = json_decode($resRaw);
 
-        /*$mensaje = 'Resultado de la creación de llamadas ' . $res;
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . " " . $mensaje . "\n");
-        }*/
-
-        //En caso de realizar la operación correctamente devuelve el registro en un object
-        $res = json_decode($res);
-        $tipo = gettype($res);
-        if ($tipo === 'object') {
+        if (is_object($res)) {
             $request->session()->put('accion', 'actualizar');
-			//MC - 12/09/2024 - Cambio mensajes flash
-			//flash('Registro guardado satisfactoriamente.', 'success');
-			$message = 'Registro guardado satisfactoriamente.';
-			$request->session()->flash('message', $message);
-            $res = (array) $res;
-            foreach ($res as $clave => $valor) {
-                $tipo = gettype($valor);
-                if ($tipo === 'array') {
-                    if (in_array($clave, array('LL_INC'))) {
-                            $obs = '';
-                            foreach ($valor as $elem){
-                                    $obs.=' '.$elem;
-                            }
-                            $res[$clave] = $obs;
-                    }                                      
-                    else {
-                            $res[$clave] = json_encode($valor);
-                    }
-                }
-                /*if ($archivo = fopen($nombre_archivo, "a+")) {
-                    fwrite($archivo, date("d m Y h:i:sa") . " CAMPO " . $clave . " TIPO " . $tipo . "\n");
-                }*/
-            }
-            return redirect(session()->get('ruta_origen'))->withInput($res);
-        } else {
-            $request->session()->put('accion', 'insertar');
-			//MC - 12/09/2024 - Cambio mensajes flash
-			//flash('Hubo un problema al guardar el registro. Inténtelo otra vez.', 'danger');
-			$message = 'Hubo un problema al guardar el registro. Inténtelo otra vez.';
-			$request->session()->flash('error', $message);
-            return redirect(session()->get('ruta_origen'))->withInput();
+            $request->session()->flash('message', 'Llamada registrada satisfactoriamente.');
+            return redirect(session()->get('ruta_origen'))->withInput($this->formatearRespuestaLlamadas($res));
         }
 
-        //return redirect(session()->get('ruta_origen'))->withInput();
+        $request->session()->put('accion', 'insertar');
+        $errorMsg = is_string($resRaw) && !empty($resRaw) ? $resRaw : 'Hubo un problema al guardar la llamada. Inténtelo de nuevo.';
+        $request->session()->flash('error', $errorMsg);
+        return redirect(session()->get('ruta_origen'))->withInput();
     }
 
+    /**
+     * Actualiza un registro existente de llamada en gsBase.
+     *
+     * @param llamadasRequest $request
+     * @return \Illuminate\Http\RedirectResponse
+     */
     public function actualizarLlamadas(llamadasRequest $request) {
-        //Leemos los datos del formulario
-        $id = $request->id;
-        $ll_ccl = $request->LL_CCL;
-        $ll_fec = $request->LL_FEC;
-        $ll_hor = $request->LL_HOR;
-        $ll_vd = $request->LL_VD;
-        $ll_inc = $request->LL_INC;
-        $ll_res = $request->LL_RES;
-
-        //A los campos que vengan vacíos debemos asignarles el valor vacío sino al hacer el JSON los convierte a null y da error al insertar en gsBase
-        $ls_campos = array('ll_hor', 'll_inc');
-        foreach ($ls_campos as $campo) {
-            $valor = $$campo;
-            if ($valor == "") {
-                $$campo = '';
-            }
-        }
-
-        if ("$id" == "") {
-			//MC - 12/09/2024 - Cambio mensajes flash
-			//flash('No se está enviando el ID del registro. Imposible realizar la modificación.', 'danger');
-			$message = 'No se está enviando el ID del registro. Imposible realizar la modificación.';
-			$request->session()->flash('error', $message);
+        $id = trim((string)$request->input('id', ''));
+        if ($id === '') {
+            $request->session()->flash('error', 'No se ha proporcionado el ID del registro. Imposible realizar la modificación.');
             return redirect(session()->get('ruta_origen'));
         }
 
-        //Pasamos las observaciones como un array de una columna
-        $obs = array();
-        if ("$ll_inc" != "") {
-            $obs = array(array('c0' => $ll_inc));
-        }
-        
-        $datos = array('tabla' => 'llamadas', 'ID' => $id, 'LL_CCL' => $ll_ccl, 'LL_FEC' => $ll_fec, 'LL_HOR' => $ll_hor, 'LL_VD' => $ll_vd, 'LL_INC' => $obs, 'LL_RES' => $ll_res);
-        $datos = json_encode($datos);
+        $datos = $this->prepararDatosLlamada($request);
+        $datos['ID'] = $id;
 
-        /*$nombre_archivo = config('app.log_app');
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . " DATOS de entrada actualización llamadas: " . $datos . "\n");
-        }*/
-
-        //Realizamos la solicitud a gsBase 
         $conexGsbase = new ConexGsbase();
-        $res = $conexGsbase->request_gsBase('ws-web', 'a_update', $datos, TRUE);
+        $resRaw = $conexGsbase->request_gsBase('ws-web', 'a_update', json_encode($datos), true);
+        $res = json_decode($resRaw);
 
-        /*$mensaje = 'Resultado de la actualización de llamadas ' . $res;
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . " " . $mensaje . "\n");
-        }*/
-
-
-        //En caso de realizar la operación correctamente devuelve el registro en un object
-        $res = json_decode($res);
-        $tipo = gettype($res);
-        if ($tipo === 'object') {
+        if (is_object($res)) {
             $request->session()->put('accion', 'actualizar');
-			//MC - 12/09/2024 - Cambio mensajes flash
-			//flash('Registro actualizado satisfactoriamente.', 'success');
-			$message = 'Registro actualizado satisfactoriamente.';
-			$request->session()->flash('message', $message);
-            $res = (array) $res;
-            foreach ($res as $clave => $valor) {
-                $tipo = gettype($valor);
-                if ($tipo === 'array') {
-                    if (in_array($clave, array('LL_INC'))) {
-                            $obs = '';
-                            foreach ($valor as $elem){
-                                    $obs.=' '.$elem;
-                            }
-                            $res[$clave] = $obs;
-                    }                                      
-                    else {
-                            $res[$clave] = json_encode($valor);
-                    }
-                }
-                /*if ($archivo = fopen($nombre_archivo, "a+")) {
-                    fwrite($archivo, date("d m Y h:i:sa") . " CAMPO " . $clave . " TIPO " . $tipo . "\n");
-                }*/
-            }
-
-            return redirect(session()->get('ruta_origen'))->withInput($res);
-        } else {
-            $request->session()->put('accion', 'actualizar');
-			//MC - 12/09/2024 - Cambio mensajes flash
-			//flash('Hubo un problema al actualizar el registro. Inténtelo otra vez.', 'danger');
-			$message = 'Hubo un problema al actualizar el registro. Inténtelo otra vez.';
-			$request->session()->flash('error', $message);
-            return redirect(session()->get('ruta_origen'))->withInput();
+            $request->session()->flash('message', 'Llamada actualizada satisfactoriamente.');
+            return redirect(session()->get('ruta_origen'))->withInput($this->formatearRespuestaLlamadas($res));
         }
 
-        //return redirect(session()->get('ruta_origen'))->withInput();
+        $request->session()->put('accion', 'actualizar');
+        $errorMsg = is_string($resRaw) && !empty($resRaw) ? $resRaw : 'Hubo un problema al actualizar la llamada. Inténtelo de nuevo.';
+        $request->session()->flash('error', $errorMsg);
+        return redirect(session()->get('ruta_origen'))->withInput();
     }
 
+    /**
+     * Elimina una llamada en gsBase.
+     *
+     * @param Request $request
+     * @param string $id
+     * @return \Illuminate\Http\RedirectResponse
+     */
     public function borrarLlamadas(Request $request, $id) {
-
-        /*$nombre_archivo = config('app.log_app');
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . "Borrar llamadas: " . $id . "\n");
-        }*/
-
-        if ("$id" == "") {
-			//MC - 12/09/2024 - Cambio mensajes flash
-			//flash('No se está enviando el ID del registro. Imposible realizar el borrado.', 'danger');
-			$message = 'No se está enviando el ID del registro. Imposible realizar el borrado.';
-			$request->session()->flash('error', $message);
+        $id = trim((string)$id);
+        if ($id === '') {
+            $request->session()->flash('error', 'No se ha proporcionado el ID del registro. Imposible realizar el borrado.');
             return redirect(session()->get('ruta_origen'));
         }
 
-        $datos = array('tabla' => 'llamadas', 'ID' => $id);
-        $datos = json_encode($datos);
-
-        /*$nombre_archivo = config('app.log_app');
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . " DATOS de entrada borrar llamadas: " . $datos . "\n");
-        }*/
-
-        //Realizamos la solicitud a gsBase 
+        $datos = json_encode(['tabla' => 'llamadas', 'ID' => $id]);
         $conexGsbase = new ConexGsbase();
-        $res = $conexGsbase->request_gsBase('ws-web', 'a_delete', $datos, TRUE);
+        $resRaw = $conexGsbase->request_gsBase('ws-web', 'a_delete', $datos, true);
 
-        /*$mensaje = 'Resultado del borrado de llamadas ' . $res;
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . " " . $mensaje . "\n");
-        }*/
-
-        if ($res == 'ok') {
+        if (stripos((string)$resRaw, 'ok') !== false) {
             $request->session()->put('accion', 'insertar');
-            //MC - 12/09/2024 - Cambio mensajes flash
-            //flash('Registro eliminado satisfactoriamente.', 'success');
-			$message = 'Registro eliminado satisfactoriamente.';
-			$request->session()->flash('message', $message);
+            $request->session()->flash('message', 'Llamada eliminada satisfactoriamente.');
         } else {
-            $request->session()->put('accion', 'actualizar');            
-			//MC - 12/09/2024 - Cambio mensajes flash
-			//flash('Hubo un problema al eliminar el registro. Inténtelo otra vez.', 'danger');
-			$message = 'Hubo un problema al eliminar el registro. Inténtelo otra vez.';
-			$request->session()->flash('error', $message);
+            $request->session()->put('accion', 'actualizar');
+            $request->session()->flash('error', 'Hubo un problema al eliminar la llamada. ' . $resRaw);
         }
         return redirect(session()->get('ruta_origen'));
     }
-
 }

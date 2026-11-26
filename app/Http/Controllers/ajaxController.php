@@ -56,7 +56,7 @@ class ajaxController extends Controller {
         $conexGsbase = new ConexGsbase();
         $registros = $conexGsbase->request_gsBase('ws-web', 'a_select', $datos, TRUE);
 
-        $registros = json_decode($registros);
+        $registros = $this->jsonDecodeGsBase($registros);
         $registro_limpio = $this->repararCadenasGsBase($registros);	
         return response()->json(array(
                     'msg' => $msg,
@@ -82,7 +82,7 @@ class ajaxController extends Controller {
         $conexGsbase = new ConexGsbase();
         $registros = $conexGsbase->request_gsBase('ws-web', 'a_select', $datos, TRUE);
 
-        $registros = json_decode($registros);
+        $registros = $this->jsonDecodeGsBase($registros);
         $registro_limpio = $this->repararCadenasGsBase($registros);	
         return response()->json(array(
                     'msg' => $msg,
@@ -110,11 +110,35 @@ class ajaxController extends Controller {
         $conexGsbase = new ConexGsbase();
         $registro = $conexGsbase->request_gsBase('ws-web', 'a_select', $datos, TRUE);
 
-        $registro = json_decode($registro);
+        $registro = $this->jsonDecodeGsBase($registro);
         $registro_limpio = $this->repararCadenasGsBase($registro);															 
         return response()->json(array(
                     'msg' => $msg,
                     'registro' => $registro_limpio), 200);
+    }
+
+    /**
+     * Decodifica con tolerancia a juegos de caracteres mixtos de gsBase.
+     */
+    private function jsonDecodeGsBase($raw) {
+        if (!is_string($raw)) {
+            return $raw;
+        }
+        $decoded = json_decode($raw);
+        if ($decoded !== null) {
+            return $decoded;
+        }
+        if (trim($raw) === '') {
+            return null;
+        }
+        // Intentar conversión UTF-8 desde ISO-8859-1 / Windows-1252
+        $utf8 = mb_convert_encoding($raw, 'UTF-8', 'ISO-8859-1, Windows-1252, UTF-8');
+        $decoded = json_decode($utf8);
+        if ($decoded !== null) {
+            return $decoded;
+        }
+        $utf8 = utf8_encode($raw);
+        return json_decode($utf8);
     }
 
     /**

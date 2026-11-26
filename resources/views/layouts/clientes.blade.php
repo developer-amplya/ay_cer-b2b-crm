@@ -464,7 +464,7 @@
                 <div class="row gs-row" style="margin-top:8px;">
                     <div class="col-sm-12">
                         <div class="gs-grid-card">
-                            <div class="gs-grid-title">Contactos y Cargos (<code>CL_CAR</code>)</div>
+                            <div class="gs-grid-title">Contactos y Cargos</div>
                             <input type="hidden" id="CL_CAR_" name="CL_CAR_" class="form-control" value="{{ old('CL_CAR_') }}">
                             <input type="hidden" id="CL_CAR" name="CL_CAR" class="form-control" value="{{ old('CL_CAR') }}" data-tabla="tabla_cl_car">
                             <table class="table" id="form_cl_car" style="margin-bottom:6px;">
@@ -776,7 +776,7 @@
                     <div class="col-sm-7">
                         <!-- GRID CL_DTF: Descuentos especiales por Familias -->
                         <div class="gs-grid-card">
-                            <div class="gs-grid-title">Descuentos especiales por Familias (<code>CL_DTF</code>)</div>
+                            <div class="gs-grid-title">Descuentos especiales por Familias</div>
                             <input type="hidden" id="CL_DTF_" name="CL_DTF_" class="form-control" value="{{ old('CL_DTF_') }}">
                             <input type="hidden" id="CL_DTF" name="CL_DTF" class="form-control" value="{{ old('CL_DTF') }}" data-tabla="tabla_cl_dtf">
                             <table class="table" id="form_cl_dtf" style="margin-bottom:6px;">
@@ -810,7 +810,7 @@
 
                         <!-- GRID CL_PVES: Precios Especiales de Determinados Productos -->
                         <div class="gs-grid-card">
-                            <div class="gs-grid-title">Precios Especiales de Determinados Productos (<code>CL_PVES</code>)</div>
+                            <div class="gs-grid-title">Precios Especiales de Determinados Productos</div>
                             <input type="hidden" id="CL_PVES_" name="CL_PVES_" class="form-control" value="{{ old('CL_PVES_') }}">
                             <input type="hidden" id="CL_PVES" name="CL_PVES" class="form-control" value="{{ old('CL_PVES') }}" data-tabla="tabla_cl_pves">
                             <table class="table" id="form_cl_pves" style="margin-bottom:6px;">
@@ -854,7 +854,7 @@
             <div id="tab3" class="tab-pane fade gs-panel-body">
                 <!-- T12 + GRID CL_NSER (Máquinas Internas) -->
                 <div class="gs-grid-card">
-                    <div class="gs-grid-title">Máquinas Internas (<code>CL_NSER</code>)</div>
+                    <div class="gs-grid-title">Máquinas Internas</div>
                     <input type="hidden" id="CL_NSER_" name="CL_NSER_" class="form-control" value="{{ old('CL_NSER_') }}">
                     <input type="hidden" id="CL_NSER" name="CL_NSER" class="form-control" value="{{ old('CL_NSER') }}" data-tabla="tabla_cl_nser">
                     <table class="table" id="form_cl_nser" style="margin-bottom:6px;">
@@ -888,7 +888,7 @@
 
                 <!-- T13 + LISTA L11 (Máquinas Externas) -->
                 <div class="gs-grid-card">
-                    <div class="gs-grid-title">Máquinas Externas (<code>L11</code>)</div>
+                    <div class="gs-grid-title">Máquinas Externas</div>
                     <table class="table table-bordered table-striped table-condensed">
                         <thead>
                             <tr style="background:#f5f3f0;">
@@ -914,7 +914,7 @@
                     <!-- LISTA LD (x=4p, y=0.83, w=54.25, h=25.33) -->
                     <div class="col-sm-9">
                         <div class="gs-grid-card">
-                            <div class="gs-grid-title">Documentación Asociada al Cliente (Tabla <code>dclientes</code>)</div>
+                            <div class="gs-grid-title">Documentación Asociada al Cliente</div>
                             <table class="table table-bordered table-striped table-hover">
                                 <thead>
                                     <tr style="background:#f5f3f0;">
@@ -935,7 +935,7 @@
                     <!-- Botones BD0..BD5 (x=55.58, w=12.5) -->
                     <div class="col-sm-3">
                         <div class="gs-grid-card" style="padding:14px;">
-                            <div class="gs-grid-title">Cargar Documento de PC (BD2)</div>
+                            <div class="gs-grid-title">Cargar Documento de PC</div>
                             <div class="form-group" style="margin:0 0 8px 0;">
                                 <label for="cl_doc_dc_deno" style="font-size:12px;">Descripción del Documento:</label>
                                 <input type="text" id="cl_doc_dc_deno" class="form-control" maxlength="70" placeholder="Descripción...">
@@ -945,7 +945,7 @@
                                 <input type="file" id="cl_doc_archivo_pc" class="form-control" style="height:auto; padding:4px;">
                             </div>
                             <button type="button" id="btn-cl-bd2-cargar-doc" class="btn btn-primary btn-block">
-                                <i class="glyphicon glyphicon-cloud-upload"></i> BD2: Cargar Documento
+                                <i class="glyphicon glyphicon-cloud-upload"></i> Cargar Documento
                             </button>
                         </div>
                     </div>
@@ -960,7 +960,7 @@
                     <!-- T3 + LISTA LS4: PRESUPUESTOS -->
                     <div class="col-sm-6">
                         <div class="gs-grid-card">
-                            <div class="gs-banner-section">PRESUPUESTOS (<code>LS4</code> — Pulse fila para ver detalle)</div>
+                            <div class="gs-banner-section">PRESUPUESTOS (Pulse fila para ver detalle)</div>
                             <div class="table-responsive" style="max-height:230px; overflow-y:auto;">
                                 <table class="table table-bordered table-condensed table-hover">
                                     <thead>
@@ -985,7 +985,7 @@
                     <!-- T4 + LISTA LS5: PEDIDOS -->
                     <div class="col-sm-6">
                         <div class="gs-grid-card">
-                            <div class="gs-banner-section">PEDIDOS (<code>LS5</code> — Pulse fila para ver detalle)</div>
+                            <div class="gs-banner-section">PEDIDOS (Pulse fila para ver detalle)</div>
                             <div class="table-responsive" style="max-height:230px; overflow-y:auto;">
                                 <table class="table table-bordered table-condensed table-hover">
                                     <thead>
@@ -1011,7 +1011,7 @@
 
                 <!-- LISTA LA2 (y=18.72): Detalle de líneas del presupuesto o pedido seleccionado -->
                 <div class="gs-grid-card">
-                    <div class="gs-grid-title" id="titulo_la2_detalle">Detalle de Líneas del Documento Seleccionado (<code>LA2</code>)</div>
+                    <div class="gs-grid-title" id="titulo_la2_detalle">Detalle de Líneas del Documento Seleccionado</div>
                     <div class="table-responsive" style="max-height:180px; overflow-y:auto;">
                         <table class="table table-bordered table-striped table-condensed">
                             <thead>
@@ -1040,7 +1040,7 @@
                     <!-- T1 + LISTA LS2 (x=2p, w=37): ALBARANES DE VENTA -->
                     <div class="col-sm-7">
                         <div class="gs-grid-card">
-                            <div class="gs-banner-section">ALBARANES DE VENTA (<code>LS2</code> — Pulse fila para ver detalle)</div>
+                            <div class="gs-banner-section">ALBARANES DE VENTA (Pulse fila para ver detalle)</div>
                             <div class="table-responsive" style="max-height:230px; overflow-y:auto;">
                                 <table class="table table-bordered table-condensed table-hover">
                                     <thead>
@@ -1066,7 +1066,7 @@
                     <!-- T2 + LISTA LS3 (x=38.25, w=30): FACTURAS EMITIDAS -->
                     <div class="col-sm-5">
                         <div class="gs-grid-card">
-                            <div class="gs-banner-section">FACTURAS EMITIDAS (<code>LS3</code> — Pulse fila para ver detalle)</div>
+                            <div class="gs-banner-section">FACTURAS EMITIDAS (Pulse fila para ver detalle)</div>
                             <div class="table-responsive" style="max-height:230px; overflow-y:auto;">
                                 <table class="table table-bordered table-condensed table-hover">
                                     <thead>
@@ -1090,7 +1090,7 @@
 
                 <!-- LISTA LA3 (y=18.67): Detalle de líneas del albarán o factura seleccionada -->
                 <div class="gs-grid-card">
-                    <div class="gs-grid-title" id="titulo_la3_detalle">Detalle de Líneas del Albarán / Factura Seleccionada (<code>LA3</code>)</div>
+                    <div class="gs-grid-title" id="titulo_la3_detalle">Detalle de Líneas del Albarán / Factura Seleccionada</div>
                     <div class="table-responsive" style="max-height:180px; overflow-y:auto;">
                         <table class="table table-bordered table-striped table-condensed">
                             <thead>
@@ -1123,7 +1123,7 @@
                         </div>
 
                         <div class="gs-grid-card">
-                            <div class="gs-grid-title">Desglose de Artículos Comprados por el Cliente (<code>LS6</code> — Pulse fila para filtrar diagrama)</div>
+                            <div class="gs-grid-title">Desglose de Artículos Comprados por el Cliente (Pulse fila para filtrar diagrama)</div>
                             <div class="table-responsive" style="max-height:175px; overflow-y:auto;">
                                 <table class="table table-bordered table-striped table-condensed table-hover">
                                     <thead>
@@ -1146,14 +1146,14 @@
                     <!-- Centro (x=38.08, w=7.5): R1 (Estilo) + RB3 (Item) -->
                     <div class="col-sm-2">
                         <div class="gs-grid-card" style="margin-bottom:10px;">
-                            <div class="gs-grid-title">Estilo (<code>R1</code>)</div>
+                            <div class="gs-grid-title">Estilo</div>
                             <label style="font-weight:500;"><input type="radio" name="r1_cl_estilo" value="barras" checked onchange="dibujarDiagramaHistCliente()"> Barras</label><br>
                             <label style="font-weight:500;"><input type="radio" name="r1_cl_estilo" value="lineas" onchange="dibujarDiagramaHistCliente()"> Líneas</label><br>
                             <label style="font-weight:500;"><input type="radio" name="r1_cl_estilo" value="area" onchange="dibujarDiagramaHistCliente()"> Área</label>
                         </div>
 
                         <div class="gs-grid-card">
-                            <div class="gs-grid-title">Item (<code>RB3</code>)</div>
+                            <div class="gs-grid-title">Tipo de Valor</div>
                             <label style="font-weight:500;"><input type="radio" name="rb3_cl_hist" value="imp" checked onchange="dibujarDiagramaHistCliente()"> Ventas (€)</label><br>
                             <label style="font-weight:500;"><input type="radio" name="rb3_cl_hist" value="ben" onchange="dibujarDiagramaHistCliente()"> Beneficios (€)</label><br>
                             <label style="font-weight:500;"><input type="radio" name="rb3_cl_hist" value="uds" onchange="dibujarDiagramaHistCliente()"> Unidades</label>
@@ -1201,7 +1201,7 @@
             <div id="tab8" class="tab-pane fade gs-panel-body">
                 <!-- T11 + LISTA LS8 (x=3p, y=1.56, w=68, h=25.17) -->
                 <div class="gs-grid-card">
-                    <div class="gs-banner-section">OBRAS DEL CLIENTE (<code>LS8</code>)</div>
+                    <div class="gs-banner-section">OBRAS DEL CLIENTE</div>
                     <div class="table-responsive" style="max-height:380px; overflow-y:auto;">
                         <table class="table table-bordered table-striped table-condensed">
                             <thead>
@@ -1232,7 +1232,7 @@
             <div id="tab9" class="tab-pane fade gs-panel-body">
                 <!-- T5: LISTADO CRM + GRID GR_VISITAS (x=5p, y=2.67, w=66, nf=11) -->
                 <div class="gs-grid-card">
-                    <div class="gs-banner-crm">LISTADO CRM (<code>GR_VISITAS</code>)</div>
+                    <div class="gs-banner-crm">LISTADO CRM</div>
                     <div class="table-responsive" style="max-height:240px; overflow-y:auto;">
                         <table class="table table-bordered table-striped table-condensed">
                             <thead>
@@ -1309,7 +1309,7 @@
                         <div class="row">
                             <div class="col-sm-6">
                                 <div class="gs-cuadro-group">
-                                    <div class="gs-cuadro-title">Filtro Estado (<code>RB_VISITAS</code>)</div>
+                                    <div class="gs-cuadro-title">Filtro Estado</div>
                                     <label style="font-weight:500; font-size:12px;"><input type="radio" name="rb_cl_visitas_est" value="" checked onchange="cargarVisitasCrmCliente()"> Todas</label><br>
                                     <label style="font-weight:500; font-size:12px;"><input type="radio" name="rb_cl_visitas_est" value="P" onchange="cargarVisitasCrmCliente()"> Pendientes (P)</label><br>
                                     <label style="font-weight:500; font-size:12px;"><input type="radio" name="rb_cl_visitas_est" value="R" onchange="cargarVisitasCrmCliente()"> Resueltas (R)</label><br>
@@ -1318,7 +1318,7 @@
                             </div>
                             <div class="col-sm-6">
                                 <div class="gs-cuadro-group">
-                                    <div class="gs-cuadro-title">Tipo Acción (<code>RB_TIPO</code>)</div>
+                                    <div class="gs-cuadro-title">Tipo Acción</div>
                                     <label style="font-weight:500; font-size:12px;"><input type="radio" name="rb_cl_visitas_tipo" value="" checked onchange="cargarVisitasCrmCliente()"> Todas</label><br>
                                     <label style="font-weight:500; font-size:12px;"><input type="radio" name="rb_cl_visitas_tipo" value="A" onchange="cargarVisitasCrmCliente()"> Administrativas</label><br>
                                     <label style="font-weight:500; font-size:12px;"><input type="radio" name="rb_cl_visitas_tipo" value="C" onchange="cargarVisitasCrmCliente()"> Comerciales</label><br>
@@ -2109,19 +2109,19 @@ if (session()->get('accion')) {
             <div class="modal-header" style="background:#fff7ed; border-bottom:2px solid #fed7aa;">
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
                 <h3 class="modal-title" style="color:#9a3412; font-size:17px; font-weight:700;">
-                    <i class="glyphicon glyphicon-list-alt"></i> Listados de Clientes (<code>gsImp</code>)
+                    <i class="glyphicon glyphicon-list-alt"></i> Listados de Clientes
                 </h3>
             </div>
             <div class="modal-body">
                 <div class="row" style="margin-bottom:10px;">
                     <div class="col-sm-4">
-                        <label style="font-size:12px; font-weight:600;">Seleccionar Informe (<code>a_SEL_INFO</code>):</label>
+                        <label style="font-size:12px; font-weight:600;">Seleccionar Informe:</label>
                         <select id="cl_lis_tipo" class="form-control">
-                            <option value="cl_lis3">cl_lis3 — Listado Clientes por Código</option>
-                            <option value="cl_lis2">cl_lis2 — Listado Clientes Alfabético</option>
-                            <option value="cl_lis1">cl_lis1 — Listado Clientes por Población</option>
-                            <option value="cl_lis4">cl_lis4 — Listado Clientes por Tipo</option>
-                            <option value="cl_lis5">cl_lis5 — Listado de Riesgos de Clientes</option>
+                            <option value="cl_lis3">Listado Clientes por Código</option>
+                            <option value="cl_lis2">Listado Clientes Alfabético</option>
+                            <option value="cl_lis1">Listado Clientes por Población</option>
+                            <option value="cl_lis4">Listado Clientes por Tipo</option>
+                            <option value="cl_lis5">Listado de Riesgos de Clientes</option>
                         </select>
                     </div>
                     <div class="col-sm-2">
@@ -2133,7 +2133,7 @@ if (session()->get('accion')) {
                         <input type="text" id="cl_lis_hasta" class="form-control" maxlength="5" placeholder="99999">
                     </div>
                     <div class="col-sm-2">
-                        <label style="font-size:12px; font-weight:600;">Captador (<code>CL_VEN</code>):</label>
+                        <label style="font-size:12px; font-weight:600;">Captador:</label>
                         <input type="text" id="cl_lis_ven" class="form-control" maxlength="2" placeholder="00">
                     </div>
                     <div class="col-sm-2">
@@ -2198,11 +2198,11 @@ if (session()->get('accion')) {
             <div class="modal-header" style="background:#fff7ed; border-bottom:2px solid #fed7aa;">
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
                 <h3 class="modal-title" style="color:#9a3412; font-size:16px; font-weight:700;">
-                    <i class="glyphicon glyphicon-scale"></i> Cálculo Crédito / Riesgo (<code>DL0</code>)
+                    <i class="glyphicon glyphicon-scale"></i> Cálculo Crédito / Riesgo
                 </h3>
             </div>
             <div class="modal-body">
-                <p class="text-muted" style="font-size:12.5px;">Seleccione los conceptos a incluir en el cálculo del Crédito Actual (<code>CL_CRA</code>) del cliente activo:</p>
+                <p class="text-muted" style="font-size:12.5px;">Seleccione los conceptos a incluir en el cálculo del Crédito Actual del cliente activo:</p>
                 <div style="padding-left:10px;">
                     <label style="display:block; font-weight:600; margin-bottom:8px;">
                         <input type="checkbox" id="dl0_alb" checked> + Albaranes Pendientes de Facturar
@@ -2237,7 +2237,7 @@ if (session()->get('accion')) {
             <div class="modal-header" style="background:#f0fdf4; border-bottom:2px solid #86efac;">
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
                 <h3 class="modal-title" style="color:#166534; font-size:17px; font-weight:700;">
-                    <i class="glyphicon glyphicon-file"></i> Importar Clientes según plantilla (<code>ws-import-xlsx</code>)
+                    <i class="glyphicon glyphicon-file"></i> Importar Clientes desde Plantilla Excel
                 </h3>
             </div>
             <div class="modal-body">
@@ -2257,7 +2257,7 @@ if (session()->get('accion')) {
                     </div>
                     <div class="col-sm-4" style="padding-top:20px; text-align:right;">
                         <a href="/clientes/plantilla_xlsx" class="btn btn-success" title="Descargar Plantilla Oficial de Clientes">
-                            <i class="glyphicon glyphicon-download-alt"></i> B2: Descargar Plantilla (.xlsx)
+                            <i class="glyphicon glyphicon-download-alt"></i> Descargar Plantilla (.xlsx)
                         </a>
                     </div>
                 </div>
@@ -2270,26 +2270,26 @@ if (session()->get('accion')) {
                         <table class="table table-bordered table-striped table-condensed" style="font-size:11.5px;">
                             <thead>
                                 <tr style="background:#f5f3f0;">
-                                    <th>0 (Código)</th>
-                                    <th>CL_DENO</th>
-                                    <th>CL_NOM</th>
-                                    <th>CL_DOM</th>
-                                    <th>CL_CDP</th>
-                                    <th>CL_POB</th>
-                                    <th>CL_PROV</th>
-                                    <th>CL_PAIS</th>
-                                    <th>CL_TEL</th>
-                                    <th>CL_CIF</th>
-                                    <th>CL_EMA</th>
-                                    <th>CL_OBS</th>
-                                    <th>CL_TPIVA</th>
-                                    <th>CL_FPAG</th>
-                                    <th>CL_DTO</th>
-                                    <th>CL_ACT</th>
-                                    <th>CL_ORI</th>
-                                    <th>CL_TIPO</th>
-                                    <th>CL_CCL</th>
-                                    <th>CL_VEN</th>
+                                    <th>Código</th>
+                                    <th>Denominación</th>
+                                    <th>Nombre Comercial</th>
+                                    <th>Domicilio</th>
+                                    <th>C.P.</th>
+                                    <th>Población</th>
+                                    <th>Provincia</th>
+                                    <th>País</th>
+                                    <th>Teléfono</th>
+                                    <th>CIF/DNI</th>
+                                    <th>E-mail</th>
+                                    <th>Observaciones</th>
+                                    <th>Tipo IVA</th>
+                                    <th>Forma Pago</th>
+                                    <th>% Descuento</th>
+                                    <th>Actividad</th>
+                                    <th>Origen</th>
+                                    <th>Tipo Cliente</th>
+                                    <th>Cta Contable</th>
+                                    <th>Captador</th>
                                 </tr>
                             </thead>
                             <tbody id="tbody_preview_xlsx_clientes">
@@ -2300,9 +2300,9 @@ if (session()->get('accion')) {
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-default" data-dismiss="modal">BTX: Salir</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>
                 <button type="button" id="btn-b1-importar-xlsx-cli" class="btn btn-primary" onclick="ejecutarImportacionXlsxClientes()">
-                    <i class="glyphicon glyphicon-cloud-upload"></i> B1: Import Xlsx
+                    <i class="glyphicon glyphicon-cloud-upload"></i> Importar Excel
                 </button>
             </div>
         </div>

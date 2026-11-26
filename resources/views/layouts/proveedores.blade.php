@@ -302,30 +302,30 @@
                  ================================================================= -->
             <div id="tab1" class="tab-pane fade in active gs-panel-body">
 
-                <!-- Fila 1 (y=1.17..1.22): CDPR (Código), PR_DENO (Denominación), PR_NOM (Nombre Comercial) -->
+                <!-- Fila 1: Código, Denominación, Nombre Comercial -->
                 <div class="row gs-row">
                     <div class="col-sm-2 gs-field">
-                        <label for="id">Código (<code>CDPR</code>):</label>
+                        <label for="id">Código:</label>
                         <input type="text" id="id" name="id" maxlength="5" class="form-control" value="{{ old('id') }}" readonly="readonly" style="font-weight:700; text-align:center; background:#f5f3f0;">
                     </div>
                     <div class="col-sm-5 gs-field">
-                        <label for="PR_DENO"><span class="asterisco">*</span> Denominación (<code>PR_DENO</code>):</label>
+                        <label for="PR_DENO"><span class="asterisco">*</span> Denominación:</label>
                         <input type="text" id="PR_DENO" name="PR_DENO" maxlength="50" required="required" class="form-control" value="{{ old('PR_DENO') }}" style="font-weight:700;">
                     </div>
                     <div class="col-sm-5 gs-field">
-                        <label for="PR_NOM">Nombre Comercial (<code>PR_NOM</code>):</label>
+                        <label for="PR_NOM">Nombre Comercial:</label>
                         <input type="text" id="PR_NOM" name="PR_NOM" maxlength="40" class="form-control" value="{{ old('PR_NOM') }}">
                     </div>
                 </div>
 
-                <!-- Fila 2 (y=3.39): PR_DOM (Domicilio), PR_CDP (Código Postal), PR_POB (Población), PR_PROV (Provincia) -->
+                <!-- Fila 2: Domicilio, Código Postal, Población, Provincia -->
                 <div class="row gs-row">
                     <div class="col-sm-4 gs-field">
-                        <label for="PR_DOM">Domicilio (<code>PR_DOM</code>):</label>
+                        <label for="PR_DOM">Domicilio:</label>
                         <input type="text" id="PR_DOM" name="PR_DOM" maxlength="170" class="form-control" value="{{ old('PR_DOM') }}">
                     </div>
                     <div class="col-sm-2 gs-field">
-                        <label for="PR_CDP">Código Postal (<code>PR_CDP</code>):</label>
+                        <label for="PR_CDP">Código Postal:</label>
                         <div class="gs-fk-group">
                             <input type="text" name="PR_CDP" id="PR_CDP" maxlength="5" class="form-control" value="{{ old('PR_CDP') }}">
                             <button type="button" aria-labelledby="PR_CDP" class="in-form-btn buscar-clave-ajena" title="Buscar Código Postal" data-toggle="modal" data-target="#formulario-busqueda" data-backdrop="static" data-keyboard="false" data-entidad="postal" data-campos-mostrar="id,PO_PAIS,PO_POB,PO_PRV" data-campos-cabecera="Código, País, Población, Provincia" data-campos-clave-ajena="">
@@ -337,19 +337,19 @@
                         </div>
                     </div>
                     <div class="col-sm-3 gs-field">
-                        <label for="PR_POB">Población (<code>PR_POB</code>):</label>
+                        <label for="PR_POB">Población:</label>
                         <input type="text" id="PR_POB" name="PR_POB" maxlength="25" class="form-control" value="{{ old('PR_POB') }}">
                     </div>
                     <div class="col-sm-3 gs-field">
-                        <label for="PR_PROV">Provincia (<code>PR_PROV</code>):</label>
+                        <label for="PR_PROV">Provincia:</label>
                         <input type="text" id="PR_PROV" name="PR_PROV" maxlength="18" class="form-control" value="{{ old('PR_PROV') }}">
                     </div>
                 </div>
 
-                <!-- Fila 3 (y=5.61..5.67): PR_CDPA + PR_PAIS (País), PR_TEL (Teléfonos), PR_FAX (Fax), PR_CIF (CIF/DNI), PR_FUC (Fecha Ult Compra) -->
+                <!-- Fila 3: País, Teléfonos, Fax, CIF/DNI, Fecha Ult Compra -->
                 <div class="row gs-row">
                     <div class="col-sm-3 gs-field">
-                        <label for="PR_PAIS">País (<code>PR_CDPA</code>):</label>
+                        <label for="PR_PAIS">País:</label>
                         <div class="gs-fk-group">
                             <input type="text" name="PR_CDPA" id="PR_CDPA" maxlength="2" class="form-control gs-fk-code" value="{{ old('PR_CDPA') }}" placeholder="ES">
                             <input type="text" aria-labelledby="PR_CDPA" name="PR_PAIS" id="PR_PAIS" class="form-control gs-fk-deno" value="{{ old('PR_PAIS', old('PA_PAIS')) }}" readonly="readonly" placeholder="Nombre País">
@@ -363,43 +363,43 @@
                         </div>
                     </div>
                     <div class="col-sm-3 gs-field">
-                        <label for="PR_TEL">Teléfonos (<code>PR_TEL</code>):</label>
+                        <label for="PR_TEL">Teléfonos:</label>
                         <input type="text" id="PR_TEL" name="PR_TEL" maxlength="25" class="form-control" value="{{ old('PR_TEL') }}">
                     </div>
                     <div class="col-sm-2 gs-field">
-                        <label for="PR_FAX">Fax (<code>PR_FAX</code>):</label>
+                        <label for="PR_FAX">Fax:</label>
                         <input type="text" id="PR_FAX" name="PR_FAX" maxlength="14" class="form-control" value="{{ old('PR_FAX') }}">
                     </div>
                     <div class="col-sm-2 gs-field">
-                        <label for="PR_CIF">CIF/DNI (<code>PR_CIF</code>):</label>
+                        <label for="PR_CIF">CIF/DNI:</label>
                         <input type="text" id="PR_CIF" name="PR_CIF" maxlength="10" class="form-control" value="{{ old('PR_CIF') }}">
                     </div>
                     <div class="col-sm-2 gs-field">
-                        <label for="PR_FUC">Fecha Últ. Compra (<code>PR_FUC</code>):</label>
+                        <label for="PR_FUC">Fecha Últ. Compra:</label>
                         <input type="text" id="PR_FUC" name="PR_FUC" class="form-control" value="{{ old('PR_FUC') }}" readonly="readonly" style="background:#f5f3f0;">
                     </div>
                 </div>
 
-                <!-- Fila 4 (y=7.89): PR_EMA (Email), PR_WEB (Sitio Web), PR_USER (User Portal Web), PR_UPASS (User Password), PR_TIPO (Tipo A/P) -->
+                <!-- Fila 4: Email, Sitio Web, User Portal Web, User Password, Tipo -->
                 <div class="row gs-row">
                     <div class="col-sm-3 gs-field">
-                        <label for="PR_EMA">Email (<code>PR_EMA</code>):</label>
+                        <label for="PR_EMA">Email:</label>
                         <input type="text" id="PR_EMA" name="PR_EMA" maxlength="40" class="form-control" value="{{ old('PR_EMA') }}">
                     </div>
                     <div class="col-sm-3 gs-field">
-                        <label for="PR_WEB">Sitio Web (<code>PR_WEB</code>):</label>
+                        <label for="PR_WEB">Sitio Web:</label>
                         <input type="text" id="PR_WEB" name="PR_WEB" maxlength="40" class="form-control" value="{{ old('PR_WEB') }}">
                     </div>
                     <div class="col-sm-2 gs-field">
-                        <label for="PR_USER">User Portal Web (<code>PR_USER</code>):</label>
+                        <label for="PR_USER">User Portal Web:</label>
                         <input type="text" id="PR_USER" name="PR_USER" maxlength="40" class="form-control" value="{{ old('PR_USER') }}">
                     </div>
                     <div class="col-sm-2 gs-field">
-                        <label for="PR_UPASS">User Password (<code>PR_UPASS</code>):</label>
+                        <label for="PR_UPASS">User Password:</label>
                         <input type="password" id="PR_UPASS" name="PR_UPASS" maxlength="40" class="form-control" value="{{ old('PR_UPASS') }}">
                     </div>
                     <div class="col-sm-2 gs-field">
-                        <label for="PR_TIPO"><span class="asterisco">*</span> Tipo (<code>PR_TIPO</code>):</label>
+                        <label for="PR_TIPO"><span class="asterisco">*</span> Tipo:</label>
                         <select id="PR_TIPO" name="PR_TIPO" class="form-control" required="required">
                             <option value="P" {{ old('PR_TIPO', 'P') == 'P' ? 'selected' : '' }}>P - Proveedor</option>
                             <option value="A" {{ old('PR_TIPO') == 'A' ? 'selected' : '' }}>A - Acreedor</option>
@@ -415,7 +415,7 @@
                     <div class="col-sm-5">
                         <!-- GRID PR_ACTP: ACTIVIDAD (pos 35: 1 subcolumna % -> actividad-pro) -->
                         <div class="gs-grid-card">
-                            <div class="gs-grid-title-actp">ACTIVIDAD (<code>PR_ACTP</code>)</div>
+                            <div class="gs-grid-title-actp">ACTIVIDAD</div>
                             <input type="hidden" id="PR_ACTP_" name="PR_ACTP_" class="form-control" value="{{ old('PR_ACTP_') }}">
                             <input type="hidden" id="PR_ACTP" name="PR_ACTP" class="form-control" value="{{ old('PR_ACTP') }}" data-tabla="tabla_pr_actp">
                             <table class="table" id="form_pr_actp" style="margin-bottom:6px;">
@@ -446,7 +446,7 @@
 
                         <!-- GRID PR_ACTS: SUBACTIVIDAD (pos 36: 1 subcolumna % -> sactividad-pro) -->
                         <div class="gs-grid-card">
-                            <div class="gs-grid-title-acts">SUBACTIVIDAD (<code>PR_ACTS</code>)</div>
+                            <div class="gs-grid-title-acts">SUBACTIVIDAD</div>
                             <input type="hidden" id="PR_ACTS_" name="PR_ACTS_" class="form-control" value="{{ old('PR_ACTS_') }}">
                             <input type="hidden" id="PR_ACTS" name="PR_ACTS" class="form-control" value="{{ old('PR_ACTS') }}" data-tabla="tabla_pr_acts">
                             <table class="table" id="form_pr_acts" style="margin-bottom:6px;">
@@ -478,15 +478,15 @@
 
                     <!-- Derecha: PR_OBS (Observaciones, x=25.83, y=10.56, w=41.42, h=8.45) -->
                     <div class="col-sm-7 gs-field">
-                        <label for="PR_OBS">Observaciones (<code>PR_OBS</code>):</label>
+                        <label for="PR_OBS">Observaciones:</label>
                         <textarea class="form-control textarea-clase" id="PR_OBS" name="PR_OBS" rows="10" style="height:auto !important; width:100% !important;">{{ old('PR_OBS') }}</textarea>
                         <input type="hidden" id="PR_ACTI" name="PR_ACTI" value="{{ old('PR_ACTI') }}">
                     </div>
                 </div>
 
-                <!-- GRID PR_CAR (y=22): Contactos y Cargos — 6 subcolumnas reales en BD: [Nombre, Departamento, Cargo, Teléfono, Fax, E-mail] -->
+                <!-- GRID PR_CAR: Contactos y Cargos -->
                 <div class="gs-grid-card" id="contactos_grid">
-                    <div class="gs-grid-title">Contactos y Cargos (<code>PR_CAR</code>)</div>
+                    <div class="gs-grid-title">Contactos y Cargos</div>
                     <input aria-labelledby="contactos_grid" type="hidden" id="PR_CAR_" name="PR_CAR_" class="form-control" value="{{ old('PR_CAR_') }}">
                     <input aria-labelledby="contactos_grid" type="hidden" id="PR_CAR" name="PR_CAR" class="form-control" value="{{ old('PR_CAR') }}" data-tabla="tabla_pr_car">
                     <table class="table" id="form_pr_car" style="margin-bottom:6px;">
@@ -544,15 +544,15 @@
                     <!-- Fila 1 (y=2): PR_DTG, PR_DPP, PR_TIV, TIVA, PR_TIPOC, PR_TRS, PR_BLQ -->
                     <div class="row gs-row">
                         <div class="col-sm-2 gs-field">
-                            <label for="PR_DTG">%Dto. General (<code>PR_DTG</code>):</label>
+                            <label for="PR_DTG">%Dto. General:</label>
                             <input type="number" step="0.001" id="PR_DTG" name="PR_DTG" class="form-control" value="{{ old('PR_DTG', 0) }}">
                         </div>
                         <div class="col-sm-2 gs-field">
-                            <label for="PR_DPP">%Dto. Pronto Pago (<code>PR_DPP</code>):</label>
+                            <label for="PR_DPP">%Dto. Pronto Pago:</label>
                             <input type="number" step="0.001" id="PR_DPP" name="PR_DPP" class="form-control" value="{{ old('PR_DPP', 0) }}">
                         </div>
                         <div class="col-sm-3 gs-field">
-                            <label for="PR_TIV">Tipo IVA (<code>PR_TIV</code>):</label>
+                            <label for="PR_TIV">Tipo IVA:</label>
                             <select id="PR_TIV" name="PR_TIV" class="form-control" onchange="recalcularTipoIvaCompraProveedor()">
                                 <option value="0" {{ old('PR_TIV', '0') == '0' ? 'selected' : '' }}>0 - Depende Producto</option>
                                 <option value="1" {{ old('PR_TIV') == '1' ? 'selected' : '' }}>1 - Exento</option>
@@ -572,7 +572,7 @@
                             <input type="text" id="PR_TIVA_PCT" class="form-control" value="" readonly="readonly" style="background:#f5f3f0; text-align:center; font-weight:700;">
                         </div>
                         <div class="col-sm-2 gs-field">
-                            <label for="PR_TIPOC">Tipo Compra (<code>PR_TIPOC</code>):</label>
+                            <label for="PR_TIPOC">Tipo Compra:</label>
                             <select id="PR_TIPOC" name="PR_TIPOC" class="form-control">
                                 <option value="N" {{ old('PR_TIPOC', 'N') == 'N' ? 'selected' : '' }}>N - Nacional</option>
                                 <option value="I" {{ old('PR_TIPOC') == 'I' ? 'selected' : '' }}>I - Intracomunitario</option>
@@ -581,7 +581,7 @@
                             </select>
                         </div>
                         <div class="col-sm-2 gs-field">
-                            <label for="PR_BLQ">¿Bloqueado? (<code>PR_BLQ</code>):</label>
+                            <label for="PR_BLQ">¿Bloqueado?:</label>
                             <select id="PR_BLQ" name="PR_BLQ" class="form-control">
                                 <option value="" {{ old('PR_BLQ') == '' ? 'selected' : '' }}>No</option>
                                 <option value="S" {{ old('PR_BLQ') == 'S' ? 'selected' : '' }}>S - Bloqueado</option>
@@ -589,10 +589,10 @@
                         </div>
                     </div>
 
-                    <!-- Fila 2 (y=4.36): PR_FPG + FP_DENO, PR_TRS, y Cuenta Bancaria 5 bloques (PR_IBAN, PR_BAN, PR_BAG, PR_BDC, PR_BCU) -->
+                    <!-- Fila 2: Forma de Pago, Transportista, Cuenta Bancaria -->
                     <div class="row gs-row">
                         <div class="col-sm-4 gs-field">
-                            <label for="FP_DENO">Forma de Pago (<code>PR_FPG</code>):</label>
+                            <label for="FP_DENO">Forma de Pago:</label>
                             <div class="gs-fk-group">
                                 <input type="text" name="PR_FPG" id="PR_FPG" maxlength="2" class="form-control gs-fk-code" value="{{ old('PR_FPG') }}">
                                 <input type="text" aria-labelledby="PR_FPG" name="FP_DENO" id="FP_DENO" class="form-control gs-fk-deno" value="{{ old('FP_DENO') }}" readonly="readonly" placeholder="Descripción Forma de Pago">
@@ -606,15 +606,15 @@
                         </div>
 
                         <div class="col-sm-3 gs-field">
-                            <label for="PR_TRS">Transportista Usual (<code>PR_TRS</code>):</label>
+                            <label for="PR_TRS">Transportista Usual:</label>
                             <input type="text" id="PR_TRS" name="PR_TRS" maxlength="30" class="form-control" value="{{ old('PR_TRS') }}">
                         </div>
 
                         <div class="col-sm-5 gs-field">
                             <label>
-                                Cuenta Bancaria (<code>PR_IBAN</code> / <code>BAN</code> / <code>BAG</code> / <code>BDC</code> / <code>BCU</code>)
-                                <button type="button" class="btn btn-xs btn-default" onclick="copiarIbanProveedor()" title="Copiar IBAN (a_copia_iban)" style="margin-left:6px;"><i class="glyphicon glyphicon-copy"></i> Copiar</button>
-                                <button type="button" class="btn btn-xs btn-default" onclick="pegarIbanProveedor()" title="Pegar IBAN de 24 dígitos (a_pegar_iban)"><i class="glyphicon glyphicon-paste"></i> Pegar 24 díg.</button>
+                                Cuenta Bancaria (IBAN / Entidad / Sucursal / DC / Cuenta)
+                                <button type="button" class="btn btn-xs btn-default" onclick="copiarIbanProveedor()" title="Copiar IBAN" style="margin-left:6px;"><i class="glyphicon glyphicon-copy"></i> Copiar</button>
+                                <button type="button" class="btn btn-xs btn-default" onclick="pegarIbanProveedor()" title="Pegar IBAN de 24 dígitos"><i class="glyphicon glyphicon-paste"></i> Pegar 24 díg.</button>
                             </label>
                             <div style="display:flex; gap:4px;">
                                 <input type="text" id="PR_IBAN" name="PR_IBAN" maxlength="4" class="form-control" value="{{ old('PR_IBAN') }}" placeholder="IBAN" style="max-width:65px; text-align:center;">
@@ -627,29 +627,29 @@
                     </div>
                 </div>
 
-                <!-- CU1 Bloque 2 (y=12.38): Conexiones Contables -->
+                <!-- CU1 Bloque 2: Conexiones Contables -->
                 <div class="gs-cuadro-group">
                     <div class="gs-cuadro-title">Conexiones Contables</div>
 
                     <div class="row gs-row">
                         <div class="col-sm-3 gs-field">
-                            <label for="PR_CCF">Cuenta de Facturas (<code>PR_CCF</code>):</label>
+                            <label for="PR_CCF">Cuenta de Facturas:</label>
                             <input type="text" id="PR_CCF" name="PR_CCF" maxlength="40" class="form-control" value="{{ old('PR_CCF') }}" placeholder="400... / 410...">
                         </div>
                         <div class="col-sm-3 gs-field">
-                            <label for="PR_CCG">Cuenta de Gastos (<code>PR_CCG</code>):</label>
+                            <label for="PR_CCG">Cuenta de Gastos:</label>
                             <input type="text" id="PR_CCG" name="PR_CCG" maxlength="23" class="form-control" value="{{ old('PR_CCG') }}" placeholder="600... / 629...">
                         </div>
                         <div class="col-sm-2 gs-field">
-                            <label for="PR_CCE">Cuenta Con Efectos (<code>PR_CCE</code>):</label>
+                            <label for="PR_CCE">Cuenta Con Efectos:</label>
                             <input type="text" id="PR_CCE" name="PR_CCE" maxlength="40" class="form-control" value="{{ old('PR_CCE') }}" placeholder="401... / 411...">
                         </div>
                         <div class="col-sm-2 gs-field">
-                            <label for="PR_CCR">Cuenta de Retención (<code>PR_CCR</code>):</label>
+                            <label for="PR_CCR">Cuenta de Retención:</label>
                             <input type="text" id="PR_CCR" name="PR_CCR" maxlength="40" class="form-control" value="{{ old('PR_CCR') }}" placeholder="4751...">
                         </div>
                         <div class="col-sm-2 gs-field">
-                            <label for="PR_RETEP">% Retención (<code>PR_RETEP</code>):</label>
+                            <label for="PR_RETEP">% Retención:</label>
                             <input type="number" step="0.01" id="PR_RETEP" name="PR_RETEP" class="form-control" value="{{ old('PR_RETEP', 0) }}">
                         </div>
                     </div>
@@ -664,11 +664,11 @@
                 <!-- Cabecera de solo lectura CD_PR1 + DENO_PR1 (y=1) -->
                 <div class="row gs-row" style="margin-bottom:12px;">
                     <div class="col-sm-2 gs-field">
-                        <label>Cod/Prov (<code>CD_PR1</code>):</label>
+                        <label>Cod/Prov:</label>
                         <input type="text" id="CD_PR1" class="form-control" value="{{ old('id') }}" readonly="readonly" style="background:#f5f3f0; font-weight:700; text-align:center;">
                     </div>
                     <div class="col-sm-10 gs-field">
-                        <label>Nombre Proveedor (<code>DENO_PR1</code>):</label>
+                        <label>Nombre Proveedor:</label>
                         <input type="text" id="DENO_PR1" class="form-control" value="{{ old('PR_DENO') }}" readonly="readonly" style="background:#f5f3f0; font-weight:700;">
                     </div>
                 </div>
@@ -677,7 +677,7 @@
                     <!-- LISTA LD (x=9p, y=3, w=53.42, h=23.17) -->
                     <div class="col-sm-9">
                         <div class="gs-grid-card">
-                            <div class="gs-grid-title">Documentación Asociada al Proveedor (Tabla <code>dprv</code>)</div>
+                            <div class="gs-grid-title">Documentación Asociada al Proveedor</div>
                             <table class="table table-bordered table-striped table-hover">
                                 <thead>
                                     <tr style="background:#f5f3f0;">
@@ -698,7 +698,7 @@
                     <!-- Botones BD0..BD5 (x=55.67, w=12.5) -->
                     <div class="col-sm-3">
                         <div class="gs-grid-card" style="padding:14px;">
-                            <div class="gs-grid-title">Cargar Documento de PC (BD2)</div>
+                            <div class="gs-grid-title">Cargar Documento de PC</div>
                             <div class="form-group" style="margin:0 0 8px 0;">
                                 <label for="pr_doc_dp_deno" style="font-size:12px;">Descripción del Documento:</label>
                                 <input type="text" id="pr_doc_dp_deno" class="form-control" maxlength="70" placeholder="Descripción...">
@@ -708,7 +708,7 @@
                                 <input type="file" id="pr_doc_archivo_pc" class="form-control" style="height:auto; padding:4px;">
                             </div>
                             <button type="button" id="btn-pr-bd2-cargar-doc" class="btn btn-primary btn-block">
-                                <i class="glyphicon glyphicon-cloud-upload"></i> BD2: Cargar Documento
+                                <i class="glyphicon glyphicon-cloud-upload"></i> Cargar Documento
                             </button>
                         </div>
                     </div>
@@ -723,7 +723,7 @@
                     <!-- T1 + LISTA LS2 (x=4p, w=32.25): ALBARANES DE COMPRA -->
                     <div class="col-sm-6">
                         <div class="gs-grid-card">
-                            <div class="gs-banner-section">ALBARANES DE COMPRA (<code>LS2</code> — Pulse fila para ver detalle)</div>
+                            <div class="gs-banner-section">ALBARANES DE COMPRA (Pulse fila para ver detalle)</div>
                             <div class="table-responsive" style="max-height:240px; overflow-y:auto;">
                                 <table class="table table-bordered table-condensed table-hover">
                                     <thead>
@@ -749,7 +749,7 @@
                     <!-- T2 + LISTA LS4 (x=33.5, w=34.5): PEDIDOS -->
                     <div class="col-sm-6">
                         <div class="gs-grid-card">
-                            <div class="gs-banner-section">PEDIDOS A PROVEEDOR (<code>LS4</code> — Pulse fila para ver detalle)</div>
+                            <div class="gs-banner-section">PEDIDOS A PROVEEDOR (Pulse fila para ver detalle)</div>
                             <div class="table-responsive" style="max-height:240px; overflow-y:auto;">
                                 <table class="table table-bordered table-condensed table-hover">
                                     <thead>
@@ -775,7 +775,7 @@
 
                 <!-- LISTA LA1 (y=21.56): Detalle de líneas del albarán o pedido seleccionado -->
                 <div class="gs-grid-card">
-                    <div class="gs-grid-title" id="titulo_pr_la1_detalle">Detalle de Líneas del Albarán / Pedido Seleccionado (<code>LA1</code>)</div>
+                    <div class="gs-grid-title" id="titulo_pr_la1_detalle">Detalle de Líneas del Albarán / Pedido Seleccionado</div>
                     <div class="table-responsive" style="max-height:180px; overflow-y:auto;">
                         <table class="table table-bordered table-striped table-condensed">
                             <thead>
@@ -801,7 +801,7 @@
             <div id="tab5" class="tab-pane fade gs-panel-body">
                 <!-- T4 + LISTA LS3 (x=4p, y=2.11, w=67.67, h=24.5): FACTURAS RECIBIDAS -->
                 <div class="gs-grid-card">
-                    <div class="gs-banner-section">FACTURAS RECIBIDAS (<code>LS3</code> — Pulse fila para ver desglose)</div>
+                    <div class="gs-banner-section">FACTURAS RECIBIDAS (Pulse fila para ver desglose)</div>
                     <div class="table-responsive" style="max-height:280px; overflow-y:auto;">
                         <table class="table table-bordered table-condensed table-hover">
                             <thead>
@@ -859,7 +859,7 @@
                         </div>
 
                         <div class="gs-grid-card">
-                            <div class="gs-grid-title">Desglose de Artículos Comprados al Proveedor (<code>LS6</code> — Pulse fila para filtrar diagrama)</div>
+                            <div class="gs-grid-title">Desglose de Artículos Comprados al Proveedor (Pulse fila para filtrar diagrama)</div>
                             <div class="table-responsive" style="max-height:175px; overflow-y:auto;">
                                 <table class="table table-bordered table-striped table-condensed table-hover">
                                     <thead>
@@ -882,14 +882,14 @@
                     <!-- Centro (x=43, w=7.08): R1 (Estilo) + RB3 (Item) -->
                     <div class="col-sm-2">
                         <div class="gs-grid-card" style="margin-bottom:10px;">
-                            <div class="gs-grid-title">Estilo (<code>R1</code>)</div>
+                            <div class="gs-grid-title">Estilo</div>
                             <label style="font-weight:500;"><input type="radio" name="r1_pr_estilo" value="barras" checked onchange="dibujarDiagramaHistProveedor()"> Barras</label><br>
                             <label style="font-weight:500;"><input type="radio" name="r1_pr_estilo" value="lineas" onchange="dibujarDiagramaHistProveedor()"> Líneas</label><br>
                             <label style="font-weight:500;"><input type="radio" name="r1_pr_estilo" value="area" onchange="dibujarDiagramaHistProveedor()"> Área</label>
                         </div>
 
                         <div class="gs-grid-card">
-                            <div class="gs-grid-title">Item (<code>RB3</code>)</div>
+                            <div class="gs-grid-title">Tipo de Valor</div>
                             <label style="font-weight:500;"><input type="radio" name="rb3_pr_hist" value="imp" checked onchange="dibujarDiagramaHistProveedor()"> Compras (€)</label><br>
                             <label style="font-weight:500;"><input type="radio" name="rb3_pr_hist" value="uds" onchange="dibujarDiagramaHistProveedor()"> Unidades</label>
                         </div>
@@ -1619,20 +1619,20 @@ if (session()->get('accion')) {
             <div class="modal-header" style="background:#fff7ed; border-bottom:2px solid #fed7aa;">
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
                 <h3 class="modal-title" style="color:#9a3412; font-size:17px; font-weight:700;">
-                    <i class="glyphicon glyphicon-list-alt"></i> Listados de Proveedores (<code>gsImp</code>)
+                    <i class="glyphicon glyphicon-list-alt"></i> Listados de Proveedores
                 </h3>
             </div>
             <div class="modal-body">
                 <div class="row" style="margin-bottom:10px;">
                     <div class="col-sm-4">
-                        <label style="font-size:12px; font-weight:600;">Seleccionar Informe (<code>a_SEL_INFO</code>):</label>
+                        <label style="font-size:12px; font-weight:600;">Seleccionar Informe:</label>
                         <select id="pr_lis_tipo" class="form-control">
-                            <option value="pr_lis4">pr_lis4 — Listado Proveedores por Código</option>
-                            <option value="pr_lis3">pr_lis3 — Listado Proveedores Alfabético</option>
-                            <option value="pr_lis1">pr_lis1 — Listado Proveedores por Población</option>
-                            <option value="pr_lis2">pr_lis2 — Listado Proveedores por Tipo</option>
-                            <option value="pr_lis5">pr_lis5 — Listado Proveedores por Actividad/Subactividad</option>
-                            <option value="pr_lis6">pr_lis6 — Listado Proveedores CSV Completo</option>
+                            <option value="pr_lis4">Listado Proveedores por Código</option>
+                            <option value="pr_lis3">Listado Proveedores Alfabético</option>
+                            <option value="pr_lis1">Listado Proveedores por Población</option>
+                            <option value="pr_lis2">Listado Proveedores por Tipo</option>
+                            <option value="pr_lis5">Listado Proveedores por Actividad/Subactividad</option>
+                            <option value="pr_lis6">Listado Proveedores CSV Completo</option>
                         </select>
                     </div>
                     <div class="col-sm-2">
@@ -1644,7 +1644,7 @@ if (session()->get('accion')) {
                         <input type="text" id="pr_lis_hasta" class="form-control" maxlength="5" placeholder="99999">
                     </div>
                     <div class="col-sm-2">
-                        <label style="font-size:12px; font-weight:600;">Tipo (<code>PR_TIPO</code>):</label>
+                        <label style="font-size:12px; font-weight:600;">Tipo:</label>
                         <select id="pr_lis_tp" class="form-control">
                             <option value="">Todos</option>
                             <option value="P">P - Proveedor</option>
@@ -1713,7 +1713,7 @@ if (session()->get('accion')) {
             <div class="modal-header" style="background:#f0fdf4; border-bottom:2px solid #86efac;">
                 <button type="button" class="close" data-dismiss="modal">&times;</button>
                 <h3 class="modal-title" style="color:#166534; font-size:17px; font-weight:700;">
-                    <i class="glyphicon glyphicon-file"></i> Importar Proveedores según plantilla (<code>ws-import-xlsx</code>)
+                    <i class="glyphicon glyphicon-file"></i> Importar Proveedores desde Plantilla Excel
                 </h3>
             </div>
             <div class="modal-body">
@@ -1733,7 +1733,7 @@ if (session()->get('accion')) {
                     </div>
                     <div class="col-sm-4" style="padding-top:20px; text-align:right;">
                         <a href="/proveedores/plantilla_xlsx" class="btn btn-success" title="Descargar Plantilla Oficial de Proveedores">
-                            <i class="glyphicon glyphicon-download-alt"></i> B2: Descargar Plantilla (.xlsx)
+                            <i class="glyphicon glyphicon-download-alt"></i> Descargar Plantilla (.xlsx)
                         </a>
                     </div>
                 </div>
@@ -1746,24 +1746,24 @@ if (session()->get('accion')) {
                         <table class="table table-bordered table-striped table-condensed" style="font-size:11.5px;">
                             <thead>
                                 <tr style="background:#f5f3f0;">
-                                    <th>0 (Código)</th>
-                                    <th>PR_DENO</th>
-                                    <th>PR_NOM</th>
-                                    <th>PR_DOM</th>
-                                    <th>PR_POB</th>
-                                    <th>PR_PROV</th>
-                                    <th>PR_CDP</th>
-                                    <th>PR_PAIS</th>
-                                    <th>PR_TEL</th>
-                                    <th>PR_CIF</th>
-                                    <th>PR_EMA</th>
-                                    <th>PR_WEB</th>
-                                    <th>PR_TIPO</th>
-                                    <th>PR_OBS</th>
-                                    <th>PR_BCU</th>
-                                    <th>PR_DTG</th>
-                                    <th>PR_DPP</th>
-                                    <th>PR_TIV</th>
+                                    <th>Código</th>
+                                    <th>Denominación</th>
+                                    <th>Nombre Comercial</th>
+                                    <th>Domicilio</th>
+                                    <th>Población</th>
+                                    <th>Provincia</th>
+                                    <th>C. Postal</th>
+                                    <th>País</th>
+                                    <th>Teléfono</th>
+                                    <th>CIF/DNI</th>
+                                    <th>E-mail</th>
+                                    <th>Web</th>
+                                    <th>Tipo</th>
+                                    <th>Observaciones</th>
+                                    <th>Cuenta Bancaria</th>
+                                    <th>% Dto Comercial</th>
+                                    <th>% Dto P.P.</th>
+                                    <th>Tipo IVA</th>
                                 </tr>
                             </thead>
                             <tbody id="tbody_preview_xlsx_proveedores">
@@ -1774,9 +1774,9 @@ if (session()->get('accion')) {
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-default" data-dismiss="modal">BTX: Salir</button>
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>
                 <button type="button" id="btn-b1-importar-xlsx-prv" class="btn btn-primary" onclick="ejecutarImportacionXlsxProveedores()">
-                    <i class="glyphicon glyphicon-cloud-upload"></i> B1: Import Xlsx
+                    <i class="glyphicon glyphicon-cloud-upload"></i> Importar Excel
                 </button>
             </div>
         </div>

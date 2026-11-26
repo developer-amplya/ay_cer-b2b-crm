@@ -315,6 +315,13 @@ Route::post('/insertar_en_visitas', [visitasController::class, 'insertarVisitas'
 Route::post('/actualizar_en_visitas', [visitasController::class, 'actualizarVisitas'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 Route::get('/borrar_en_visitas/{id}', [visitasController::class, 'borrarVisitas'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 Route::get('/clave_ajena/visitas', [visitasController::class, 'fkVisitas'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/visitas/duplicar/{id}', [visitasController::class, 'duplicarVisita'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::get('/visitas/ical/{id}', [visitasController::class, 'descargarIcal'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/visitas/listado', [visitasController::class, 'generarListadoVisitas'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/visitas/facturas_cliente/{cdcl}', [visitasController::class, 'buscarFacturasCliente'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/visitas/cobros_cliente/{cdcl}', [visitasController::class, 'buscarCobrosCliente'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/visitas/presupuestos_cliente/{tipo}/{cdcl}', [visitasController::class, 'buscarPresupuestosCliente'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/visitas/tipos_gasto', [visitasController::class, 'obtenerTiposGasto'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 
 /** Todas las rutas del menú Producción * */
 Route::get('/partes', [partesController::class, 'index'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
@@ -437,3 +444,35 @@ Route::post('/clientes/duplicar/{id}', [clientesController::class, 'duplicarClie
 Route::post('/clientes/listado', [clientesController::class, 'generarListadoClientes'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 Route::get('/clientes/plantilla_xlsx', [clientesController::class, 'descargarPlantillaXlsx'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 Route::post('/clientes/importar_xlsx', [clientesController::class, 'importarXlsx'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+
+/**
+ * Rutas adicionales Ventana Proveedores (ay_obras_dev_11)
+ */
+Route::post('/proveedores/documentacion/{id}', [proveedoresController::class, 'obtenerDocumentacion'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/proveedores/guardar_documento', [proveedoresController::class, 'guardarDocumento'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/proveedores/borrar_documento/{doc_id}', [proveedoresController::class, 'borrarDocumento'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/proveedores/historico_compras_facturas/{id}', [proveedoresController::class, 'obtenerHistoricoComprasFacturas'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/proveedores/lineas_documento/{tipo}/{cod}', [proveedoresController::class, 'obtenerLineasDocumento'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/proveedores/historico_articulos/{id}', [proveedoresController::class, 'obtenerHistoricoArticulos'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/proveedores/duplicar/{id}', [proveedoresController::class, 'duplicarProveedor'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/proveedores/listado', [proveedoresController::class, 'generarListado'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::get('/proveedores/plantilla_xlsx', [proveedoresController::class, 'descargarPlantillaXlsx'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/proveedores/importar_xlsx', [proveedoresController::class, 'importarXlsx'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+
+/**
+ * Rutas adicionales Ventana Futuros Clientes (CRM - ay_obras_dev_11)
+ */
+Route::post('/fclientes/documentacion/{id}', [fclientesController::class, 'obtenerDocumentacion'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::get('/fclientes/documento/{id_fcli}/{id_doc}', [fclientesController::class, 'descargarDocumento'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/fclientes/crm_visitas/{id}', [fclientesController::class, 'obtenerVisitasCrm'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/fclientes/guardar_documento', [fclientesController::class, 'guardarDocumento'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/fclientes/borrar_documento', [fclientesController::class, 'borrarDocumento'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/fclientes/presupuestos/{id}', [fclientesController::class, 'obtenerPresupuestos'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/fclientes/lineas_presupuesto/{id}', [fclientesController::class, 'obtenerLineasPresupuesto'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/fclientes/archivar_visita', [fclientesController::class, 'archivarVisita'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/fclientes/traspasar/{id}', [fclientesController::class, 'traspasarACliente'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/fclientes/duplicar/{id}', [fclientesController::class, 'duplicarFCliente'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/fclientes/listado', [fclientesController::class, 'generarListadoFClientes'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::get('/fclientes/plantilla_xlsx', [fclientesController::class, 'descargarPlantillaXlsx'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/fclientes/importar_xlsx', [fclientesController::class, 'importarXlsx'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+

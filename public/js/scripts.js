@@ -421,7 +421,7 @@ $(document).ready(function () {
         //Este valor se toma del atributo data-entidad del botón borrar clave ajena
         var entidad = $(this).data('entidad');
         var ls_campos = $("input[data-entidad='" + entidad + "']").data('campos-ajenas');
-        if (ls_campos != "") {
+        if (ls_campos && typeof ls_campos === 'string' && ls_campos.trim() !== "") {
             var campos_ajenas = ls_campos.split(',');
             ////console.log((('Campos claves ajenas a eliminar' + campos_ajenas);
             for (i = 0; i < campos_ajenas.length; i++) {

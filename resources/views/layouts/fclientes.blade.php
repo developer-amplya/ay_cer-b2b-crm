@@ -1,803 +1,1916 @@
 @extends('layouts.marco')
 
 @section('content')
-    @include('layouts.menu')
-    @include('layouts.crm_menu')
+@include('layouts.menu')
+@include('layouts.crm_menu')
 
-    <div class="container" id="bodyContent">
+<style>
+    /* Adaptación visual fiel a fclientes.json (ay_obras_dev_11 / gsPgs) */
+    .gs-window-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 4px 0 10px 0;
+        margin-bottom: 8px;
+        border-bottom: 1px solid #e7e5e4;
+    }
+    .gs-window-header .page-title {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 700;
+        color: #1c1917;
+    }
+    .gs-header-deno-badge {
+        background: #fef2f2;
+        border: 1px solid #fca5a5;
+        color: #dc2626;
+        font-weight: 700;
+        font-size: 13px;
+        padding: 4px 12px;
+        border-radius: 6px;
+        min-width: 220px;
+        text-align: right;
+    }
+    #tabs.gs-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        border-bottom: 2px solid #ea580c;
+        margin-bottom: 0;
+        background: #faf8f5;
+        border-radius: 6px 6px 0 0;
+        padding: 4px 4px 0 4px;
+    }
+    #tabs.gs-tabs > li {
+        margin-bottom: -2px;
+    }
+    #tabs.gs-tabs > li > a {
+        border: 1px solid transparent;
+        border-radius: 6px 6px 0 0;
+        padding: 8px 14px;
+        margin-right: 3px;
+        color: #44403c;
+        background: transparent;
+        transition: all 0.15s ease-in-out;
+    }
+    #tabs.gs-tabs > li > a:hover {
+        background: #f5f3f0;
+        border-color: #d6d3d1 #d6d3d1 transparent;
+    }
+    #tabs.gs-tabs > li.active > a,
+    #tabs.gs-tabs > li.active > a:hover,
+    #tabs.gs-tabs > li.active > a:focus {
+        color: #9a3412;
+        background: #ffffff;
+        border: 1px solid #d6d3d1;
+        border-bottom-color: transparent;
+        font-weight: 700;
+    }
+    #tabs.gs-tabs .titulo-pestanya {
+        margin: 0;
+        font-size: 12.5px;
+        font-weight: inherit;
+        letter-spacing: 0.02em;
+    }
+    #form-fclientes .gs-panel-body {
+        padding: 16px 20px;
+    }
+    #form-fclientes .gs-row {
+        margin-bottom: 10px;
+    }
+    #form-fclientes .gs-field label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: #44403c;
+        margin-bottom: 3px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    #form-fclientes .gs-field .form-control {
+        width: 100% !important;
+        height: 34px;
+        padding: 5px 8px;
+        font-size: 13px;
+    }
+    #form-fclientes .gs-field textarea.form-control {
+        height: auto;
+    }
+    #form-fclientes textarea#VISOR {
+        min-height: 140px !important;
+        height: 320px !important;
+        resize: vertical !important;
+        pointer-events: auto !important;
+        cursor: text !important;
+        overflow-y: auto !important;
+    }
+    #form-fclientes textarea[readonly],
+    #form-fclientes [readonly='readonly']#VISOR {
+        pointer-events: auto !important;
+        cursor: text !important;
+    }
+    #form-fclientes .gs-fk-group {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+    #form-fclientes .gs-fk-group .gs-fk-code {
+        width: 70px !important;
+        flex: 0 0 70px;
+        text-align: center;
+        font-weight: 600;
+    }
+    #form-fclientes .gs-fk-group .gs-fk-deno {
+        flex: 1 1 auto;
+        width: auto !important;
+    }
+    #form-fclientes .gs-fk-group .in-form-btn {
+        flex: 0 0 auto;
+        height: 34px;
+        min-width: 30px;
+        padding: 4px 7px;
+        margin-left: 0;
+    }
+    #form-fclientes .gs-cuadro-group {
+        border: 1px solid #d6d3d1;
+        border-radius: 8px;
+        background: #fafaf9;
+        padding: 12px 14px 8px;
+        margin-bottom: 14px;
+    }
+    #form-fclientes .gs-cuadro-title {
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #9a3412;
+        margin-bottom: 8px;
+        letter-spacing: 0.03em;
+        border-bottom: 1px solid #e7e5e4;
+        padding-bottom: 4px;
+    }
+    #form-fclientes .gs-grid-card {
+        border: 1px solid #e7e5e4;
+        border-radius: 8px;
+        background: #ffffff;
+        padding: 10px 12px;
+        margin-bottom: 14px;
+        box-shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+    }
+    #form-fclientes .gs-grid-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: #9a3412;
+        background: #fff7ed;
+        border-left: 3px solid #ea580c;
+        padding: 6px 10px;
+        margin-bottom: 8px;
+        border-radius: 4px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .table-fclientes-grid th {
+        background: #f5f3f0;
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #44403c;
+        border-bottom: 2px solid #d6d3d1 !important;
+    }
+    .table-fclientes-grid td {
+        font-size: 12px;
+        vertical-align: middle !important;
+    }
+</style>
 
-        <!-- Encabezado de página -->
-        <h2 class="page-title">CRM <span class="glyphicon glyphicon-menu-right"></span> Futuros Clientes</h2>
-        <br>
-        <!-- Formulario de fclientes -->
-        <form method="POST" class="form-horizontal" id="form-fclientes" data-entidad="fclientes" onsubmit="guardarForm()">
-            <!-- Pestañas -->
-            <ul class="nav nav-tabs nav-justified" id="tabs">
-                <li class="active"><a href="#tab1" data-toggle="tab"><h3 class="titulo-pestanya">LEAD</h3></a></li>
-                <li><a href="#tab2" data-toggle="tab"><h3 class="titulo-pestanya">+Datos</h3></a></li>
-                <!--<li><a href="#tab3" data-toggle="tab"><h3 class="titulo-pestanya">Presupuesto</h3></a></li>-->
-                <!--<li><a href="#tab4" data-toggle="tab"><h3 class="titulo-pestanya">PRESUPUESTOS</h3></a></li>-->
-            </ul>
+<div class="container" id="bodyContent">
 
-            <!-- Contenido de las pestañas -->
-            <div class="tab-content clearfix">
-                <!-- Pestaña 1 ----------------------------------------------------- -->
-                <div id="tab1" class="tab-pane fade in active">
-                    <!-- Este include muestra los errores de validación a nivel de servidor -->
-                    @include('errors.errors')
+    <!-- Encabezado de Ventana (CRM: Futuros Clientes) -->
+    <div class="gs-window-header">
+        <h2 class="page-title">
+            CRM <span class="glyphicon glyphicon-menu-right"></span> Futuros Clientes
+        </h2>
+        <div class="gs-header-deno-badge" id="header_fc_deno">
+            {{ old('id') ? (old('id') . ' — ' . old('FC_DENO')) : 'Nuevo Futuro Cliente / Sin selección' }}
+        </div>
+    </div>
 
-                    <!-- Aquí se mostrarán los mensajes flash -->
-                    @include('errors.errors-and-messages')
+    <!-- Formulario de fclientes -->
+    <form method="POST" class="form-horizontal" id="form-fclientes" data-entidad="fclientes" onsubmit="guardarForm()">
+        {{ csrf_field() }}
 
-                    <div class="buttons-area clearfix">
-                        <!-- borrar -->
-                        <a class="borrar-fclientes btn btn-custom btn-custom-red" onClick="javascript: return confirm('¿Desea eliminar este registro?');" href="#">
-                            <i class="glyphicon glyphicon-trash"></i> Borrar
-                        </a>
+        <!-- =====================================================================
+             4 PESTAÑAS SEGÚN 03_ventanas_gspgs/ventanas/fclientes.json:
+             1. Lead | 2. +Datos | 3. Presupuestos | 4. Documentación
+             ===================================================================== -->
+        <ul class="nav nav-tabs gs-tabs" id="tabs">
+            <li class="active"><a href="#tab1" data-toggle="tab"><h3 class="titulo-pestanya">1. Lead</h3></a></li>
+            <li><a href="#tab2" data-toggle="tab"><h3 class="titulo-pestanya">2. +Datos</h3></a></li>
+            <li><a href="#tab3" data-toggle="tab"><h3 class="titulo-pestanya">3. Presupuestos</h3></a></li>
+            <li><a href="#tab4" data-toggle="tab"><h3 class="titulo-pestanya">4. Documentación</h3></a></li>
+        </ul>
 
-                        <!-- buscar -->
-                        <button type="button" class="buscar-btn btn btn-custom btn-custom-blue" title="Abre una nueva ventana emergente" data-toggle="modal" data-target="#formulario-busqueda" data-backdrop="static" data-keyboard="false" data-entidad="fclientes" data-campos-mostrar="id,FC_DENO, FC_POB, FC_EMA, FC_TEL" data-campos-cabecera="Cliente, Nombre Cliente, Población, E-mail, Teléfonos" data-campos-filtrar="FC_SAC, FC_FPA" data-campos-filtrar-nombre="Sector, Fecha Próxima Acción" data-preguntas="FC_POB|=|valencia,FC_EMA|=|.com">
-                            <i class="glyphicon glyphicon-search"></i> <u>B</u>uscar&nbsp;&nbsp;<i class="glyphicon glyphicon-new-window"></i>
-                        </button>
+        <div class="tab-content clearfix">
 
-                        <!-- nuevo -->
-                        <button type="button" class="nuevo-btn btn btn-custom btn-custom-blue" data-entidad="fclientes">
-                            <i class="glyphicon glyphicon-plus-sign"></i> <u>N</u>uevo
-                        </button>
+            <!-- Barra de herramientas superior unificada (P3 en fclientes.json) -->
+            <div class="buttons-area clearfix">
+                <!-- B6: Borrar -->
+                <a id="teclado-borrar" class="borrar-fclientes btn btn-custom btn-custom-red" onClick="javascript: return confirm('¿Desea eliminar este futuro cliente?');" href="#">
+                    <i class="glyphicon glyphicon-trash"></i> <u>B</u>orrar
+                </a>
 
-                        <!-- guardar -->
-                        <button type="submit" onClick="javascript: return confirm('¿Desea guardar este registro?');" class="guardar-btn btn btn-custom btn-custom-blue"  title="Abre una nueva ventana emergente" data-entidad="fclientes">
-                            <i class="glyphicon glyphicon-save"></i> <u>G</u>uardar
-                        </button>
+                <!-- BTL: Listados -->
+                <button type="button" id="btn-fc-listados" class="btn btn-custom btn-custom-blue" data-toggle="modal" data-target="#modal-listados-fclientes" title="Listados de Futuros Clientes">
+                    <i class="glyphicon glyphicon-list-alt"></i> <u>L</u>istados
+                </button>
 
-                        <!-- Ayuda del formulario -->
-                        <a class="btn btn-custom ayuda-formulario" target="_blank" href="/ayuda#line2_6">
-                            <i class="glyphicon glyphicon-question-sign"></i> Ayuda del formulario&nbsp;<i class="glyphicon glyphicon-new-window"></i>
-                        </a>
+                <!-- BTD: Duplicar -->
+                <button type="button" id="btn-fc-duplicar" class="btn btn-custom btn-custom-blue" title="Duplicar el Futuro Cliente actual">
+                    <i class="glyphicon glyphicon-duplicate"></i> <u>D</u>uplicar
+                </button>
+
+                <!-- BTIE: Conectar con Web -->
+                <button type="button" id="btn-fc-web" class="btn btn-custom btn-custom-blue" title="Abrir página web del futuro cliente">
+                    <i class="glyphicon glyphicon-globe"></i> Web
+                </button>
+
+                <!-- B7: Traspasar a Cliente -->
+                <button type="button" id="btn-fc-traspasar" class="btn btn-custom btn-custom-blue" title="Traspasar este futuro cliente a la tabla de Clientes">
+                    <i class="glyphicon glyphicon-transfer"></i> Traspasar a Cliente
+                </button>
+
+                <!-- BTS: Buscar -->
+                <button type="button" id="teclado-buscar" class="buscar-btn btn btn-custom btn-custom-blue" title="Selección de Futuros Clientes" data-toggle="modal" data-target="#formulario-busqueda" data-backdrop="static" data-keyboard="false" data-entidad="fclientes" data-campos-mostrar="id,FC_DENO,FC_NOM,FC_CIF,FC_DOM,FC_CDP,FC_POB,FC_PROV,FC_TEL,FC_EMA,FC_VEN" data-campos-cabecera="Código, Denominación, Nombre Comercial, CIF/DNI, Domicilio, C.P., Población, Provincia, Teléfono, E-mail, Consultor">
+                    <i class="glyphicon glyphicon-search"></i> <u>B</u>uscar&nbsp;&nbsp;<i class="glyphicon glyphicon-new-window"></i>
+                </button>
+
+                <!-- B4: Nuevo -->
+                <button type="button" id="teclado-nuevo" class="nuevo-btn btn btn-custom btn-custom-blue" data-entidad="fclientes">
+                    <i class="glyphicon glyphicon-plus-sign"></i> <u>N</u>uevo
+                </button>
+
+                <!-- B5: Guardar -->
+                <button type="submit" id="teclado-guardar" onClick="javascript: return confirm('¿Desea guardar este registro?');" class="guardar-btn btn btn-custom btn-custom-blue" data-entidad="fclientes">
+                    <i class="glyphicon glyphicon-save"></i> <u>G</u>uardar
+                </button>
+
+                <!-- Ayuda -->
+                <a class="btn btn-custom ayuda-formulario" target="_blank" href="/ayuda#line2_6" title="Ayuda">
+                    <i class="glyphicon glyphicon-question-sign"></i> Ayuda&nbsp;<i class="glyphicon glyphicon-new-window"></i>
+                </a>
+            </div>
+
+            @include('errors.errors')
+            @include('errors.errors-and-messages')
+
+            <!-- =================================================================
+                 PESTAÑA 1: LEAD (PN11 en fclientes.json)
+                 ================================================================= -->
+            <div id="tab1" class="tab-pane fade in active gs-panel-body">
+
+                <!-- Fila 1: Código, Denominación Lead, Contacto Principal, Consultor Comercial -->
+                <div class="row gs-row">
+                    <div class="col-sm-2 gs-field">
+                        <label for="id">Código:</label>
+                        <input type="text" id="id" name="id" maxlength="5" class="form-control" value="{{ old('id') }}" readonly="readonly" style="font-weight:700; text-align:center; background:#f5f3f0;">
                     </div>
-
-                    <!-- Token para prevenir el cross-site request forgery o falsificación
-                    de petición en sitios cruzados -->
-                    {{ csrf_field() }}
-
-                    <!-- Izquierda -->
-                    <div class="entity-form-left col-sm-6">
-
-                        <!-- Código -->
-                        <div class="form-group">
-                            <label for="id">Código:</label>
-                            <input type="text" id="id" name="id"  class="form-control" value="{{ old('id') }}" readonly="readonly">
-                        </div>
-
-                        <!-- Denominación Lead  -->
-                        <div class="form-group">
-                            <label for="FC_DENO">Denominación Lead:</label>
-                            <input type="text" id="FC_DENO" name="FC_DENO" class="form-control" value="{{ old('FC_DENO') }}">
-                        </div>
-
-                        <!-- Contacto Principal-->
-                        <div class="form-group">
-                            <label for="FC_CPA">Contacto Principal:</label>
-                            <input type="text" id="FC_CPA" name="FC_CPA"  class="form-control" value="{{ old('FC_CPA') }}">
-                        </div>
-                        <!-- Vendedor -->
-                        <div class="form-group">
-                            <label for="VD_DENO"><span class="asterisco">(*)</span> Vendedor:</label>
-                            <input type="hidden" id="FC_VEN" name="FC_VEN" class="form-control" value="{{ old('FC_VEN') }}">
-                            <input type="text" aria-labelledby="FC_VEN" required="required" name="VD_DENO" id="VD_DENO" class="form-control" value="{{ old('VD_DENO') }}" readonly="readonly">
-                            <button type="button" aria-labelledby="FC_VEN" class="in-form-btn buscar-clave-ajena" title="Búsqueda en ventana emergente" data-toggle="modal" data-target="#formulario-busqueda" data-backdrop="static" data-keyboard="false" data-entidad="vendedores" data-campos-mostrar="id,VD_DENO, VD_POB, VD_EMA, VD_TEL" data-campos-cabecera="Vd, Nombre Vendedor, Población, E-mail, Teléfonos" data-campos-clave-ajena="">
+                    <div class="col-sm-4 gs-field">
+                        <label for="FC_DENO"><span class="text-danger">*</span> Denominación Lead:</label>
+                        <input type="text" id="FC_DENO" name="FC_DENO" maxlength="100" class="form-control" value="{{ old('FC_DENO') }}" required="required">
+                    </div>
+                    <div class="col-sm-3 gs-field">
+                        <label for="FC_CPA">Contacto Principal:</label>
+                        <input type="text" id="FC_CPA" name="FC_CPA" maxlength="100" class="form-control" value="{{ old('FC_CPA') }}">
+                    </div>
+                    <div class="col-sm-3 gs-field">
+                        <label for="FC_VEN">Consultor Comercial:</label>
+                        <div class="gs-fk-group">
+                            <input type="text" id="FC_VEN" name="FC_VEN" class="form-control gs-fk-code" value="{{ old('FC_VEN') }}" readonly="readonly">
+                            <input type="text" id="VD_DENO" name="VD_DENO" class="form-control gs-fk-deno" value="{{ old('VD_DENO') }}" readonly="readonly" placeholder="Seleccione consultor...">
+                            <button type="button" aria-labelledby="FC_VEN" class="in-form-btn buscar-clave-ajena btn btn-default" title="Buscar Consultor" data-toggle="modal" data-target="#formulario-busqueda" data-backdrop="static" data-keyboard="false" data-entidad="vendedores" data-campos-mostrar="id,VD_DENO,VD_TEL,VD_EMA" data-campos-cabecera="Código, Nombre, Teléfono, E-mail">
                                 <i class="glyphicon glyphicon-search"></i>
                             </button>
-                            <button type="button" aria-labelledby="FC_VEN" class="in-form-btn crear-clave-ajena" title="Abre el formulario correspondiente (cambio de ventana)"  data-entidad="vendedores" data-formulario="form-fclientes" data-clave-ajena="FC_VEN">
-                                <i class="glyphicon glyphicon-plus-sign"></i>
-                            </button>
-                            <button type="button" aria-labelledby="FC_VEN" class="in-form-btn btn-borrar-campo" title="Quitar clave añadida"  data-entidad="vendedores">
+                            <button type="button" aria-labelledby="FC_VEN" class="in-form-btn btn-borrar-campo btn btn-default" title="Quitar consultor" data-entidad="vendedores">
                                 <i class="glyphicon glyphicon-minus-sign"></i>
                             </button>
                         </div>
-                        <!-- Sector -->
-                        <div class="form-group">
-                            <label for="FC_SAC_DENO">Sector:</label>
-                            <input type="hidden" name="FC_SAC" id="FC_SAC" class="form-control" value="{{ old('FC_SAC') }}">
-                            <input type="text" aria-labelledby="FC_SAC" required="required" name="FC_SAC_DENO" id="FC_SAC_DENO" class="form-control" value="{{ old('FC_SAC_DENO') }}" readonly="readonly">
-                            <button type="button" aria-labelledby="FC_SAC" class="in-form-btn buscar-clave-ajena" title="Búsqueda en ventana emergente"  data-toggle="modal" data-target="#formulario-busqueda" data-backdrop="static" data-keyboard="false" data-entidad="sectores" data-campos-mostrar="id,SC_DENO" data-campos-clave-ajena="" data-campos-cabecera="Código, Nombre">
+                    </div>
+                </div>
+
+                <!-- Fila 2: Teléfono Móvil, Otro Teléfono, Email, Sitio Web -->
+                <div class="row gs-row">
+                    <div class="col-sm-3 gs-field">
+                        <label for="FC_TEL">Teléfono Móvil:</label>
+                        <input type="text" id="FC_TEL" name="FC_TEL" maxlength="25" class="form-control" value="{{ old('FC_TEL') }}">
+                    </div>
+                    <div class="col-sm-3 gs-field">
+                        <label for="FC_FAX">Otro Teléfono / Fax:</label>
+                        <input type="text" id="FC_FAX" name="FC_FAX" maxlength="25" class="form-control" value="{{ old('FC_FAX') }}">
+                    </div>
+                    <div class="col-sm-3 gs-field">
+                        <label for="FC_EMA">Email:</label>
+                        <input type="email" id="FC_EMA" name="FC_EMA" maxlength="100" class="form-control" value="{{ old('FC_EMA') }}">
+                    </div>
+                    <div class="col-sm-3 gs-field">
+                        <label for="FC_WEB">Sitio Web:</label>
+                        <input type="text" id="FC_WEB" name="FC_WEB" maxlength="150" class="form-control" value="{{ old('FC_WEB') }}" placeholder="https://...">
+                    </div>
+                </div>
+
+                <!-- Fila 3: Sector, Subsector, Cliente Definitivo, Fecha Creación -->
+                <div class="row gs-row">
+                    <div class="col-sm-4 gs-field">
+                        <label for="FC_SAC">Sector Actividad:</label>
+                        <div class="gs-fk-group">
+                            <input type="text" id="FC_SAC" name="FC_SAC" class="form-control gs-fk-code" value="{{ old('FC_SAC') }}" readonly="readonly">
+                            <input type="text" id="SC_DENO" name="SC_DENO" class="form-control gs-fk-deno" value="{{ old('SC_DENO') }}" readonly="readonly" placeholder="Sector...">
+                            <button type="button" aria-labelledby="FC_SAC" class="in-form-btn buscar-clave-ajena btn btn-default" title="Buscar Sector" data-toggle="modal" data-target="#formulario-busqueda" data-backdrop="static" data-keyboard="false" data-entidad="sectores" data-campos-mostrar="id,SC_DENO" data-campos-cabecera="Código, Nombre Sector">
                                 <i class="glyphicon glyphicon-search"></i>
                             </button>
-                            <button type="button" aria-labelledby="FC_SAC" class="in-form-btn crear-clave-ajena" title="Abre el formulario correspondiente (cambio de ventana)"  data-entidad="sectores" data-formulario="form-fclientes" data-clave-ajena="FC_SAC">
-                                <i class="glyphicon glyphicon-plus-sign"></i>
-                            </button>
-                            <button type="button" aria-labelledby="FC_SAC" class="in-form-btn btn-borrar-campo" title="Quitar clave añadida"  data-entidad="sectores">
+                            <button type="button" aria-labelledby="FC_SAC" class="in-form-btn btn-borrar-campo btn btn-default" title="Quitar sector" data-entidad="sectores">
                                 <i class="glyphicon glyphicon-minus-sign"></i>
                             </button>
                         </div>
-                        <!-- Cerrado con Éxito -->
-                        <div class="form-group">
-                            <label for="FC_AEX">¿Cerrada Éxito?:</label>
-                            <select id="FC_AEX" name="FC_AEX" class="form-control">
-                                <option value="">Seleccione una opción</option>
-                                <option value="1" {{ (old("FC_AEX") == "1" ? "selected":"") }}>S - Sí</option>
-                                <option value="0" {{ (old("FC_AEX") == "0" ? "selected":"") }}>N - No</option>
-                            </select>
-                        </div>
                     </div>
-
-                    <!-- Derecha -->
-                    <div class="entity-form-right col-sm-6">
-
-                        <!-- Teléfono Móvil -->
-                        <div class="form-group">
-                            <label for="FC_TEL">Teléfono Móvil:</label>
-                            <input type="text" id="FC_TEL" name="FC_TEL"  class="form-control" value="{{ old('FC_TEL') }}">
-                        </div>
-
-                        <!-- Otro Teléfono -->
-                        <div class="form-group">
-                            <label for="FC_FAX">Otro Teléfono:</label>
-                            <input type="text" id="FC_FAX" name="FC_FAX"  class="form-control" value="{{ old('FC_FAX') }}">
-                        </div>
-
-                        <!-- Tipo - ->
-                        <div class="form-group">
-                            <label for="FC_TIPO">Tipo:</label>
-                            <input type="text" id="FC_TIPO" name="FC_TIPO"  class="form-control" value="{{ old('FC_TIPO') }}" maxlength="1">
-                        </div>-->
-
-                        <!-- Web -->
-                        <div class="form-group">
-                            <label for="FC_WEB">Web:</label>
-                            <input type="text" id="FC_WEB" name="FC_WEB"  class="form-control" value="{{ old('FC_WEB') }}">
-                        </div>
-
-                        <!-- Email -->
-                        <div class="form-group">
-                            <label for="FC_EMA">Email:</label>
-                            <input type="email" id="FC_EMA" name="FC_EMA"  class="form-control" value="{{ old('FC_EMA') }}">
-                        </div>
-
-                        <!-- Sector -->
-                        <!--<div class="form-group">
-                        <label>Sector:</label>
-                        <input type="text" id="FC_SAC" name="FC_SAC"  class="form-control" value="{{ old('FC_SAC') }}">
-                        </div>-->
-
-                        <div class="form-group">
-                            <label for="FC_SSA_DENO">SubSector:</label>
-                            <input type="hidden" name="FC_SSA" id="FC_SSA" class="form-control" value="{{ old('FC_SSA') }}">
-                            <input type="text" aria-labelledby="FC_SSA" required="required" name="FC_SSA_DENO" id="FC_SSA_DENO" class="form-control" value="{{ old('FC_SSA_DENO') }}" readonly="readonly">
-                            <button type="button" aria-labelledby="FC_SSA" class="in-form-btn buscar-clave-ajena" title="Búsqueda en ventana emergente"  data-toggle="modal" data-target="#formulario-busqueda" data-backdrop="static" data-keyboard="false" data-entidad="sectores" data-entidad-e="actividad" data-campos-mostrar="id,SC_DENO" data-campos-clave-ajena="" data-campos-cabecera="Código, Nombre">
+                    <div class="col-sm-4 gs-field">
+                        <label for="FC_SSA">Subsector:</label>
+                        <div class="gs-fk-group">
+                            <input type="text" id="FC_SSA" name="FC_SSA" class="form-control gs-fk-code" value="{{ old('FC_SSA') }}" readonly="readonly">
+                            <input type="text" id="SSA_DENO" name="SSA_DENO" class="form-control gs-fk-deno" value="{{ old('SSA_DENO') }}" readonly="readonly" placeholder="Subsector...">
+                            <button type="button" aria-labelledby="FC_SSA" class="in-form-btn buscar-clave-ajena btn btn-default" title="Buscar Subsector" data-toggle="modal" data-target="#formulario-busqueda" data-backdrop="static" data-keyboard="false" data-entidad="sectores" data-campos-mostrar="id,SC_DENO" data-campos-cabecera="Código, Nombre Subsector">
                                 <i class="glyphicon glyphicon-search"></i>
                             </button>
-                            <button type="button" aria-labelledby="FC_SSA" class="in-form-btn crear-clave-ajena" title="Abre el formulario correspondiente (cambio de ventana)"  data-entidad="sectores" data-formulario="form-fclientes" data-clave-ajena="FC_SSA">
-                                <i class="glyphicon glyphicon-plus-sign"></i>
-                            </button>
-                            <button type="button" aria-labelledby="FC_SSA" class="in-form-btn btn-borrar-campo" title="Quitar clave añadida"  data-entidad="actividad">
+                            <button type="button" aria-labelledby="FC_SSA" class="in-form-btn btn-borrar-campo btn btn-default" title="Quitar subsector" data-entidad="sectores">
                                 <i class="glyphicon glyphicon-minus-sign"></i>
                             </button>
                         </div>
-                        <!-- Éxito pospuesto -->
-                        <div class="form-group">
-                            <label for="FC_AFR">¿Éxito pospuesto?:</label>
-                            <select id="FC_AFR" name="FC_AFR" class="form-control">
-                                <option value="">Seleccione una opción</option>
-                                <option value="1" {{ (old("FC_AFR") == "1" ? "selected":"") }}>S - Sí</option>
-                                <option value="0" {{ (old("FC_AFR") == "0" ? "selected":"") }}>N - No</option>
-                            </select>
-                        </div>
-
                     </div>
+                    <div class="col-sm-2 gs-field">
+                        <label for="FC_CCL">Cliente Definitivo:</label>
+                        <input type="text" id="FC_CCL" name="FC_CCL" class="form-control" value="{{ old('FC_CCL') }}" readonly="readonly" style="text-align:center; font-weight:700; background:#f5f3f0;" placeholder="Sin vincular">
+                    </div>
+                    <div class="col-sm-2 gs-field">
+                        <label for="FC_FCR">Fecha Creación:</label>
+                        <input type="text" id="FC_FCR" name="FC_FCR" class="form-control" value="{{ old('FC_FCR', date('d/m/Y')) }}" readonly="readonly" style="text-align:center; background:#f5f3f0;">
+                    </div>
+                </div>
 
-                    <div class="contenido-pestanya col-sm-12">
-                        <div class="section-banner">Próxima acción comercial</div>
-                        <div style="row">
-                            <div class="entity-form-left col-sm-6">
-                                <!-- Fecha -->
-                                <div class="form-group">
-                                    <label for="FC_FPA"><span class="asterisco">(*)</span> Fecha:</label>
-                                    <div class="calendario">
-                                        <input type="text" id="FC_FPA" name="FC_FPA"  class="form-control" value="{{ old('FC_FPA') }}" required="required">
-                                    </div>
-                                </div>
-                                <!-- Hora -->
-                                <div class="form-group">
-                                    <label for="FC_HPA"><span class="asterisco">(*)</span> Hora:</label>
-                                    <div class="tine">
-                                        <input type="time" id="FC_HPA" name="FC_HPA"  class="form-control" value="{{ old('FC_HPA') }}" required="required">
-                                    </div>
-                                </div>
-                                <div class="form-group">
-                                    <label for="FC_PTP_DENO">Tipo Acción:</label>
-                                    <input type="hidden" name="FC_PTP" id="FC_PTP" class="form-control" value="{{ old('FC_PTP') }}">
-                                    <input type="text" aria-labelledby="FC_PTP" required="required" name="AX_DENO" id="AX_DENO" class="form-control" value="{{ old('AX_DENO') }}" readonly="readonly">
-                                    <button type="button" aria-labelledby="FC_PTP" class="in-form-btn buscar-clave-ajena" title="Búsqueda en ventana emergente"  data-toggle="modal" data-target="#formulario-busqueda" data-backdrop="static" data-keyboard="false" data-entidad="fcli_acs" data-entidad-e="fcli_acs" data-campos-mostrar="id,AX_DENO" data-campos-clave-ajena="" data-campos-cabecera="Código, Nombre">
-                                        <i class="glyphicon glyphicon-search"></i>
-                                    </button>
-                                    <button type="button" aria-labelledby="FC_PTP" class="in-form-btn crear-clave-ajena" title="Abre el formulario correspondiente (cambio de ventana)"  data-entidad="fcli_acs" data-formulario="form-fclientes" data-clave-ajena="FC_PTP">
-                                        <i class="glyphicon glyphicon-plus-sign"></i>
-                                    </button>
-                                    <button type="button" aria-labelledby="FC_PTP" class="in-form-btn btn-borrar-campo" title="Quitar clave añadida"  data-entidad="actividad">
-                                        <i class="glyphicon glyphicon-minus-sign"></i>
-                                    </button>
-                                </div>
+                <!-- Fila 4: Checkboxes Cerrada Éxito y Éxito pospuesto -->
+                <div class="row gs-row">
+                    <div class="col-sm-6">
+                        <div style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:6px; padding:8px 14px; display:flex; align-items:center; gap:20px;">
+                            <label style="margin:0; font-weight:600; color:#166534; cursor:pointer;">
+                                <input type="checkbox" id="FC_AEX" name="FC_AEX" value="1" {{ (old('FC_AEX') == '1' || old('FC_AEX') === 1) ? 'checked' : '' }}>
+                                <i class="glyphicon glyphicon-ok-sign"></i> Cerrada con Éxito
+                            </label>
+                            <label style="margin:0; font-weight:600; color:#854d0e; cursor:pointer;">
+                                <input type="checkbox" id="FC_AFR" name="FC_AFR" value="1" {{ (old('FC_AFR') == '1' || old('FC_AFR') === 1) ? 'checked' : '' }}>
+                                <i class="glyphicon glyphicon-time"></i> Éxito Pospuesto
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div id="badge-estado-traspaso" style="padding:8px 12px; border-radius:6px; font-weight:700; font-size:12px; text-align:right;">
+                            @if(old('FC_CCL'))
+                                <span class="label label-success" style="font-size:12px;"><i class="glyphicon glyphicon-check"></i> Traspasado a Cliente Nº {{ old('FC_CCL') }}</span>
+                            @else
+                                <span class="label label-warning" style="font-size:12px;"><i class="glyphicon glyphicon-record"></i> Lead Activo / Sin Traspasar</span>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cuadro: Próxima acción comercial -->
+                <div class="gs-cuadro-group" style="margin-top:14px; border-left:4px solid #2563eb;">
+                    <div class="gs-cuadro-title" style="color:#1d4ed8; display:flex; justify-content:space-between; align-items:center;">
+                        <span><i class="glyphicon glyphicon-calendar"></i> Próxima Acción Comercial</span>
+                        <button type="button" id="btn-archivar-accion-top" class="btn btn-xs btn-primary" onclick="archivarAccionComercialLead()">
+                            <i class="glyphicon glyphicon-save"></i> Archivar Acción Para Generar Otra
+                        </button>
+                    </div>
+                    <div class="row gs-row">
+                        <div class="col-sm-2 gs-field">
+                            <label for="FC_FPA">Fecha:</label>
+                            <input type="text" id="FC_FPA" name="FC_FPA" class="form-control calendario" value="{{ old('FC_FPA') }}" placeholder="dd/mm/aaaa">
+                        </div>
+                        <div class="col-sm-2 gs-field">
+                            <label for="FC_HPA">Hora:</label>
+                            <input type="time" id="FC_HPA" name="FC_HPA" class="form-control" value="{{ old('FC_HPA') }}">
+                        </div>
+                        <div class="col-sm-4 gs-field">
+                            <label for="FC_PTP">Tipo de Acción:</label>
+                            <div class="gs-fk-group">
+                                <input type="text" id="FC_PTP" name="FC_PTP" class="form-control gs-fk-code" value="{{ old('FC_PTP') }}" readonly="readonly">
+                                <input type="text" id="AX_DENO" name="AX_DENO" class="form-control gs-fk-deno" value="{{ old('AX_DENO') }}" readonly="readonly" placeholder="Tipo acción...">
+                                <button type="button" aria-labelledby="FC_PTP" class="in-form-btn buscar-clave-ajena btn btn-default" title="Buscar Tipo de Acción" data-toggle="modal" data-target="#formulario-busqueda" data-backdrop="static" data-keyboard="false" data-entidad="fcli_acs" data-campos-mostrar="id,AX_DENO" data-campos-cabecera="Código, Denominación">
+                                    <i class="glyphicon glyphicon-search"></i>
+                                </button>
+                                <button type="button" aria-labelledby="FC_PTP" class="in-form-btn btn-borrar-campo btn btn-default" title="Quitar tipo de acción" data-entidad="fcli_acs">
+                                    <i class="glyphicon glyphicon-minus-sign"></i>
+                                </button>
                             </div>
-                            <div class="entity-form-right col-sm-6">
-                                <!-- Observaciones del consultor -->
-                                <div class="form-group">
-                                    <div class="hora">
-                                        <label for="FC_PDS">Observaciones del consultor:</label>
-                                        <textarea id="FC_PDS" name="FC_PDS" class="col-md-10" rows="2">{{ old('FC_PDS') }}</textarea>
-                                    </div>
-                                    <div class="btn-group-vertical text-center" style="margin: 3em  auto auto 5em;">
-                                        <!--<button type="button" class="btn btn-primary w-50">Mensajeria Programada</button>-->
-                                        <br>
-                                        <button type="button" onclick="archivarYAbrir(this)" id="archiva" class="archiva-btn btn btn-custom btn-custom-blue" data-entidad="visitas">
-                                            <i class="glyphicon glyphicon-save"></i> <u>A</u>rchiva
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
                         </div>
+                        <div class="col-sm-4 gs-field">
+                            <label for="FC_PDS">Observaciones del Consultor:</label>
+                            <textarea id="FC_PDS" name="FC_PDS" class="form-control" rows="1" style="height:34px; resize:vertical;">{{ old('FC_PDS') }}</textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cuadro: Rejilla de Acciones Comerciales Realizadas -->
+                <div class="gs-grid-card">
+                    <div class="gs-grid-title">
+                        <span><i class="glyphicon glyphicon-th-list"></i> Acciones Comerciales Realizadas</span>
+                        <div style="font-size:11px; font-weight:normal; display:flex; gap:10px; align-items:center;">
+                            <span>Filtro:</span>
+                            <label style="margin:0; font-weight:normal;"><input type="radio" name="filtro_vis_estado" value="todas" checked onchange="filtrarTablaAcciones()"> Todas</label>
+                            <label style="margin:0; font-weight:normal;"><input type="radio" name="filtro_vis_estado" value="pendientes" onchange="filtrarTablaAcciones()"> Pendientes</label>
+                            <label style="margin:0; font-weight:normal;"><input type="radio" name="filtro_vis_estado" value="resueltas" onchange="filtrarTablaAcciones()"> Resueltas</label>
                         </div>
                     </div>
 
+                    <input type="hidden" id="FC_TRES" name="FC_TRES" value="{{ is_array(old('FC_TRES')) ? json_encode(old('FC_TRES')) : old('FC_TRES') }}" data-tabla="tabla_fc_tres">
+                    <input type="hidden" id="GR_VISITAS" name="GR_VISITAS" value="{{ is_array(old('GR_VISITAS')) ? json_encode(old('GR_VISITAS')) : old('GR_VISITAS') }}">
 
-                <!-- Pestaña 2 ----------------------------------------------------- -->
-                <div id="tab2" class="tab-pane fade" style="padding: 25px">
-
-                    <div class="buttons-area clearfix">
-                        <!-- borrar -->
-                        <a class="borrar-fclientes btn btn-custom btn-custom-red" onClick="javascript: return confirm('¿Desea eliminar este registro?');" href="#">
-                            <i class="glyphicon glyphicon-trash"></i> Borrar
-                        </a>
-
-                        <!-- buscar -->
-                        <button type="button" class="buscar-btn btn btn-custom btn-custom-blue" title="Abre una nueva ventana emergente" data-toggle="modal" data-target="#formulario-busqueda" data-backdrop="static" data-keyboard="false" data-entidad="fclientes" data-campos-mostrar="id,FC_DENO, FC_POB, FC_EMA, FC_TEL" data-campos-cabecera="Cliente, Nombre Cliente, Población, E-mail, Teléfonos" data-campos-filtrar="FC_SAC, FC_FPA" data-campos-filtrar-nombre="Sector, Fecha Próxima Acción">
-                            <i class="glyphicon glyphicon-search"></i> <u>B</u>uscar&nbsp;&nbsp;<i class="glyphicon glyphicon-new-window"></i>
-                        </button>
-
-                        <!-- nuevo -->
-                        <button type="button" class="nuevo-btn btn btn-custom btn-custom-blue" data-entidad="fclientes">
-                            <i class="glyphicon glyphicon-plus-sign"></i> <u>N</u>uevo
-                        </button>
-
-                        <!-- guardar -->
-                        <button type="submit" onClick="javascript: return confirm('¿Desea guardar este registro?');"  class="guardar-btn btn btn-custom btn-custom-blue"  data-entidad="fclientes">
-                            <i class="glyphicon glyphicon-save"></i> <u>G</u>uardar
-                        </button>
-                        <!-- Ayuda del formulario -->
-                        <a class="btn btn-custom ayuda-formulario" target="_blank" href="/ayuda#line2_6">
-                            <i class="glyphicon glyphicon-question-sign"></i> Ayuda del formulario&nbsp;<i class="glyphicon glyphicon-new-window"></i>
-                        </a>
-                    </div>
-
-                    <!-- Izquierda -->
-                    <div class="entity-form-left col-sm-6">
-                        <!-- Nombre Comercial  -->
-                        <div class="form-group">
-                            <label for="FC_NOM">Nombre Comercial:</label>
-                            <input type="text" id="FC_NOM" name="FC_NOM" class="form-control" value="{{ old('FC_NOM') }}">
-                        </div>
-
-                        <!-- Domicilio -->
-                        <div class="form-group">
-                            <label for="FC_DOM">Domicilio:</label>
-                            <input type="text" id="FC_DOM" name="FC_DOM" class="form-control" value="{{ old('FC_DOM') }}">
-                        </div>
-
-                        <!-- Código Postal -->
-                        <div class="form-group">
-                            <label for="FC_CDP">Código Postal:</label>
-                            <input type="text" name="FC_CDP" id="FC_CDP" class="form-control" value="{{ old('FC_CDP') }}" readonly="readonly">
-                            <!--<input type="text" name="PO_POB" id="PO_POB" class="form-control" value="" readonly="readonly">-->
-                            <button type="button" aria-labelledby="FC_CDP" class="in-form-btn buscar-clave-ajena" title="Búsqueda en ventana emergente" data-toggle="modal" data-target="#formulario-busqueda" data-backdrop="static" data-keyboard="false" data-entidad="postal" data-campos-mostrar="id,PO_PAIS,PO_POB,PO_PRV" data-campos-cabecera="Código, País, Población, Provincia" data-campos-clave-ajena="">
-                                <i class="glyphicon glyphicon-search"></i>
-                            </button>
-                            <button type="button" aria-labelledby="FC_CDP" class="in-form-btn btn-borrar-campo" title="Quitar clave añadida" data-entidad="postal">
-                                <i class="glyphicon glyphicon-minus-sign"></i>
-                            </button>
-                        </div>
-
-                        <!-- Población -->
-                        <div class="form-group">
-                            <label for="FC_POB">Población:</label>
-                            <input type="text" id="FC_POB" name="FC_POB"  class="form-control" value="{{ old('FC_POB') }}">
-                        </div>
-
-                        <!-- Provincia -->
-                        <div class="form-group">
-                            <label for="FC_PROV">Provincia:</label>
-                            <input type="text" id="FC_PROV" name="FC_PROV"  class="form-control" value="{{ old('FC_PROV') }}">
-                        </div>
-
-                        <div class="form-group">
-                            <label for="PS_PAIS">País:</label>
-                            <input type="hidden" name="FC_CDPA" id="FC_CDPA" class="form-control" value="{{ old('FC_CDPA') }}">
-                            <input type="text" aria-labelledby="FC_CDPA" name="PS_PAIS" id="PS_PAIS" class="form-control" value="{{ old('PS_PAIS') }}" readonly="readonly">
-                            <button type="button" aria-labelledby="FC_CDPA" class="in-form-btn buscar-clave-ajena" title="Búsqueda en ventana emergente"  data-toggle="modal" data-target="#formulario-busqueda" data-backdrop="static" data-keyboard="false" data-entidad="paises" data-campos-mostrar="id,PS_PAIS" data-campos-clave-ajena="" data-campos-cabecera="Código, Nombre País">
-                                <i class="glyphicon glyphicon-search"></i>
-                            </button>
-                            <button type="button" aria-labelledby="FC_CDPA" class="in-form-btn crear-clave-ajena" title="Abre el formulario correspondiente (cambio de ventana)" data-entidad="paises" data-formulario="form-fclientes" data-clave-ajena="FC_CDPA">
-                                <i class="glyphicon glyphicon-plus-sign"></i>
-                            </button>
-                            <button type="button" aria-labelledby="FC_CDPA" class="in-form-btn btn-borrar-campo" title="Quitar clave añadida"   data-entidad="paises">
-                                <i class="glyphicon glyphicon-minus-sign"></i>
-                            </button>
-                        </div>
-
-                    </div>
-                    <!-- Derecha -->
-                    <div class="entity-form-right col-sm-6">
-                        <!-- CIF -->
-                        <div class="form-group">
-                            <label for="FC_CIF"><abbr title="Código de Identificación Fiscal">CIF</abbr>:</label>
-                            <input type="text" id="FC_CIF" name="FC_CIF"  class="form-control" value="{{ old('FC_CIF') }}">
-                        </div>
-                        <!-- Tipo IVA  -->
-                        <div class="form-group">
-                            <label for="FC_TPIVA">Tipo <abbr title="Impuesto Valor Añadido">IVA</abbr>:</label>
-                            <select id="FC_TPIVA" name="FC_TPIVA" class="form-control">
-                                <option value="">Seleccione una opción</option>
-                                <option value="0" {{ (old("FC_TPIVA") == "0" ? "selected":"") }}>0 - Depende producto</option>
-                                <option value="1" {{ (old("FC_TPIVA") == "1" ? "selected":"") }}>1 - Equivalencia</option>
-                                <option value="2" {{ (old("FC_TPIVA") == "2" ? "selected":"") }}>2 - Exento</option>
-                                <option value="3" {{ (old("FC_TPIVA") == "3" ? "selected":"") }}>3 - Siempre Iva Normal</option>
-                                <option value="4" {{ (old("FC_TPIVA") == "4" ? "selected":"") }}>4 - Siempre Iva Reducido</option>
-                            </select>
-                        </div>
-                        <!-- Tarifa -->
-                        <div class="form-group">
-                            <label for="TP_DENO">Tarifa:</label>
-                            <input type="hidden" name="FC_TARI" id="FC_TARI" class="form-control" value="{{ old('FC_TARI') }}">
-                            <input type="text" aria-labelledby="FC_TARI" required="required" name="TP_DENO" id="TP_DENO" class="form-control" value="{{ old('TP_DENO') }}" readonly="readonly">
-                            <button type="button" aria-labelledby="FC_TARI" class="in-form-btn buscar-clave-ajena" title="Búsqueda en ventana emergente"  data-toggle="modal" data-target="#formulario-busqueda" data-backdrop="static" data-keyboard="false" data-entidad="tarifas" data-campos-mostrar="id,TP_DENO" data-campos-clave-ajena="" data-campos-cabecera="Tarifa, Nombre Tarifa">
-                                <i class="glyphicon glyphicon-search"></i>
-                            </button>
-                            <button type="button" aria-labelledby="FC_TARI" class="in-form-btn crear-clave-ajena" title="Abre el formulario correspondiente (cambio de ventana)"  data-entidad="tarifas" data-formulario="form-fclientes" data-clave-ajena="FC_TARI">
-                                <i class="glyphicon glyphicon-plus-sign"></i>
-                            </button>
-                            <button type="button" aria-labelledby="FC_TARI" class="in-form-btn btn-borrar-campo" title="Quitar clave añadida"  data-entidad="tarifas">
-                                <i class="glyphicon glyphicon-minus-sign"></i>
-                            </button>
-                        </div>
-
-                        <!-- Forma Pago -->
-                        <div class="form-group">
-                            <label for="FP_DENO"><span class="asterisco">(*)</span> Forma Pago:</label>
-                            <input type="hidden" name="FC_FPAG" id="FC_FPAG" class="form-control" value="{{ old('FC_FPAG') }}">
-                            <input type="text" aria-labelledby="FC_FPAG" required="required" name="FP_DENO" id="FP_DENO" class="form-control" value="{{ old('FP_DENO') }}" readonly="readonly">
-                            <button type="button" aria-labelledby="FC_FPAG" class="in-form-btn buscar-clave-ajena" title="Búsqueda en ventana emergente"  data-toggle="modal" data-target="#formulario-busqueda" data-backdrop="static" data-keyboard="false" data-entidad="fpago" data-campos-mostrar="id,FP_DENO, FP_NVT, FP_CART, FP_TIPO" data-campos-cabecera="Código, Nombre F.Pago, Nº Vencimientos, ¿A Cartera?, Tipo" data-campos-clave-ajena="">
-                                <i class="glyphicon glyphicon-search"></i>
-                            </button>
-                            <button type="button" aria-labelledby="FC_FPAG" class="in-form-btn crear-clave-ajena" title="Abre el formulario correspondiente (cambio de ventana)"  data-entidad="fpago" data-formulario="form-fclientes" data-clave-ajena="FC_FPAG">
-                                <i class="glyphicon glyphicon-plus-sign"></i>
-                            </button>
-                            <button type="button" aria-labelledby="FC_FPAG" class="in-form-btn btn-borrar-campo" title="Quitar clave añadida"  data-entidad="fpago">
-                                <i class="glyphicon glyphicon-minus-sign"></i>
-                            </button>
-                        </div>
-                        <!-- % Dto General -->
-                        <div class="form-group">
-                            <label for="FC_DTO">% Dto General:</label>
-                            <input type="number" step="0.01" id="FC_DTO" name="FC_DTO"  class="form-control" value="{{ old('FC_DTO') }}">
-                        </div>
-
-                        <!-- % Dto Pronto Pago -->
-                        <div class="form-group">
-                            <label for="FC_DTPP">% Dto Pronto Pago:</label>
-                            <input type="number" step="0.01" id="FC_DTPP" name="FC_DTPP"  class="form-control" value="{{ old('FC_DTPP') }}">
-                        </div>
-                    </div>
-                    <div class="contenido-pestanya col-sm-12">
-                        <div class="section-banner">De dónde viene el cliente y sus contactos.</div>
-                    </div>
-                    <div class="entity-form-right col-sm-6">
-                        <!-- Cliente Origen -->
-                        <div class="form-group">
-                            <label for="FC_ORI">Cliente Origen:</label>
-                            <input type="hidden" name="FC_ORI" id="FC_ORI" class="form-control" value="{{ old('FC_ORI') }}">
-                            <input type="text" name="FC_ORI" id="ORC_DENO" class="form-control" value="{{ old('ORC_DENO') }}" readonly="readonly">
-                            <button type="button" aria-labelledby="FC_ORI" class="in-form-btn buscar-clave-ajena" title="Búsqueda en ventana emergente" data-toggle="modal" data-target="#formulario-busqueda" data-backdrop="static" data-keyboard="false" data-entidad="origen-cli" data-campos-mostrar="id,ORC_DENO" data-campos-cabecera="Código, Nombre" data-campos-clave-ajena="">
-                                <i class="glyphicon glyphicon-search"></i>
-                            </button>
-                            <button type="button" aria-labelledby="FC_ORI" class="in-form-btn btn-borrar-campo" title="Quitar clave añadida" data-entidad="origen-cli">
-                                <i class="glyphicon glyphicon-minus-sign"></i>
-                            </button>
-                        </div>
-
-
-                        <!-- Observaciones -->
-                        <div class="form-group">
-                            <label for="FC_OBS">Observaciones:</label>
-                            <textarea id="FC_OBS" name="FC_OBS" class="col-sm-9" rows="2">{{ old('FC_OBS') }}</textarea>
-                        </div>
-                    </div>
-                    <div class="entity-form-left col-sm-6">
-                        <!-- Tipo -->
-                        <div class="form-group">
-                            <label for="FC_TPOR">Tipo:</label>
-                            <select id="FC_TPOR" name="FC_TPOR" class="form-control">
-                                <option value="">Selecciona una opción</option>
-                                <option value="N" {{ (old("FC_TPOR") == "N" ? "selected":"") }}>Ninguno</option>
-                                <option value="C" {{ (old("FC_TPOR") == "C" ? "selected":"") }}>Clientes</option>
-                                <option value="F" {{ (old("FC_TPOR") == "F" ? "selected":"") }}>Futuro Cliente</option>
-                                <option value="P" {{ (old("FC_TPOR") == "P" ? "selected":"") }}>Proveedor</option>
-                            </select>
-                        </div>
-                        <!-- Cliente Origen -->
-                        <div class="form-group">
-                            <label for="FC_NMOR">Origen:</label>
-                            <input type="" name="FC_NMOR" id="FC_NMOR" class="form-control" value="{{ old('FC_NMOR') }}">
-                            <input type="text" name="FC_NMOR" id="NMOR_DENO" class="form-control" value="{{ old('NMOR_DENO') }}" readonly="readonly">
-                            <button type="button" aria-labelledby="FC_NMOR" class="in-form-btn buscar-clave-ajena selector-cambio" title="Búsqueda en ventana emergente" data-toggle="modal" data-target="#formulario-busqueda" data-backdrop="static" data-keyboard="false" data-entidad="clientes" data-campos-mostrar="id,CL_DENO" data-campos-cabecera="Código, Nombre" data-campos-clave-ajena="">
-                                <i class="glyphicon glyphicon-search"></i>
-                            </button>
-                        </div>
-
-                    </div>
-
-                    <div class="contenido-pestanya col-sm-12">
-                        <div class="section-banner">Contactos y Cargos</div>
-                        <!-- Contactos y Cargos -->
-                        <div id="contactos_grid" class="form-group" style="    padding: 30px 16px 23px 19px;">
-                            <label for="id_nomcargo">Contactos y Cargos:</label>
-                            <input aria-labelledby="contactos_grid" type="hidden" id="FC_CAR_" name="FC_CAR_" class="form-control" value="{{ old('FC_CAR_') }}">
-                            <input aria-labelledby="contactos_grid" type="hidden" id="FC_CAR" name="FC_CAR" class="form-control" value="{{ old('FC_CAR') }}" data-tabla="tabla_fc_car">
-                            <table class="table" id="form_fc_car">
-                                <tbody>
-                                <tr data-tipo=form>
-                                    <td><input aria-labelledby="contactos_grid" type="text" id="id_nomcargo" name="id_nomcargo" value="" placeholder="Nombre" data-requerido="required"></td>
-                                    <td><input aria-labelledby="contactos_grid" type="text" id="id_cargo" name="id_cargo" value="" placeholder="Cargo"></td>
-                                    <td><input aria-labelledby="contactos_grid" type="text" id="id_telcargo" name="id_telcargo" value="" placeholder="Teléfono"></td>
-                                    <td><input aria-labelledby="contactos_grid" type="email" id="id_mailcargo" name="id_mailcargo" value="" placeholder="Email"></td>
-                                    <td><button aria-labelledby="contactos_grid" type="button" class="in-form-btn datagrid-add" title="Añade los datos a la tabla de abajo correspondiente" data-form="form_fc_car" data-tabla="tabla_fc_car"><i class="glyphicon glyphicon-plus-sign"></i></button></td>
-                                    <td><button aria-labelledby="contactos_grid" type="button" class="in-form-btn datagrid-rem" title="Elimina los datos de la fila seleccionada en la tabla correspondiente" data-form="form_fc_car" data-tabla="tabla_fc_car"><i class="glyphicon glyphicon-minus-sign"></i></button></td>
+                    <div class="table-responsive" style="max-height:220px; overflow-y:auto;">
+                        <table class="table table-bordered table-striped table-hover table-condensed table-fclientes-grid" id="tabla_fc_tres">
+                            <thead>
+                                <tr>
+                                    <th style="width:100px;">Fecha</th>
+                                    <th style="width:70px;">Hora</th>
+                                    <th style="width:60px;">Tipo</th>
+                                    <th style="width:200px;">Detalle Acción</th>
+                                    <th style="width:70px; text-align:right;">Horas</th>
+                                    <th style="width:60px; text-align:right;">Km</th>
+                                    <th style="width:70px; text-align:right;">Dietas</th>
+                                    <th>Contacto / Observaciones</th>
+                                    <th style="width:80px; text-align:center;">Estado</th>
                                 </tr>
-                                </tbody>
-                            </table>
+                            </thead>
+                            <tbody id="tbody-fc-acciones">
+                                <tr>
+                                    <td colspan="9" class="text-center text-muted" style="padding:15px;">
+                                        Sin acciones comerciales registradas para este lead.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
 
-                            <table id="tabla_fc_car" class="datagrid" data-form="form_fc_car" data-campo-rel="FC_CAR" data-cols-nograbables="" data-cols-novisibles="">
-                                <thead>
+            </div>
+
+            <!-- =================================================================
+                 PESTAÑA 2: +DATOS
+                 ================================================================= -->
+            <div id="tab2" class="tab-pane fade gs-panel-body">
+
+                <!-- Fila 1: Nombre Comercial y Domicilio -->
+                <div class="row gs-row">
+                    <div class="col-sm-5 gs-field">
+                        <label for="FC_NOM">Nombre Comercial:</label>
+                        <input type="text" id="FC_NOM" name="FC_NOM" maxlength="100" class="form-control" value="{{ old('FC_NOM') }}">
+                    </div>
+                    <div class="col-sm-7 gs-field">
+                        <label for="FC_DOM">Domicilio:</label>
+                        <input type="text" id="FC_DOM" name="FC_DOM" maxlength="200" class="form-control" value="{{ old('FC_DOM') }}">
+                    </div>
+                </div>
+
+                <!-- Fila 2: Código Postal, Población, Provincia, País, CIF/DNI -->
+                <div class="row gs-row">
+                    <div class="col-sm-2 gs-field">
+                        <label for="FC_CDP">Cod Postal:</label>
+                        <div class="gs-fk-group">
+                            <input type="text" id="FC_CDP" name="FC_CDP" class="form-control gs-fk-code" value="{{ old('FC_CDP') }}" readonly="readonly">
+                            <button type="button" aria-labelledby="FC_CDP" class="in-form-btn buscar-clave-ajena btn btn-default" title="Buscar Código Postal" data-toggle="modal" data-target="#formulario-busqueda" data-backdrop="static" data-keyboard="false" data-entidad="postal" data-campos-mostrar="id,PO_POB,PO_PRV,PO_PAIS" data-campos-cabecera="C.P., Población, Provincia, País">
+                                <i class="glyphicon glyphicon-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-sm-3 gs-field">
+                        <label for="FC_POB">Población:</label>
+                        <input type="text" id="FC_POB" name="FC_POB" maxlength="50" class="form-control" value="{{ old('FC_POB') }}">
+                    </div>
+                    <div class="col-sm-2 gs-field">
+                        <label for="FC_PROV">Provincia:</label>
+                        <input type="text" id="FC_PROV" name="FC_PROV" maxlength="50" class="form-control" value="{{ old('FC_PROV') }}">
+                    </div>
+                    <div class="col-sm-3 gs-field">
+                        <label for="FC_CDPA">País:</label>
+                        <div class="gs-fk-group">
+                            <input type="text" id="FC_CDPA" name="FC_CDPA" class="form-control gs-fk-code" value="{{ old('FC_CDPA') }}" readonly="readonly">
+                            <input type="text" id="PS_PAIS" name="PS_PAIS" class="form-control gs-fk-deno" value="{{ old('PS_PAIS') }}" readonly="readonly" placeholder="País...">
+                            <button type="button" aria-labelledby="FC_CDPA" class="in-form-btn buscar-clave-ajena btn btn-default" title="Buscar País" data-toggle="modal" data-target="#formulario-busqueda" data-backdrop="static" data-keyboard="false" data-entidad="paises" data-campos-mostrar="id,PS_PAIS" data-campos-cabecera="Código, País">
+                                <i class="glyphicon glyphicon-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-sm-2 gs-field">
+                        <label for="FC_CIF">CIF / DNI:</label>
+                        <input type="text" id="FC_CIF" name="FC_CIF" maxlength="15" class="form-control" value="{{ old('FC_CIF') }}" style="font-weight:600;">
+                    </div>
+                </div>
+
+                <!-- Fila 3: Tarifa, Tipo IVA, Forma Pago, % Dto, % Dto Pronto Pago -->
+                <div class="row gs-row">
+                    <div class="col-sm-3 gs-field">
+                        <label for="FC_TARI">Tarifa de Precios:</label>
+                        <div class="gs-fk-group">
+                            <input type="text" id="FC_TARI" name="FC_TARI" class="form-control gs-fk-code" value="{{ old('FC_TARI') }}" readonly="readonly">
+                            <input type="text" id="TP_DENO" name="TP_DENO" class="form-control gs-fk-deno" value="{{ old('TP_DENO') }}" readonly="readonly" placeholder="Tarifa...">
+                            <button type="button" aria-labelledby="FC_TARI" class="in-form-btn buscar-clave-ajena btn btn-default" title="Buscar Tarifa" data-toggle="modal" data-target="#formulario-busqueda" data-backdrop="static" data-keyboard="false" data-entidad="tarifas" data-campos-mostrar="id,TP_DENO" data-campos-cabecera="Código, Denominación">
+                                <i class="glyphicon glyphicon-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-sm-3 gs-field">
+                        <label for="FC_TPIVA">Tipo de IVA:</label>
+                        <select id="FC_TPIVA" name="FC_TPIVA" class="form-control">
+                            <option value="0" {{ (old('FC_TPIVA', '0') == '0') ? 'selected' : '' }}>0 - Depende del Producto</option>
+                            <option value="1" {{ (old('FC_TPIVA') == '1') ? 'selected' : '' }}>1 - Recargo Equivalencia</option>
+                            <option value="2" {{ (old('FC_TPIVA') == '2') ? 'selected' : '' }}>2 - Exento</option>
+                            <option value="3" {{ (old('FC_TPIVA') == '3') ? 'selected' : '' }}>3 - Siempre Normal</option>
+                            <option value="4" {{ (old('FC_TPIVA') == '4') ? 'selected' : '' }}>4 - Siempre Reducido</option>
+                            <option value="5" {{ (old('FC_TPIVA') == '5') ? 'selected' : '' }}>5 - Intracomunitario</option>
+                            <option value="6" {{ (old('FC_TPIVA') == '6') ? 'selected' : '' }}>6 - Extracomunitario</option>
+                            <option value="7" {{ (old('FC_TPIVA') == '7') ? 'selected' : '' }}>7 - Super-Reducido</option>
+                            <option value="8" {{ (old('FC_TPIVA') == '8') ? 'selected' : '' }}>8 - IGIC Normal</option>
+                            <option value="9" {{ (old('FC_TPIVA') == '9') ? 'selected' : '' }}>9 - IGIC Reducido</option>
+                            <option value="10" {{ (old('FC_TPIVA') == '10') ? 'selected' : '' }}>10 - Especial</option>
+                        </select>
+                    </div>
+                    <div class="col-sm-3 gs-field">
+                        <label for="FC_FPAG">Forma de Pago:</label>
+                        <div class="gs-fk-group">
+                            <input type="text" id="FC_FPAG" name="FC_FPAG" class="form-control gs-fk-code" value="{{ old('FC_FPAG') }}" readonly="readonly">
+                            <input type="text" id="FP_DENO" name="FP_DENO" class="form-control gs-fk-deno" value="{{ old('FP_DENO') }}" readonly="readonly" placeholder="Forma pago...">
+                            <button type="button" aria-labelledby="FC_FPAG" class="in-form-btn buscar-clave-ajena btn btn-default" title="Buscar Forma de Pago" data-toggle="modal" data-target="#formulario-busqueda" data-backdrop="static" data-keyboard="false" data-entidad="fpago" data-campos-mostrar="id,FP_DENO,FP_NVT" data-campos-cabecera="Código, Nombre, Nº Vtos">
+                                <i class="glyphicon glyphicon-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-sm-1 gs-field">
+                        <label for="FC_DTO">% Dto:</label>
+                        <input type="number" step="0.01" id="FC_DTO" name="FC_DTO" class="form-control" value="{{ old('FC_DTO', '0.00') }}" style="text-align:right;">
+                    </div>
+                    <div class="col-sm-2 gs-field">
+                        <label for="FC_DTPP">% Dto P.Pago:</label>
+                        <input type="number" step="0.01" id="FC_DTPP" name="FC_DTPP" class="form-control" value="{{ old('FC_DTPP', '0.00') }}" style="text-align:right;">
+                    </div>
+                </div>
+
+                <!-- Fila 4: Datos Bancarios (IBAN, Entidad, Sucursal, DC, Cuenta) -->
+                <div class="row gs-row">
+                    <div class="col-sm-3 gs-field">
+                        <label for="FC_IBAN">IBAN:</label>
+                        <input type="text" id="FC_IBAN" name="FC_IBAN" maxlength="34" class="form-control" value="{{ old('FC_IBAN') }}" placeholder="ES0000000000000000000000">
+                    </div>
+                    <div class="col-sm-2 gs-field">
+                        <label for="FC_BAN">Banco:</label>
+                        <input type="text" id="FC_BAN" name="FC_BAN" maxlength="4" class="form-control" value="{{ old('FC_BAN') }}" style="text-align:center;">
+                    </div>
+                    <div class="col-sm-2 gs-field">
+                        <label for="FC_BAG">Agencia:</label>
+                        <input type="text" id="FC_BAG" name="FC_BAG" maxlength="4" class="form-control" value="{{ old('FC_BAG') }}" style="text-align:center;">
+                    </div>
+                    <div class="col-sm-1 gs-field">
+                        <label for="FC_BDC">DC:</label>
+                        <input type="text" id="FC_BDC" name="FC_BDC" maxlength="2" class="form-control" value="{{ old('FC_BDC') }}" style="text-align:center;">
+                    </div>
+                    <div class="col-sm-4 gs-field">
+                        <label for="FC_BCU">Cuenta Banco:</label>
+                        <input type="text" id="FC_BCU" name="FC_BCU" maxlength="10" class="form-control" value="{{ old('FC_BCU') }}">
+                    </div>
+                </div>
+
+                <!-- Resumen de acciones realizadas (VISOR en fclientes.json PN12) -->
+                <div class="gs-cuadro-group" style="margin-top:12px;">
+                    <div class="gs-cuadro-title" style="display:flex; justify-content:space-between; align-items:center;">
+                        <span><i class="glyphicon glyphicon-eye-open" style="color:#ea580c;"></i> <strong>Resumen acciones realizadas (VISOR)</strong></span>
+                        <button type="button" class="btn btn-xs btn-default" onclick="cargarVisitasCrmFCliente(); actualizarVisorFC();" title="Refrescar visor de acciones">
+                            <i class="glyphicon glyphicon-refresh"></i> Refrescar
+                        </button>
+                    </div>
+                    <div class="row gs-row">
+                        <div class="col-sm-12 gs-field">
+                            <textarea id="VISOR" name="VISOR" class="form-control" rows="12" readonly="readonly"
+                                      style="background:#fff7ed; border:1px solid #fed7aa; color:#7c2d12; font-family:Consolas, 'Courier New', monospace; font-size:12.5px; resize:vertical !important; min-height:140px; height:320px; line-height:1.5; pointer-events:auto !important; cursor:text; overflow-y:auto !important;"
+                                      placeholder="Aquí se mostrará el historial acumulado de todas las acciones comerciales y visitas realizadas con este lead...">{{ old('VISOR') }}</textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cuadro: De dónde viene el cliente y sus contactos -->
+                <div class="gs-cuadro-group">
+                    <div class="gs-cuadro-title">
+                        <i class="glyphicon glyphicon-link"></i> Origen del Lead y Datos de Entrada
+                    </div>
+                    <div class="row gs-row">
+                        <div class="col-sm-3 gs-field">
+                            <label for="FC_ORI">Origen:</label>
+                            <div class="gs-fk-group">
+                                <input type="text" id="FC_ORI" name="FC_ORI" class="form-control gs-fk-code" value="{{ old('FC_ORI') }}" readonly="readonly">
+                                <input type="text" id="ORC_DENO" name="ORC_DENO" class="form-control gs-fk-deno" value="{{ old('ORC_DENO') }}" readonly="readonly" placeholder="Origen...">
+                                <button type="button" aria-labelledby="FC_ORI" class="in-form-btn buscar-clave-ajena btn btn-default" title="Buscar Origen" data-toggle="modal" data-target="#formulario-busqueda" data-backdrop="static" data-keyboard="false" data-entidad="origen-cli" data-campos-mostrar="id,ORC_DENO" data-campos-cabecera="Código, Origen">
+                                    <i class="glyphicon glyphicon-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-sm-3 gs-field">
+                            <label for="FC_TPOR">Tipo Origen:</label>
+                            <select id="FC_TPOR" name="FC_TPOR" class="form-control" onchange="cambiarEntidadOrigen(this.value)">
+                                <option value="N" {{ (old('FC_TPOR', 'N') == 'N') ? 'selected' : '' }}>N - Ninguno</option>
+                                <option value="C" {{ (old('FC_TPOR') == 'C') ? 'selected' : '' }}>C - Cliente</option>
+                                <option value="F" {{ (old('FC_TPOR') == 'F') ? 'selected' : '' }}>F - Futuro Cliente</option>
+                                <option value="P" {{ (old('FC_TPOR') == 'P') ? 'selected' : '' }}>P - Proveedor</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-3 gs-field">
+                            <label for="FC_NMOR">Código Origen:</label>
+                            <div class="gs-fk-group">
+                                <input type="text" id="FC_NMOR" name="FC_NMOR" class="form-control gs-fk-code" value="{{ old('FC_NMOR') }}">
+                                <input type="text" id="NM_DENO" name="NM_DENO" class="form-control gs-fk-deno" value="{{ old('NM_DENO') }}" readonly="readonly" placeholder="Entidad origen...">
+                                <button type="button" id="btn-buscar-origen-dinamico" class="in-form-btn btn btn-default" title="Buscar entidad de origen" onclick="abrirBusquedaOrigenDinamica()">
+                                    <i class="glyphicon glyphicon-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-sm-3 gs-field">
+                            <label for="FC_OBS">Observaciones Generales:</label>
+                            <textarea id="FC_OBS" name="FC_OBS" class="form-control" rows="1" style="height:34px; resize:vertical;">{{ is_array(old('FC_OBS')) ? implode("\n", array_column(old('FC_OBS'), 'c0')) : old('FC_OBS') }}</textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rejilla: Contactos y Cargos -->
+                <div class="gs-grid-card">
+                    <div class="gs-grid-title">
+                        <span><i class="glyphicon glyphicon-user"></i> Personas de Contacto y Cargos</span>
+                        <button type="button" class="btn btn-xs btn-success" onclick="abrirModalNuevoContactoFC()">
+                            <i class="glyphicon glyphicon-plus"></i> Añadir Contacto
+                        </button>
+                    </div>
+
+                    <input type="hidden" id="FC_CAR" name="FC_CAR" value="{{ is_array(old('FC_CAR')) ? json_encode(old('FC_CAR')) : old('FC_CAR') }}" data-tabla="tabla_fc_car">
+
+                    <div class="table-responsive" style="max-height:220px; overflow-y:auto;">
+                        <table class="table table-bordered table-striped table-hover table-condensed table-fclientes-grid" id="tabla_fc_car">
+                            <thead>
                                 <tr>
                                     <th>Nombre</th>
+                                    <th>Departamento</th>
                                     <th>Cargo</th>
                                     <th>Teléfono</th>
+                                    <th>Fax / Otro</th>
                                     <th>Email</th>
+                                    <th style="width:45px; text-align:center;">Acción</th>
                                 </tr>
-                                </thead>
+                            </thead>
+                            <tbody id="tbody-fc-contactos">
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted" style="padding:15px;">
+                                        Sin contactos registrados.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
 
-                                <tbody class="tbody-grids">
-                                </tbody>
-                            </table>
+            </div>
+
+            <!-- =================================================================
+                 PESTAÑA 3: PRESUPUESTOS
+                 ================================================================= -->
+            <div id="tab3" class="tab-pane fade gs-panel-body">
+
+                <div class="gs-grid-card">
+                    <div class="gs-grid-title">
+                        <span><i class="glyphicon glyphicon-list-alt"></i> Presupuestos Emitidos al Lead</span>
+                        <div style="font-size:12px; font-weight:normal;">
+                            Total Presupuestado: <strong id="lbl-total-presupuestos" style="color:#15803d; font-size:13px;">0,00 €</strong>
                         </div>
                     </div>
 
+                    <div class="table-responsive" style="max-height:220px; overflow-y:auto;">
+                        <table class="table table-bordered table-striped table-hover table-condensed table-fclientes-grid" id="tabla_presupuestos_fcli">
+                            <thead>
+                                <tr>
+                                    <th style="width:110px;">Nº Presupuesto</th>
+                                    <th style="width:100px;">Fecha</th>
+                                    <th style="width:100px;">Fecha Vto</th>
+                                    <th style="text-align:right; width:120px;">Importe Total</th>
+                                    <th>Estado</th>
+                                    <th style="width:80px; text-align:center;">Ver Líneas</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-presupuestos-fcli">
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted" style="padding:20px;">
+                                        Seleccione o guarde un Futuro Cliente para consultar sus presupuestos emitidos.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
 
-                <!-- Pestaña 3 ----------------------------------------------------- -->
-                <div id="tab3" class="tab-pane fade" style="padding: 25px">
+                <!-- Desglose de Líneas del Presupuesto Seleccionado -->
+                <div class="gs-grid-card" id="card-lineas-presupuesto" style="display:none;">
+                    <div class="gs-grid-title" style="background:#f0fdf4; border-left:3px solid #16a34a; color:#166534;">
+                        <span><i class="glyphicon glyphicon-align-justify"></i> Desglose de Líneas del Presupuesto <strong id="lbl-presu-seleccionado"></strong></span>
+                        <button type="button" class="btn btn-xs btn-default" onclick="$('#card-lineas-presupuesto').slideUp()">Ocultar</button>
+                    </div>
+
+                    <div class="table-responsive" style="max-height:240px; overflow-y:auto;">
+                        <table class="table table-bordered table-striped table-hover table-condensed table-fclientes-grid">
+                            <thead>
+                                <tr>
+                                    <th style="width:110px;">Cód. Artículo</th>
+                                    <th>Descripción de Partida / Artículo</th>
+                                    <th style="text-align:right; width:90px;">Uds</th>
+                                    <th style="text-align:right; width:110px;">Precio Neto</th>
+                                    <th style="text-align:right; width:120px;">Importe Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-lineas-presupuesto">
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
 
-                <!-- Pestaña 4 ----------------------------------------------------- -->
-                <div id="tab4" class="tab-pane fade" style="padding: 25px">
-                </div>
-
-                <input type="hidden" data-entidad="fclientes" data-campos="id,FC_DENO,FC_NOM,FC_CIF,FC_DOM,FC_CDP,FC_POB,FC_PROV,FC_CDPA,PS_PAIS,FC_TEL,FC_FAX,FC_TIPO,FC_WEB,FC_EMA,FC_SAC,FC_SAC_DENO,FC_SSA,FC_SSA_DENO,FC_ZONA,ZN_DENO,FC_CCF,FC_CCE,FC_TARI,TP_DENO,FC_FPAG,FP_DENO,FC_DTO,FC_DTPP,FC_IBAN,FC_FCR,FC_FUV,FC_VEN,VD_DENO,FC_TRS,FC_TRS_DENO,FC_CRA,FC_LMC,FC_CPA,FC_FPA,FC_HPA,FC_PTP,FC_PTP_DENO,AX_DENO,FC_TPOR,ORC_DENO,NMOR_DENO" data-campos-boleanos="" data-campos-select="FC_BLQ,FC_TPIVA,FC_CTD,FC_CAL,FC_AEX,FC_AFR,FC_ORI,FC_NMOR" data-campos-grid="FC_CAR,GR_VISITAS" data-campos-textarea="FC_OBS,FC_PDS" data-campos-ajenas=""  data-preguntas="FC_POB|=|valencia">
-                <input type="hidden" data-entidad="clientes" data-campos="" data-campos-boleanos="" data-campos-select="" data-campos-grid="" data-campos-textarea="" data-campos-ajenas="id|FC_NMOR,NMOR_DENO">
-                <input type="hidden" data-entidad="origen-cli" data-campos="" data-campos-boleanos="" data-campos-select="" data-campos-grid="" data-campos-textarea="" data-campos-ajenas="id|FC_ORI,ORC_DENO">
-                <input type="hidden" data-entidad="paises" data-campos="" data-campos-boleanos="" data-campos-select="" data-campos-grid="" data-campos-textarea="" data-campos-ajenas="id|FC_CDPA,PS_PAIS">
-                <input type="hidden" data-entidad="paises" data-campos="" data-campos-boleanos="" data-campos-select="" data-campos-grid="" data-campos-textarea="" data-campos-ajenas="id|FC_CDPA,PS_PAIS">
-                <input type="hidden" data-entidad="postal" data-campos="" data-campos-boleanos="" data-campos-select="" data-campos-grid="" data-campos-textarea="" data-campos-ajenas="id|FC_CDP,PO_POB|FC_POB,PO_PRV|FC_PROV,PO_PAIS|FC_CDPA,PA_PAIS">
-                <input type="hidden" data-entidad="fpago" data-campos="" data-campos-boleanos="" data-campos-select="" data-campos-grid="" data-campos-textarea="" data-campos-ajenas="id|FC_FPAG,FP_DENO">
-                <input type="hidden" data-entidad="tarifas" data-campos="" data-campos-boleanos="" data-campos-select="" data-campos-grid="" data-campos-textarea="" data-campos-ajenas="id|FC_TARI,TP_DENO">
-                <input type="hidden" data-entidad="zonas" data-campos="" data-campos-boleanos="" data-campos-select="" data-campos-grid="" data-campos-textarea="" data-campos-ajenas="id|FC_ZONA,ZN_DENO">
-                <input type="hidden" data-entidad="sectores" data-campos="" data-campos-boleanos="" data-campos-select="" data-campos-grid="" data-campos-textarea="" data-campos-ajenas="id|FC_SAC,SC_DENO|FC_SAC_DENO">
-                <input type="hidden" data-entidad="actividad" data-campos="" data-campos-boleanos="" data-campos-select="" data-campos-grid="" data-campos-textarea="" data-campos-ajenas="id|FC_SSA,SC_DENO|FC_SSA_DENO">
-                <input type="hidden" data-entidad="vendedores" data-campos="" data-campos-boleanos="" data-campos-select="" data-campos-grid="" data-campos-textarea="" data-campos-ajenas="id|FC_VEN,VD_DENO">
-                <input type="hidden" data-entidad="articulos" data-campos="" data-campos-boleanos="" data-campos-select="" data-campos-grid="" data-campos-textarea="" data-campos-ajenas="id|id_ar,AR_DENO|id_ardeno,AR_DTO|id_ardto,AR_PVP|id_arpvp">
-                <input type="hidden" data-entidad="familias" data-campos="" data-campos-boleanos="" data-campos-select="" data-campos-grid="" data-campos-textarea="" data-campos-ajenas="id|id_cdfam,FM_DENO|id_famdeno">
-                <input type="hidden" data-entidad="proveedores" data-campos="" data-campos-boleanos="" data-campos-select="" data-campos-grid="" data-campos-textarea="" data-campos-ajenas="id|FC_TRS,PR_DENO|FC_TRS_DENO">
-                <input type="hidden" data-entidad="fcli_acs" data-campos="" data-campos-boleanos="" data-campos-select="" data-campos-grid="" data-campos-textarea="" data-campos-ajenas="id|FC_PTP,AX_DENO">
-
-                <div class="buttons-area clearfix">
-                    <!-- borrar -->
-                    <a id="teclado-borrar" class="borrar-fclientes btn btn-custom btn-custom-red" onClick="javascript: return confirm('¿Desea eliminar este registro?');" href="#">
-                        <i class="glyphicon glyphicon-trash"></i> Borrar
-                    </a>
-
-                    <!-- buscar -->
-                    <button type="button" id="teclado-buscar" class="buscar-btn btn btn-custom btn-custom-blue" title="Abre una nueva ventana emergente" data-toggle="modal" data-target="#formulario-busqueda" data-backdrop="static" data-keyboard="false" data-entidad="fclientes" data-campos-mostrar="id,FC_DENO, FC_POB, FC_EMA, FC_TEL" data-campos-cabecera="Cliente, Nombre Cliente, Población, E-mail, Teléfonos" data-campos-filtrar="FC_SAC, FC_FPA" data-campos-filtrar-nombre="Sector, Fecha Próxima Acción" data-preguntas="FC_POB|=|valencia">
-                        <i class="glyphicon glyphicon-search"></i> <u>B</u>uscar&nbsp;&nbsp;<i class="glyphicon glyphicon-new-window"></i>
-                    </button>
-
-                    <!-- nuevo -->
-                    <button type="button" id="teclado-nuevo" class="nuevo-btn btn btn-custom btn-custom-blue" data-entidad="fclientes">
-                        <i class="glyphicon glyphicon-plus-sign"></i> <u>N</u>uevo
-                    </button>
-
-                    <!-- guardar -->
-                    <button type="submit" onClick="javascript: return confirm('¿Desea guardar este registro?');" id="teclado-guardar" class="guardar-btn btn btn-custom btn-custom-blue"  data-entidad="fclientes">
-                        <i class="glyphicon glyphicon-save"></i> <u>G</u>uardar
-                    </button>
-                    <!-- Ayuda del formulario -->
-                    <a class="btn btn-custom ayuda-formulario" target="_blank" href="/ayuda#line2_6">
-                        <i class="glyphicon glyphicon-question-sign"></i> Ayuda del formulario&nbsp;<i class="glyphicon glyphicon-new-window"></i>
-                    </a>
-                </div>
-
-
-                <!-- Fin del formulario de fclientes -->
             </div>
-            <div class="contenido-pestanya col-sm-12">
-            <div class="section-banner">Acciones comerciales realizadas</div>
-            <div id="accion_comercial class="form-group">
+
+            <!-- =================================================================
+                 PESTAÑA 4: DOCUMENTACIÓN
+                 ================================================================= -->
+            <div id="tab4" class="tab-pane fade gs-panel-body">
+
+                <div class="gs-grid-card">
+                    <div class="gs-grid-title">
+                        <span><i class="glyphicon glyphicon-folder-open"></i> Gestión Documental del Lead</span>
+                        <button type="button" class="btn btn-xs btn-primary" onclick="abrirModalSubirDocumentoFC()">
+                            <i class="glyphicon glyphicon-cloud-upload"></i> Subir Documento
+                        </button>
+                    </div>
+
+                    <div class="table-responsive" style="max-height:260px; overflow-y:auto;">
+                        <table class="table table-bordered table-striped table-hover table-condensed table-fclientes-grid" id="tabla_dfclientes">
+                            <thead>
+                                <tr>
+                                    <th style="width:120px;">ID Documento</th>
+                                    <th>Descripción / Nombre del Documento</th>
+                                    <th style="width:120px;">Autor</th>
+                                    <th style="width:100px;">Fecha</th>
+                                    <th style="width:105px; text-align:center;">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody-dfclientes">
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted" style="padding:20px;">
+                                        Seleccione o guarde un Futuro Cliente para ver su documentación adjunta.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
         </div>
-        <input aria-labelledby="visitas_grid" type="hidden" id="GR_VISITAS" name="#GR_VISITAS" class="form-control" value="{{ old('GR_VISITAS') }}" data-tabla="tabla_fc_vis">
-        <table id="tabla_fc_vis" class="datagrid" data-form="form_fc_vis" data-campo-rel="GR_VISITAS" data-cols-nograbables="" data-cols-novisibles="6,7,8" campos-ajenas="">
-            <thead>
-            <tr>
-                <th>Acción</th>
-                <th>Fecha</th>
-                <th>Hora</th>
-                <th>Tipo</th>
-                <th>Descripción</th>
-                <th>Detalle Acción</th>
-                <th>Grado Interes</th>
-                <th>Resuelta</th>
-                <th>Valor</th>
-                <!--<th></th>-->
-                <th></th>
-            </tr>
-            </thead>
 
-            <tbody class="tbody-grids">
-            </tbody>
-        </table>
-        </form>
+        <!-- Campos ocultos de soporte para recolección en functions.js -->
+        <input type="hidden" data-entidad="fclientes"
+               data-campos="id,FC_DENO,FC_NOM,FC_CPA,FC_DOM,FC_CDP,FC_POB,FC_PROV,FC_CDPA,PS_PAIS,FC_TEL,FC_FAX,FC_CIF,FC_EMA,FC_WEB,FC_VEN,VD_DENO,FC_SAC,SC_DENO,FC_SSA,SSA_DENO,FC_ZONA,FC_CCL,FC_AEX,FC_AFR,FC_FCR,FC_FPA,FC_HPA,FC_PTP,AX_DENO,FC_PDS,FC_TARI,TP_DENO,FC_TPIVA,FC_FPAG,FP_DENO,FC_DTO,FC_DTPP,FC_IBAN,FC_BAN,FC_BAG,FC_BDC,FC_BCU,FC_CCF,FC_CCE,FC_BLQ,FC_TRS,FC_LMC,FC_CRA,FC_CTD,FC_CAL,FC_ORI,ORC_DENO,FC_TPOR,FC_NMOR,NM_DENO,FC_OBS,VISOR"
+               data-campos-ajenas=""
+               data-campos-boleanos="FC_AEX,FC_AFR"
+               data-campos-select="FC_TPIVA,FC_TPOR"
+               data-campos-grid=""
+               data-campos-textarea="FC_OBS,FC_PDS,VISOR">
 
+        <input type="hidden" data-entidad="vendedores" data-campos="" data-campos-boleanos="" data-campos-select="" data-campos-grid="" data-campos-textarea="" data-campos-ajenas="id|FC_VEN,VD_DENO|VD_DENO">
+        <input type="hidden" data-entidad="paises" data-campos="" data-campos-boleanos="" data-campos-select="" data-campos-grid="" data-campos-textarea="" data-campos-ajenas="id|FC_CDPA,PA_PAIS|PS_PAIS">
+        <input type="hidden" data-entidad="postal" data-campos="" data-campos-boleanos="" data-campos-select="" data-campos-grid="" data-campos-textarea="" data-campos-ajenas="id|FC_CDP,PO_POB|FC_POB,PO_PRV|FC_PROV,PO_PAIS|FC_CDPA">
+        <input type="hidden" data-entidad="actividad-cli" data-campos="" data-campos-boleanos="" data-campos-select="" data-campos-grid="" data-campos-textarea="" data-campos-ajenas="id|FC_SAC,ATC_DENO|SC_DENO">
+        <input type="hidden" data-entidad="sactividad-cli" data-campos="" data-campos-boleanos="" data-campos-select="" data-campos-grid="" data-campos-textarea="" data-campos-ajenas="id|FC_SSA,ATSC_DENO|SSA_DENO">
+        <input type="hidden" data-entidad="act-visitas" data-campos="" data-campos-boleanos="" data-campos-select="" data-campos-grid="" data-campos-textarea="" data-campos-ajenas="id|FC_PTP,AX_DENO|AX_DENO">
+        <input type="hidden" data-entidad="tarifas" data-campos="" data-campos-boleanos="" data-campos-select="" data-campos-grid="" data-campos-textarea="" data-campos-ajenas="id|FC_TARI,TP_DENO|TP_DENO">
+        <input type="hidden" data-entidad="fpago" data-campos="" data-campos-boleanos="" data-campos-select="" data-campos-grid="" data-campos-textarea="" data-campos-ajenas="id|FC_FPAG,FP_DENO|FP_DENO">
+        <input type="hidden" data-entidad="origen-cli" data-campos="" data-campos-boleanos="" data-campos-select="" data-campos-grid="" data-campos-textarea="" data-campos-ajenas="id|FC_ORI,ORC_DENO|ORC_DENO">
+    </form>
+
+</div>
+
+<!-- =============================================================================
+     MODAL: LISTADOS DE FUTUROS CLIENTES (fc_lis1 a fc_lis3, fc_visitas, fc_etiq)
+     ============================================================================= -->
+<div class="modal fade" id="modal-listados-fclientes" tabindex="-1" role="dialog" aria-labelledby="modalListadosFcliTitle">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header" style="background:#f5f3f0; border-bottom:2px solid #ea580c;">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="modalListadosFcliTitle" style="color:#9a3412; font-weight:700;">
+                    <i class="glyphicon glyphicon-list-alt"></i> Listados e Informes de Futuros Clientes (CRM)
+                </h4>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-sm-6">
+                        <div class="form-group">
+                            <label for="sel-tipo-listado-fc" style="font-size:12px; font-weight:700;">Tipo de Listado:</label>
+                            <select id="sel-tipo-listado-fc" class="form-control">
+                                <option value="fc_lis1">Listado General de Futuros Clientes</option>
+                                <option value="fc_lis2">Lista de Acciones Comerciales Programadas</option>
+                                <option value="fc_lis3">Lista de Acciones Comerciales por Cliente</option>
+                                <option value="fc_visitas">Partes de Visita y Seguimiento</option>
+                                <option value="fc_etiq">Etiquetas de Envío</option>
+                                <option value="fc_carta">Documento Carta</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <label for="filtro-fc-desde" style="font-size:12px; font-weight:700;">Desde Código:</label>
+                            <input type="text" id="filtro-fc-desde" class="form-control" placeholder="00000">
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <label for="filtro-fc-hasta" style="font-size:12px; font-weight:700;">Hasta Código:</label>
+                            <input type="text" id="filtro-fc-hasta" class="form-control" placeholder="ZZZZZ">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-sm-6">
+                        <div class="form-group">
+                            <label for="filtro-fc-deno" style="font-size:12px; font-weight:700;">Filtro por Nombre / Razón Social:</label>
+                            <input type="text" id="filtro-fc-deno" class="form-control" placeholder="Contiene texto...">
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <label for="filtro-fc-pob" style="font-size:12px; font-weight:700;">Población:</label>
+                            <input type="text" id="filtro-fc-pob" class="form-control" placeholder="Población...">
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <label for="filtro-fc-ven" style="font-size:12px; font-weight:700;">Consultor:</label>
+                            <input type="text" id="filtro-fc-ven" class="form-control" placeholder="Cód. consultor...">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-right" style="margin-bottom:12px;">
+                    <button type="button" class="btn btn-primary" id="btn-ejecutar-listado-fc" onclick="ejecutarConsultaListadoFC()">
+                        <i class="glyphicon glyphicon-play"></i> Generar Listado
+                    </button>
+                    <button type="button" class="btn btn-default" onclick="imprimirResultadoListadoFC()" id="btn-imprimir-listado-fc" disabled>
+                        <i class="glyphicon glyphicon-print"></i> Imprimir
+                    </button>
+                </div>
+
+                <div id="resultado-listado-fc-wrapper" style="border:1px solid #d6d3d1; border-radius:6px; max-height:280px; overflow-y:auto; padding:6px; background:#fafaf9;">
+                    <div class="text-center text-muted" style="padding:25px;">
+                        Configure los filtros y pulse <strong>Generar Listado</strong> para ver los registros.
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
     </div>
+</div>
+
+<!-- =============================================================================
+     MODAL: TRASPASAR A CLIENTE (a_pasa_a_cliente)
+     ============================================================================= -->
+<div class="modal fade" id="modal-traspasar-cliente" tabindex="-1" role="dialog" aria-labelledby="modalTraspasarCliTitle">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header" style="background:#f5f3f0; border-bottom:2px solid #2563eb;">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="modalTraspasarCliTitle" style="color:#1d4ed8; font-weight:700;">
+                    <i class="glyphicon glyphicon-transfer"></i> Traspasar Futuro Cliente a Cliente Definitivo
+                </h4>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning" style="font-size:12.5px;">
+                    <i class="glyphicon glyphicon-warning-sign"></i> Esta acción creará una nueva ficha en la tabla <strong>Clientes</strong> con todos los datos y contactos de este lead, vinculará ambos registros y marcará el lead como <strong>Cerrada con Éxito</strong>.
+                </div>
+                <p style="font-size:13px;">
+                    ¿Confirma que desea traspasar el futuro cliente <strong id="lbl-traspaso-nombre"></strong> (Cód. <span id="lbl-traspaso-codigo"></span>) a cliente?
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="btn-confirmar-traspaso" onclick="confirmarTraspasoACliente()">
+                    <i class="glyphicon glyphicon-ok"></i> Confirmar Traspaso
+                </button>
+            </div>
+        </div>
     </div>
-    <script src="{{asset('js/jquery.base64.min.js')}}"></script>
-    <script>
-        $(document).ready(function () {
-            var rutas_origen = JSON.parse(sessionStorage.rutas_origen);
-            //console.log(('Rutas origen >>', rutas_origen);
-            ruta_actual = window.location.href;
-            ruta_anterior = rutas_origen[rutas_origen.length - 1];
-            if (ruta_actual !== ruta_anterior) {
-                rutas_origen.push(window.location.href);
-                sessionStorage.rutas_origen = JSON.stringify(rutas_origen);
-            }
-            // establecemos la entidad activa
-            sessionStorage.entidad = 'fclientes';
+</div>
 
-            if (typeof sessionStorage.accion === 'undefined') {
-                sessionStorage.accion = 'insertar';
-            }
-            <?php
-// tras un submit se setea 'accion' según corresponda
-            if (session()->get('accion')) {
-                echo 'sessionStorage.accion = "' . session()->get('accion') . '";';
-                session()->forget('accion');
-            }
-            ?>
-            ////////////////////////////////////////////////////////////////////////
-            // se carga la página tras haber hecho clic en el botón "volver" de una
-            //  vista de edición--> Main()
-            //NOTA: registro_activo_empleados ha sido sustituido por registro_activo. REVISAR
-            if (sessionStorage.formulario_obj && sessionStorage.origen === 'fclientes') {
-				console.log(sessionStorage.origen );
-                datos = JSON.parse(sessionStorage.formulario_obj);
-                //console.log((datos);
-                entidad = sessionStorage.entidad;
-                
-                // --- BLOQUE DE TRANSFORMACIÓN DE GR_VISITAS ---
-				// Comprobamos si existe la clave con el #
-    			if (datos["#GR_VISITAS"]) {
-        			let rawVisitas = datos["#GR_VISITAS"];
-        
-        			// Si viene como string (JSON), lo parseamos
-        			if (typeof rawVisitas === 'string') {
-            			try { rawVisitas = JSON.parse(rawVisitas); } catch(e) { rawVisitas = []; }
-        			}
+<!-- =============================================================================
+     MODAL: SUBIR DOCUMENTO (dfclientes)
+     ============================================================================= -->
+<div class="modal fade" id="modal-subir-documento-fc" tabindex="-1" role="dialog" aria-labelledby="modalSubirDocFcliTitle">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header" style="background:#f5f3f0; border-bottom:2px solid #ea580c;">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="modalSubirDocFcliTitle" style="color:#9a3412; font-weight:700;">
+                    <i class="glyphicon glyphicon-cloud-upload"></i> Subir Documento a la Ficha del Lead
+                </h4>
+            </div>
+            <div class="modal-body">
+                <form id="form-subir-doc-fc" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label for="fc-doc-archivo">Seleccionar Archivo:</label>
+                        <input type="file" id="fc-doc-archivo" name="fichero" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="fc-doc-deno">Descripción del Documento:</label>
+                        <input type="text" id="fc-doc-deno" name="du_deno" class="form-control" placeholder="Nombre descriptivo...">
+                    </div>
+                    <div class="form-group">
+                        <label for="fc-doc-autor">Autor:</label>
+                        <input type="text" id="fc-doc-autor" name="du_au" class="form-control" value="{{ Auth::user()->name ?? 'Usuario' }}">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="btn-guardar-doc-fc" onclick="guardarDocumentoFCliente()">
+                    <i class="glyphicon glyphicon-save"></i> Guardar en Servidor
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
 
-        			// Convertimos el array de objetos {c0:..., c1:...} a array de arrays [[...]]
-        			let visitasLimpio = rawVisitas.map(obj => {
-            			return Object.keys(obj)
-                			.sort((a, b) => parseInt(a.substring(1)) - parseInt(b.substring(1)))
-                			.map(key => obj[key]);
-        			});
+<!-- =============================================================================
+     MODAL: AÑADIR CONTACTO (FC_CAR)
+     ============================================================================= -->
+<div class="modal fade" id="modal-contacto-fc" tabindex="-1" role="dialog" aria-labelledby="modalContactoFcliTitle">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header" style="background:#f5f3f0; border-bottom:2px solid #ea580c;">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="modalContactoFcliTitle" style="color:#9a3412; font-weight:700;">
+                    <i class="glyphicon glyphicon-user"></i> Añadir Persona de Contacto
+                </h4>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="modal-fc-car-nom">Nombre:</label>
+                    <input type="text" id="modal-fc-car-nom" class="form-control" placeholder="Nombre completo...">
+                </div>
+                <div class="form-group">
+                    <label for="modal-fc-car-dep">Departamento:</label>
+                    <input type="text" id="modal-fc-car-dep" class="form-control" placeholder="Departamento...">
+                </div>
+                <div class="form-group">
+                    <label for="modal-fc-car-cargo">Cargo:</label>
+                    <input type="text" id="modal-fc-car-cargo" class="form-control" placeholder="Cargo...">
+                </div>
+                <div class="row">
+                    <div class="col-sm-6">
+                        <div class="form-group">
+                            <label for="modal-fc-car-tel">Teléfono:</label>
+                            <input type="text" id="modal-fc-car-tel" class="form-control" placeholder="Teléfono...">
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="form-group">
+                            <label for="modal-fc-car-fax">Fax / Otro:</label>
+                            <input type="text" id="modal-fc-car-fax" class="form-control" placeholder="Fax o teléfono secundario...">
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="modal-fc-car-email">Email:</label>
+                    <input type="email" id="modal-fc-car-email" class="form-control" placeholder="correo@ejemplo.com">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-success" onclick="guardarContactoFClienteModal()">
+                    <i class="glyphicon glyphicon-plus"></i> Añadir a la Lista
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
 
-        			// Guardamos el resultado en la clave limpia 'GR_VISITAS'
-        			datos["GR_VISITAS"] = JSON.stringify(visitasLimpio);
-        
-        			// Opcional: eliminar la clave vieja con # para evitar duplicidad o errores
-        			delete datos["#GR_VISITAS"];
-    			}
-    			// --- FIN DEL BLOQUE DE TRANSFORMACIÓN ---
-                
-                
-                sessionStorage.removeItem('origen');
-                sessionStorage.accion = 'actualizar';
-                console.log("datos",datos);
-                escribirDatos(datos, entidad);
-            }
+@include('layouts.formulario_busqueda')
 
-            ////////////////////////////////////////////////////////////////////////
-            // se establece el 'action' del formulario en función del valor de
-            // 'accion' en sessionStorage
-            $('#form-fclientes').attr('action', '/' + sessionStorage.accion + '_en_fclientes');
+<!-- SCRIPT DE INTERACCIÓN Y SINCRONIZACIÓN -->
+<script>
+    // Variables globales
+    var ultimosDatosListadoFC = null;
+    var contactosFC = [];
+    var accionesFC = [];
 
-            if (sessionStorage.accion === 'actualizar') {
-                // asignamos la ruta y la id del registro al botón de borrar
-                id = "{{ old('id') }}";
-                $('.borrar-' + sessionStorage.entidad).attr('href', '/borrar_en_' + sessionStorage.entidad + '/' + id);
-            }
-            <?php
-//Almacenamos el nombre de usuario para cargarlo, en caso de ser necesario, en el campo 'Autor' de Gestión Documental
-            echo 'sessionStorage.nombreUsuario = "' . Auth::user()->nombre . '";';
-            ?>
+    $(document).ready(function () {
+        sessionStorage.entidad = 'fclientes';
 
-        });
-    </script>
-    <script>
-        document.getElementById('FC_TPOR').addEventListener('change', function() {
-            var selectedOption = this.value;
-            var button = document.querySelector('.selector-cambio');
-            const padre = button.parentNode;
-            padre.removeChild(button);
-
-            // Crear un nuevo botón con las mismas características (puedes personalizarlo)
-            const nuevoBoton = document.createElement('button');
-            nuevoBoton.type = 'button';
-            nuevoBoton.ariaLabelledby = 'FC_NMOR';
-            nuevoBoton.classList.add('in-form-btn', 'buscar-clave-ajena', 'selector-cambio');
-            nuevoBoton.title = 'Búsqueda en ventana emergente';
-            nuevoBoton.dataset.toggle = 'modal';
-            nuevoBoton.dataset.target = '#formulario-busqueda';
-            nuevoBoton.dataset.backdrop = "static";
-            nuevoBoton.dataset.keyboard = "false";
-            switch (selectedOption) {
-                case 'C':
-                     nuevoBoton.dataset.entidad = "clientes";
-                    break;
-                case 'F':
-                    nuevoBoton.dataset.entidad = "fclientes";
-                    break;
-                case 'P':
-                    nuevoBoton.dataset.entidad = "proveedores";
-                    break;
+        // 1. Monkey-patch protector de escribirDatos para asegurar trigger 'registro:cargado'
+        if (typeof window.escribirDatos === 'function' && !window._escribirDatosPatchFC) {
+            var originalEscribirDatos = window.escribirDatos;
+            window.escribirDatos = function(registro, entidad) {
+                var res;
+                try {
+                    res = originalEscribirDatos.apply(this, arguments);
+                } catch (err) {
+                    console.error('Aviso en escribirDatos:', err);
                 }
-            // ... agregar otros atributos según sea necesario
-            nuevoBoton.innerHTML = '<i class="glyphicon glyphicon-search"></i>';
+                if (entidad === 'fclientes') {
+                    $(document).trigger('registro:cargado', [registro, entidad]);
+                }
+                return res;
+            };
+            window._escribirDatosPatchFC = true;
+        }
 
-            // Agregar el nuevo botón al DOM
-            padre.appendChild(nuevoBoton);
+        // 2. Evento disparado al cargar o seleccionar un registro
+        $(document).on('registro:cargado', function (e, registro, entidad) {
+            if (entidad !== 'fclientes' || !registro) return;
 
-            var button = document.querySelector('.selector-cambio');
-            switch (selectedOption) {
-                case 'C':
-                    button.setAttribute('data-entidad', 'clientes');
-                    button.setAttribute('data-campos-mostrar', 'id,CL_DENO');
-                    button.setAttribute("data-campos-cabecera","Código, Nombre");
-                    break;
-                case 'F':
-                    button.setAttribute('data-entidad', 'fclientes');
-                    button.setAttribute('data-campos-mostrar', 'id,FC_DENO');
-                    button.setAttribute("data-campos-cabecera","Código, Nombre");
-                    break;
-                case 'P':
-                    button.setAttribute('data-entidad', 'proveedores');
-                    button.setAttribute('data-campos-mostrar', 'id,PR_DENO');
-                    button.setAttribute("data-campos-cabecera","Código, Nombre");
-                    break;
-                default:
-                    button.setAttribute('data-entidad', ''); 
-                    button.setAttribute('data-campos-mostrar', '');
-                    button.setAttribute("data-campos-cabecera","Código, Nombre");
+            var idFcli = registro.id || registro['0'] || '';
+            var deno = registro.FC_DENO || '';
+            $('#id').val(idFcli);
+            $('#header_fc_deno').text(idFcli ? (idFcli + ' — ' + deno) : 'Nuevo Futuro Cliente');
+
+            // Asegurar población explícita de campos clave
+            if (typeof registro.FC_DENO !== 'undefined') $('#FC_DENO').val(registro.FC_DENO);
+            if (typeof registro.FC_NOM !== 'undefined') $('#FC_NOM').val(registro.FC_NOM);
+            if (typeof registro.FC_CPA !== 'undefined') $('#FC_CPA').val(registro.FC_CPA);
+            if (typeof registro.FC_DOM !== 'undefined') $('#FC_DOM').val(registro.FC_DOM);
+            if (typeof registro.FC_CDP !== 'undefined') $('#FC_CDP').val(registro.FC_CDP);
+            if (typeof registro.FC_POB !== 'undefined') $('#FC_POB').val(registro.FC_POB);
+            if (typeof registro.FC_PROV !== 'undefined') $('#FC_PROV').val(registro.FC_PROV);
+            if (typeof registro.FC_CDPA !== 'undefined') $('#FC_CDPA').val(registro.FC_CDPA);
+            if (typeof registro.PS_PAIS !== 'undefined') $('#PS_PAIS').val(registro.PS_PAIS);
+            if (typeof registro.FC_TEL !== 'undefined') $('#FC_TEL').val(registro.FC_TEL);
+            if (typeof registro.FC_FAX !== 'undefined') $('#FC_FAX').val(registro.FC_FAX);
+            if (typeof registro.FC_CIF !== 'undefined') $('#FC_CIF').val(registro.FC_CIF);
+            if (typeof registro.FC_EMA !== 'undefined') $('#FC_EMA').val(registro.FC_EMA);
+            if (typeof registro.FC_WEB !== 'undefined') $('#FC_WEB').val(registro.FC_WEB);
+            if (typeof registro.FC_VEN !== 'undefined') $('#FC_VEN').val(registro.FC_VEN);
+            if (typeof registro.VD_DENO !== 'undefined') $('#VD_DENO').val(registro.VD_DENO);
+            if (typeof registro.FC_SAC !== 'undefined') $('#FC_SAC').val(registro.FC_SAC);
+            if (typeof registro.SC_DENO !== 'undefined') $('#SC_DENO').val(registro.SC_DENO);
+            if (typeof registro.FC_SSA !== 'undefined') $('#FC_SSA').val(registro.FC_SSA);
+            if (typeof registro.SSA_DENO !== 'undefined') $('#SSA_DENO').val(registro.SSA_DENO);
+            if (typeof registro.FC_ZONA !== 'undefined') $('#FC_ZONA').val(registro.FC_ZONA);
+            if (typeof registro.FC_CCL !== 'undefined') $('#FC_CCL').val(registro.FC_CCL);
+            if (typeof registro.FC_FCR !== 'undefined') $('#FC_FCR').val(registro.FC_FCR);
+            if (typeof registro.FC_FPA !== 'undefined') $('#FC_FPA').val(registro.FC_FPA);
+            if (typeof registro.FC_HPA !== 'undefined') $('#FC_HPA').val(registro.FC_HPA);
+            if (typeof registro.FC_PTP !== 'undefined') $('#FC_PTP').val(registro.FC_PTP);
+            if (typeof registro.AX_DENO !== 'undefined') $('#AX_DENO').val(registro.AX_DENO);
+            if (typeof registro.FC_PDS !== 'undefined') $('#FC_PDS').val(registro.FC_PDS);
+            if (typeof registro.FC_TARI !== 'undefined') $('#FC_TARI').val(registro.FC_TARI);
+            if (typeof registro.TP_DENO !== 'undefined') $('#TP_DENO').val(registro.TP_DENO);
+            if (typeof registro.FC_TPIVA !== 'undefined') $('#FC_TPIVA').val(registro.FC_TPIVA);
+            if (typeof registro.FC_FPAG !== 'undefined') $('#FC_FPAG').val(registro.FC_FPAG);
+            if (typeof registro.FP_DENO !== 'undefined') $('#FP_DENO').val(registro.FP_DENO);
+            if (typeof registro.FC_DTO !== 'undefined') $('#FC_DTO').val(registro.FC_DTO);
+            if (typeof registro.FC_DTPP !== 'undefined') $('#FC_DTPP').val(registro.FC_DTPP);
+            if (typeof registro.FC_IBAN !== 'undefined') $('#FC_IBAN').val(registro.FC_IBAN);
+            if (typeof registro.FC_BAN !== 'undefined') $('#FC_BAN').val(registro.FC_BAN);
+            if (typeof registro.FC_BAG !== 'undefined') $('#FC_BAG').val(registro.FC_BAG);
+            if (typeof registro.FC_BDC !== 'undefined') $('#FC_BDC').val(registro.FC_BDC);
+            if (typeof registro.FC_BCU !== 'undefined') $('#FC_BCU').val(registro.FC_BCU);
+            if (typeof registro.FC_CCF !== 'undefined') $('#FC_CCF').val(registro.FC_CCF);
+            if (typeof registro.FC_CCE !== 'undefined') $('#FC_CCE').val(registro.FC_CCE);
+            if (typeof registro.FC_BLQ !== 'undefined') $('#FC_BLQ').val(registro.FC_BLQ);
+            if (typeof registro.FC_TRS !== 'undefined') $('#FC_TRS').val(registro.FC_TRS);
+            if (typeof registro.FC_LMC !== 'undefined') $('#FC_LMC').val(registro.FC_LMC);
+            if (typeof registro.FC_CRA !== 'undefined') $('#FC_CRA').val(registro.FC_CRA);
+            if (typeof registro.FC_CTD !== 'undefined') $('#FC_CTD').val(registro.FC_CTD);
+            if (typeof registro.FC_CAL !== 'undefined') $('#FC_CAL').val(registro.FC_CAL);
+            if (typeof registro.FC_ORI !== 'undefined') $('#FC_ORI').val(registro.FC_ORI);
+            if (typeof registro.ORC_DENO !== 'undefined') $('#ORC_DENO').val(registro.ORC_DENO);
+            if (typeof registro.FC_TPOR !== 'undefined') $('#FC_TPOR').val(registro.FC_TPOR);
+            if (typeof registro.FC_NMOR !== 'undefined') $('#FC_NMOR').val(registro.FC_NMOR);
+            if (typeof registro.NM_DENO !== 'undefined') $('#NM_DENO').val(registro.NM_DENO);
+
+            // Checkboxes booleanos
+            $('#FC_AEX').prop('checked', registro.FC_AEX == 1 || registro.FC_AEX === true || registro.FC_AEX === '1');
+            $('#FC_AFR').prop('checked', registro.FC_AFR == 1 || registro.FC_AFR === true || registro.FC_AFR === '1');
+
+            // Textarea FC_OBS
+            if (typeof registro.FC_OBS !== 'undefined') {
+                var obsVal = registro.FC_OBS;
+                if (Array.isArray(obsVal)) {
+                    var lineasObs = [];
+                    obsVal.forEach(function (l) {
+                        if (typeof l === 'object' && l !== null && 'c0' in l) lineasObs.push(l.c0);
+                        else if (typeof l === 'string') lineasObs.push(l);
+                    });
+                    $('#FC_OBS').val(lineasObs.join('\n'));
+                } else if (typeof obsVal === 'string') {
+                    $('#FC_OBS').val(obsVal);
+                }
             }
-            var entidad = $(button).data('entidad');
-            var campos_a_mostrar = $(button).data('campos-mostrar');
-            var campos_cabecera = $(button).data('campos-cabecera');
-            var campos_filtrar = $(button).data('campos-filtrar');
-            var campos_filtrar_nombre = $(button).data('campos-filtrar-nombre');
-            var valorFiltro = document.getElementById('valor_filtro');
-            var preguntas = $(button).data('preguntas');
-            var orden = $(button).data('orden');
-            console.log("Datos:",entidad, campos_a_mostrar, campos_cabecera, preguntas, orden);
-            obtenerTodosRegistros(entidad, campos_a_mostrar, crearListaFiltrada, campos_cabecera, preguntas, orden);
+
+            // Actualizar badge de cliente traspasado
+            var ccl = registro.FC_CCL || '';
+            if (ccl && ccl !== '0') {
+                $('#badge-estado-traspaso').html('<span class="label label-success" style="font-size:12px;"><i class="glyphicon glyphicon-check"></i> Traspasado a Cliente Nº ' + ccl + '</span>');
+                $('#btn-fc-traspasar').prop('disabled', true).attr('title', 'Ya fue traspasado al Cliente ' + ccl);
+            } else {
+                $('#badge-estado-traspaso').html('<span class="label label-warning" style="font-size:12px;"><i class="glyphicon glyphicon-record"></i> Lead Activo / Sin Traspasar</span>');
+                $('#btn-fc-traspasar').prop('disabled', false).attr('title', 'Traspasar este Lead a la tabla de Clientes');
+            }
+
+            // Rejillas / Grids:
+            // 1) Contactos (FC_CAR)
+            if (registro.FC_CAR) {
+                $('#FC_CAR').val(typeof registro.FC_CAR === 'string' ? registro.FC_CAR : JSON.stringify(registro.FC_CAR));
+            }
+            cargarContactosDesdeRegistro(registro.FC_CAR);
+
+            // 2) Acciones Comerciales (FC_TRES o GR_VISITAS)
+            var accionesRaw = registro.FC_TRES || registro.GR_VISITAS;
+            if (accionesRaw) {
+                var accionesStr = typeof accionesRaw === 'string' ? accionesRaw : JSON.stringify(accionesRaw);
+                $('#FC_TRES').val(accionesStr);
+                $('#GR_VISITAS').val(accionesStr);
+                cargarAccionesDesdeRegistro(accionesRaw);
+            }
+            if (idFcli && idFcli !== '.') {
+                cargarVisitasCrmFCliente(idFcli);
+            }
+
+            // 3) Presupuestos y Documentación
+            if (idFcli && idFcli !== '.') {
+                cargarPresupuestosFCliente(idFcli, ccl);
+                cargarDocumentacionFCliente(idFcli);
+            }
         });
-    </script>
-    <script>
-		function archivarYAbrir(elemento) {
-			console.log("@Archivando y abriendo formulario de visitas...");
 
-			// 1. Obtener datos actuales de la pestaña "Próxima acción"
-			var fecha = $('#FC_FPA').val();
-			var hora = $('#FC_HPA').val();
-			var tipoAccion = $('#FC_PTP').val();
-			var denoAccion = $('#AX_DENO').val();
-			var idCliente = $('#id').val();
+        // 3. Inicializar si ya viene con ID en old('id')
+        var idInit = $.trim($('#id').val());
+        if (idInit && idInit !== '.') {
+            if ($('#FC_CAR').val()) {
+                cargarContactosDesdeRegistro($('#FC_CAR').val());
+            }
+            cargarVisitasCrmFCliente(idInit);
+            cargarPresupuestosFCliente(idInit, $.trim($('#FC_CCL').val()));
+            cargarDocumentacionFCliente(idInit);
+        }
 
-			if (fecha === "" || tipoAccion === "") {
-				alert("Faltan datos en la Próxima Acción Comercial");
-				return;
-			}
+        // Recargar/sincronizar visor de acciones al abrir la pestaña 2 (+Datos)
+        $('a[href="#tab2"]').on('shown.bs.tab', function () {
+            actualizarVisorFC();
+        });
 
-			// 2. CREAR EL CAMPO HIDDEN DINÁMICO (Clave Ajena Temporal)
-			// Usamos un ID único basado en el cliente y un timestamp para que no colisione
-			var tempId = "TEMP_" + new Date().getTime();
-			var nombreClaveAjena = "FC_VISITA_NUEVA";
-			
-			// Si ya existe uno de un intento previo, lo borramos
-			$('#' + nombreClaveAjena).remove();
-			
-			// Creamos el input que espera recibir el ID de la nueva visita al volver
-			$('<input>').attr({
-				type: 'hidden',
-				id: nombreClaveAjena,
-				name: nombreClaveAjena,
-				value: '' // Estará vacío porque la visita aún no tiene ID real
-			}).appendTo('form');
+        // Limpiar visor y rejillas al pulsar Nuevo
+        $('#teclado-nuevo').on('click', function () {
+            accionesFC = [];
+            contactosFC = [];
+            renderizarContactosFC();
+            renderizarAccionesFC();
+            actualizarVisorFC();
+            $('#tbody-fc-presupuestos').empty();
+            $('#tbody-documentos-fcli').empty();
+        });
 
-			// 3. PASAR LOS DATOS AL SESSION STORAGE
-			// Para que el formulario de "visitas" pueda leer estos datos al cargarse,
-			// los guardamos en un objeto temporal.
-			var datosPrevia = {
-				V_FEC: fecha,
-				V_HOR: hora,
-				V_TPV: tipoAccion,
-				V_TPV_DENO: denoAccion,
-				V_CCL: idCliente
-			};
-			sessionStorage.datos_nueva_visita = JSON.stringify(datosPrevia);
+        // Recargar documentación al abrir la pestaña 4 si hay un lead cargado
+        $('a[href="#tab4"]').on('shown.bs.tab', function () {
+            var idFcli = $.trim($('#id').val());
+            if (idFcli && idFcli !== '.') {
+                cargarDocumentacionFCliente(idFcli);
+            }
+        });
 
-			// 4. CONFIGURAR EL BOTÓN PARA LA FUNCIÓN GENÉRICA
-			// Usamos .data(clave, valor) para que jQuery actualice su caché interna
-			$(elemento).data('formulario', 'form-fclientes');
-			$(elemento).data('clave-ajena', nombreClaveAjena);
-			$(elemento).data('entidad', 'visitas');
+        // 4. Botón BTD: Duplicar lead
+        $('#btn-fc-duplicar').on('click', function () {
+            var idFcli = $.trim($('#id').val());
+            if (!idFcli || idFcli === '.') {
+                alert('Seleccione un Futuro Cliente antes de duplicar.');
+                return;
+            }
+            if (!confirm('¿Desea duplicar este lead con un nuevo código?')) return;
 
-			// Por seguridad, también actualizamos el atributo físico del HTML
-			$(elemento).attr('data-entidad', 'visitas');
-			$(elemento).attr('data-formulario', 'form-fclientes');
-			$(elemento).attr('data-clave-ajena', nombreClaveAjena);
-			
-			console.log('tengo que llamar a visitas',nombreClaveAjena,datosPrevia,this);
-			// 5. EJECUTAR LA FUNCIÓN ORIGINAL
-			// Pasamos 'elemento' (this) y el valor (0 o vacío porque es nueva)
-			funcion_crea_clave_ajena(elemento, '');
-		}
-	/**
-	 * Función genérica para abrir un formulario de una entidad ajena
-	 * @param {object} elemento El botón que dispara la acción
-	 * @param {string|number} id El ID del registro (0 para nuevo)
-	 */
-	function funcion_crea_clave_ajena(elemento, id) {
-		console.log("@funcion_crea_clave_ajena", "ID:", id);
+            $.post('/fclientes/duplicar/' + idFcli, {
+                _token: $('meta[name="csrf-token"]').attr('content')
+            }, function (res) {
+                if (res && res.ok) {
+                    alert(res.msg);
+                    window.location.reload();
+                } else {
+                    alert('Error: ' + (res.msg || 'No se pudo duplicar.'));
+                }
+            }).fail(function (xhr) {
+                alert('Error al duplicar: ' + (xhr.responseJSON ? xhr.responseJSON.msg : xhr.statusText));
+            });
+        });
 
-		var entidad = $(elemento).data('entidad');           // visitas
-		var formulario_padre = $(elemento).data('formulario'); // form-fclientes
-		var clave_ajena = $(elemento).data('clave-ajena');    // FC_VISITA_NUEVA
+        // 5. Botón BTIE: Abrir web del lead
+        $('#btn-fc-web').on('click', function () {
+            var url = $.trim($('#FC_WEB').val());
+            if (!url) {
+                alert('El lead no tiene asignada ninguna dirección web.');
+                return;
+            }
+            if (!/^https?:\/\//i.test(url)) {
+                url = 'http://' + url;
+            }
+            window.open(url, '_blank');
+        });
 
-		// 1. Guardamos el estado del formulario actual antes de irnos
-		// Usamos la función recolector que ya tienes en functions.js
-		recolector(formulario_padre);
-		
-		// Guardamos metadatos para saber a dónde volver
-		sessionStorage.origen = entidad; 
-		sessionStorage.entidad = 'fclientes'; // Entidad actual
-		sessionStorage.clave_ajena = clave_ajena;
+        // 6. Botón Traspasar a Cliente
+        $('#btn-fc-traspasar').on('click', function () {
+            var idFcli = $.trim($('#id').val());
+            if (!idFcli || idFcli === '.') {
+                alert('Seleccione un Futuro Cliente antes de traspasarlo.');
+                return;
+            }
+            var ccl = $.trim($('#FC_CCL').val());
+            if (ccl && ccl !== '0') {
+                alert('Este lead ya está traspasado al Cliente Nº ' + ccl);
+                return;
+            }
+            $('#lbl-traspaso-codigo').text(idFcli);
+            $('#lbl-traspaso-nombre').text($('#FC_DENO').val());
+            $('#modal-traspasar-cliente').modal('show');
+        });
+    });
 
-		// 2. Construimos la URL
-		// Si id es vacío o 0, el controlador de Laravel debería abrir un form vacío
-		var url = '/' + entidad;
-		if (id !== undefined && id !== '') {
-			url += '/' + id; // Ejemplo: /visitas/0 o /visitas/50
-		}
+    /**
+     * Confirma y ejecuta el traspaso a Cliente Definitivo.
+     */
+    function confirmarTraspasoACliente() {
+        var idFcli = $.trim($('#id').val());
+        $('#btn-confirmar-traspaso').prop('disabled', true).html('<i class="glyphicon glyphicon-refresh"></i> Traspasando...');
 
-		// 3. Redireccionamos
-		window.location.href = url;
-	}	
-    </script>
-    @include('layouts.formulario_busqueda')
+        $.post('/fclientes/traspasar/' + idFcli, {
+            _token: $('meta[name="csrf-token"]').attr('content')
+        }, function (res) {
+            $('#btn-confirmar-traspaso').prop('disabled', false).html('<i class="glyphicon glyphicon-ok"></i> Confirmar Traspaso');
+            $('#modal-traspasar-cliente').modal('hide');
+            if (res && res.ok) {
+                alert(res.msg);
+                $('#FC_CCL').val(res.cliente_id);
+                $('#FC_AEX').prop('checked', true);
+                $('#badge-estado-traspaso').html('<span class="label label-success" style="font-size:12px;"><i class="glyphicon glyphicon-check"></i> Traspasado a Cliente Nº ' + res.cliente_id + '</span>');
+                $('#btn-fc-traspasar').prop('disabled', true);
+            } else {
+                alert('Error al traspasar: ' + (res.msg || 'Desconocido'));
+            }
+        }).fail(function (xhr) {
+            $('#btn-confirmar-traspaso').prop('disabled', false).html('<i class="glyphicon glyphicon-ok"></i> Confirmar Traspaso');
+            alert('Error en el servidor: ' + (xhr.responseJSON ? xhr.responseJSON.msg : xhr.statusText));
+        });
+    }
+
+    /**
+     * Carga y renderiza los Contactos (FC_CAR).
+     */
+    function cargarContactosDesdeRegistro(carRaw) {
+        contactosFC = [];
+        if (!carRaw) {
+            renderizarContactosFC();
+            return;
+        }
+        if (typeof carRaw === 'string') {
+            try { carRaw = JSON.parse(carRaw); } catch(e) { carRaw = []; }
+        }
+        if (Array.isArray(carRaw)) {
+            carRaw.forEach(function (fila) {
+                if (Array.isArray(fila)) {
+                    contactosFC.push({
+                        nombre: fila[0] || '',
+                        departamento: fila[1] || '',
+                        cargo: fila[2] || '',
+                        telefono: fila[3] || '',
+                        fax: fila[4] || '',
+                        email: fila[5] || ''
+                    });
+                } else if (typeof fila === 'object' && fila !== null) {
+                    contactosFC.push({
+                        nombre: fila.c0 || fila.nombre || '',
+                        departamento: fila.c1 || fila.departamento || '',
+                        cargo: fila.c2 || fila.cargo || '',
+                        telefono: fila.c3 || fila.telefono || '',
+                        fax: fila.c4 || fila.fax || '',
+                        email: fila.c5 || fila.email || ''
+                    });
+                }
+            });
+        }
+        renderizarContactosFC();
+    }
+
+    function renderizarContactosFC() {
+        var $tbody = $('#tbody-fc-contactos');
+        $tbody.empty();
+        if (contactosFC.length === 0) {
+            $tbody.html('<tr><td colspan="7" class="text-center text-muted" style="padding:15px;">Sin contactos registrados.</td></tr>');
+            $('#FC_CAR').val('');
+            return;
+        }
+
+        var arrayParaGuardar = [];
+        contactosFC.forEach(function (c, idx) {
+            arrayParaGuardar.push([c.nombre, c.departamento, c.cargo, c.telefono, c.fax, c.email]);
+            var html = '<tr>' +
+                '<td>' + (c.nombre || '-') + '</td>' +
+                '<td>' + (c.departamento || '-') + '</td>' +
+                '<td>' + (c.cargo || '-') + '</td>' +
+                '<td>' + (c.telefono || '-') + '</td>' +
+                '<td>' + (c.fax || '-') + '</td>' +
+                '<td>' + (c.email ? '<a href="mailto:' + c.email + '">' + c.email + '</a>' : '-') + '</td>' +
+                '<td class="text-center"><button type="button" class="btn btn-xs btn-danger" onclick="eliminarContactoFC(' + idx + ')"><i class="glyphicon glyphicon-trash"></i></button></td>' +
+                '</tr>';
+            $tbody.append(html);
+        });
+        $('#FC_CAR').val(JSON.stringify(arrayParaGuardar));
+    }
+
+    function abrirModalNuevoContactoFC() {
+        $('#modal-fc-car-nom').val('');
+        $('#modal-fc-car-dep').val('');
+        $('#modal-fc-car-cargo').val('');
+        $('#modal-fc-car-tel').val('');
+        $('#modal-fc-car-fax').val('');
+        $('#modal-fc-car-email').val('');
+        $('#modal-contacto-fc').modal('show');
+    }
+
+    function guardarContactoFClienteModal() {
+        var nom = $.trim($('#modal-fc-car-nom').val());
+        if (!nom) {
+            alert('El nombre del contacto es obligatorio.');
+            return;
+        }
+        contactosFC.push({
+            nombre: nom,
+            departamento: $.trim($('#modal-fc-car-dep').val()),
+            cargo: $.trim($('#modal-fc-car-cargo').val()),
+            telefono: $.trim($('#modal-fc-car-tel').val()),
+            fax: $.trim($('#modal-fc-car-fax').val()),
+            email: $.trim($('#modal-fc-car-email').val())
+        });
+        renderizarContactosFC();
+        $('#modal-contacto-fc').modal('hide');
+    }
+
+    function eliminarContactoFC(idx) {
+        if (!confirm('¿Desea eliminar este contacto?')) return;
+        contactosFC.splice(idx, 1);
+        renderizarContactosFC();
+    }
+
+    /**
+     * Carga y renderiza las Acciones Comerciales (CRM / GR_VISITAS / FC_TRES) mediante llamada AJAX al servidor.
+     */
+    function cargarVisitasCrmFCliente(idFcli) {
+        if (!idFcli) idFcli = $.trim($('#id').val());
+        if (!idFcli || idFcli === '.') {
+            accionesFC = [];
+            renderizarAccionesFC();
+            actualizarVisorFC();
+            return;
+        }
+        var filtro = $('input[name="filtro_vis_estado"]:checked').val() || 'todas';
+        var $tbody = $('#tbody-fc-acciones');
+        if (accionesFC.length === 0) {
+            $tbody.html('<tr><td colspan="9" class="text-center text-muted" style="padding:15px;"><i class="glyphicon glyphicon-refresh"></i> Cargando acciones comerciales...</td></tr>');
+        }
+
+        $.post('/fclientes/crm_visitas/' + encodeURIComponent(idFcli), {
+            _token: $('meta[name="csrf-token"]').attr('content'),
+            estado: filtro
+        }, function (res) {
+            if (res && Array.isArray(res.visitas)) {
+                accionesFC = res.visitas;
+                renderizarAccionesFC();
+                if (res.visor !== undefined && res.visor !== '') {
+                    $('#VISOR').val(res.visor);
+                } else {
+                    actualizarVisorFC();
+                }
+            } else {
+                renderizarAccionesFC();
+                actualizarVisorFC();
+            }
+        }).fail(function () {
+            renderizarAccionesFC();
+            actualizarVisorFC();
+        });
+    }
+
+    /**
+     * Carga inicial síncrona si el registro ya contiene el bloque de acciones comerciales.
+     */
+    function cargarAccionesDesdeRegistro(tresRaw) {
+        if (!tresRaw) {
+            accionesFC = [];
+            renderizarAccionesFC();
+            actualizarVisorFC();
+            return;
+        }
+        if (typeof tresRaw === 'string') {
+            try { tresRaw = JSON.parse(tresRaw); } catch(e) { tresRaw = []; }
+        }
+        accionesFC = [];
+        if (Array.isArray(tresRaw)) {
+            tresRaw.forEach(function (f) {
+                if (Array.isArray(f)) {
+                    // Detectar si viene con formato GR_VISITAS de gsBase (primer campo código cdvi, segundo fecha, etc.)
+                    if (f.length >= 8 && String(f[1]).match(/^\d{2}[\/\-]\d{2}[\/\-]\d{4}$/)) {
+                        accionesFC.push({
+                            id: f[0] || '',
+                            fecha: f[1] || '',
+                            hora: f[2] || '',
+                            tp: f[3] || '',
+                            deno_acc: f[4] || '',
+                            detalle: f[5] || '',
+                            contacto: f[6] || '',
+                            interes: f[7] || 0,
+                            estado: f[8] || 'R',
+                            horas: '0.00',
+                            km: '0',
+                            dietas: '0.00',
+                            obs: ''
+                        });
+                    } else {
+                        // Formato tradicional FC_TRES [fecha, hora, tipo, detalle, horas, km, dietas, obs, estado]
+                        accionesFC.push({
+                            fecha: f[0] || '',
+                            hora: f[1] || '',
+                            tp: f[2] || '',
+                            deno_acc: '',
+                            detalle: f[3] || '',
+                            horas: f[4] || '0',
+                            km: f[5] || '0',
+                            dietas: f[6] || '0',
+                            contacto: f[7] || '',
+                            obs: f[7] || '',
+                            estado: f[8] || 'R'
+                        });
+                    }
+                } else if (typeof f === 'object' && f !== null) {
+                    accionesFC.push({
+                        id: f.id || '',
+                        fecha: f.fecha || f.c0 || '',
+                        hora: f.hora || f.c1 || '',
+                        tp: f.tp || f.tipo || f.c2 || '',
+                        deno_acc: f.deno_acc || '',
+                        detalle: f.detalle || f.c3 || '',
+                        horas: f.horas || f.c4 || '0',
+                        km: f.km || f.c5 || '0',
+                        dietas: f.dietas || f.c6 || '0',
+                        contacto: f.contacto || f.c7 || '',
+                        obs: f.obs || '',
+                        estado: f.estado || f.c8 || 'R'
+                    });
+                }
+            });
+        }
+        renderizarAccionesFC();
+        actualizarVisorFC();
+    }
+
+    function renderizarAccionesFC() {
+        filtrarTablaAcciones();
+    }
+
+    /**
+     * Reconstruye el texto consolidado del campo VISOR con la cronología de acciones comerciales
+     * correspondiente a fclientes_client.py (líneas 174-188) y fclientes.json (PN12).
+     */
+    function actualizarVisorFC() {
+        var lineas = [];
+        if (accionesFC && accionesFC.length > 0) {
+            accionesFC.forEach(function (acc) {
+                var fec = acc.fecha || '';
+                var hor = acc.hora || '';
+                var tp = acc.tp || acc.tipo || '';
+                var desc = acc.deno_acc || acc.tipo || '';
+                var det = acc.detalle || acc.tarea || '';
+                var contac = acc.contacto || '';
+                var resul = acc.obs || acc.resultado || '';
+
+                lineas.push('Fecha: ' + fec + '   Hora: ' + hor + '   Tipo: ' + tp);
+                if (desc) lineas.push('Descripcion: ' + desc);
+                if (det) lineas.push('Detalle: ' + det);
+                if (contac) lineas.push('Contacto: ' + contac);
+                if (resul) lineas.push('Resultado: ' + resul);
+                lineas.push('--------------------------------------------------------------------------------');
+            });
+        }
+        $('#VISOR').val(lineas.join('\n'));
+    }
+
+    function filtrarTablaAcciones() {
+        var filtro = $('input[name="filtro_vis_estado"]:checked').val() || 'todas';
+        var $tbody = $('#tbody-fc-acciones');
+        $tbody.empty();
+
+        var filtradas = accionesFC.filter(function (a) {
+            var est = String(a.estado || 'R').toUpperCase();
+            if (filtro === 'pendientes') return est === 'P';
+            if (filtro === 'resueltas') return est === 'R' || est === 'A';
+            return true;
+        });
+
+        if (filtradas.length === 0) {
+            $tbody.html('<tr><td colspan="9" class="text-center text-muted" style="padding:15px;">Sin acciones registradas con el filtro seleccionado.</td></tr>');
+            return;
+        }
+
+        filtradas.forEach(function (a) {
+            var est = String(a.estado || 'R').toUpperCase();
+            var badge = '<span class="label label-success">Resuelta</span>';
+            if (est === 'P') badge = '<span class="label label-warning">Pendiente</span>';
+            if (est === 'A') badge = '<span class="label label-default">Archivada</span>';
+
+            var tipoDisplay = a.tp || a.tipo || '-';
+            if (a.deno_acc) {
+                tipoDisplay += ' <small class="text-muted">(' + a.deno_acc + ')</small>';
+            }
+            var obsDisplay = a.contacto || a.obs || '-';
+
+            var html = '<tr>' +
+                '<td>' + (a.fecha || '-') + '</td>' +
+                '<td>' + (a.hora || '-') + '</td>' +
+                '<td>' + tipoDisplay + '</td>' +
+                '<td>' + (a.detalle || '-') + '</td>' +
+                '<td class="text-right">' + (a.horas || '0') + '</td>' +
+                '<td class="text-right">' + (a.km || '0') + '</td>' +
+                '<td class="text-right">' + (a.dietas || '0') + '</td>' +
+                '<td>' + obsDisplay + '</td>' +
+                '<td class="text-center">' + badge + '</td>' +
+                '</tr>';
+            $tbody.append(html);
+        });
+    }
+
+    function archivarAccionComercialLead() {
+        var idFcli = $.trim($('#id').val());
+        if (!idFcli || idFcli === '.') {
+            alert('Guarde o seleccione un Futuro Cliente antes de archivar su acción.');
+            return;
+        }
+        var fecha = $.trim($('#FC_FPA').val());
+        var hora = $.trim($('#FC_HPA').val());
+        var tipo = $.trim($('#FC_PTP').val());
+        var obs = $.trim($('#FC_PDS').val());
+
+        if (!fecha || !tipo) {
+            alert('Debe indicar al menos la Fecha y el Tipo de Acción para poder archivar.');
+            return;
+        }
+
+        if (!confirm('¿Desea archivar la acción comercial actual e incluirla en el histórico?')) return;
+
+        $.post('/fclientes/archivar_visita', {
+            _token: $('meta[name="csrf-token"]').attr('content'),
+            id: idFcli,
+            fecha: fecha,
+            hora: hora,
+            tipo: tipo,
+            detalle: obs,
+            contacto: $('#FC_CPA').val(),
+            resuelta: 'R'
+        }, function (res) {
+            if (res && res.ok) {
+                alert('Acción archivada correctamente.');
+                $('#FC_FPA').val('');
+                $('#FC_HPA').val('');
+                $('#FC_PTP').val('');
+                $('#AX_DENO').val('');
+                $('#FC_PDS').val('');
+                cargarVisitasCrmFCliente(idFcli);
+            } else {
+                alert('Error al archivar: ' + (res.msg || 'Desconocido'));
+            }
+        }).fail(function (xhr) {
+            alert('Error en la comunicación con el servidor al archivar la acción.');
+        });
+    }
+
+    /**
+     * Pestaña 3: Carga Presupuestos emitidos.
+     */
+    function cargarPresupuestosFCliente(idFcli, fc_ccl) {
+        var $tbody = $('#tbody-presupuestos-fcli');
+        $tbody.html('<tr><td colspan="6" class="text-center text-muted" style="padding:15px;"><i class="glyphicon glyphicon-refresh"></i> Cargando presupuestos...</td></tr>');
+
+        $.post('/fclientes/presupuestos/' + idFcli, {
+            _token: $('meta[name="csrf-token"]').attr('content'),
+            fc_ccl: fc_ccl || ''
+        }, function (res) {
+            $tbody.empty();
+            if (!res || !res.ok || !res.presupuestos || res.presupuestos.length === 0) {
+                $tbody.html('<tr><td colspan="6" class="text-center text-muted" style="padding:15px;">No constan presupuestos emitidos para este lead.</td></tr>');
+                $('#lbl-total-presupuestos').text('0,00 €');
+                return;
+            }
+
+            $('#lbl-total-presupuestos').text(res.total_importe || '0,00 €');
+            res.presupuestos.forEach(function (p) {
+                var idPres = p.id || p['0'] || '';
+                var html = '<tr>' +
+                    '<td><strong>' + idPres + '</strong></td>' +
+                    '<td>' + (p.PC_FEC || '-') + '</td>' +
+                    '<td>' + (p.PD_FVT || '-') + '</td>' +
+                    '<td class="text-right" style="font-weight:700;">' + (p.importe_fmt || p.PC_TTT || '0,00 €') + '</td>' +
+                    '<td><span class="label label-info">' + (p.PC_EST || 'Activo') + '</span></td>' +
+                    '<td class="text-center">' +
+                    '<button type="button" class="btn btn-xs btn-primary" onclick="verLineasPresupuestoFC(\'' + idPres + '\')"><i class="glyphicon glyphicon-eye-open"></i> Ver</button>' +
+                    '</td></tr>';
+                $tbody.append(html);
+            });
+        });
+    }
+
+    function verLineasPresupuestoFC(idPres) {
+        $('#lbl-presu-seleccionado').text(idPres);
+        var $tbody = $('#tbody-lineas-presupuesto');
+        $tbody.html('<tr><td colspan="5" class="text-center text-muted" style="padding:15px;"><i class="glyphicon glyphicon-refresh"></i> Cargando líneas...</td></tr>');
+        $('#card-lineas-presupuesto').slideDown();
+
+        $.post('/fclientes/lineas_presupuesto/' + idPres, {
+            _token: $('meta[name="csrf-token"]').attr('content')
+        }, function (res) {
+            $tbody.empty();
+            if (!res || !res.ok || !res.lineas || res.lineas.length === 0) {
+                $tbody.html('<tr><td colspan="5" class="text-center text-muted" style="padding:15px;">Presupuesto sin líneas registradas.</td></tr>');
+                return;
+            }
+            res.lineas.forEach(function (l) {
+                var html = '<tr>' +
+                    '<td><code>' + (l.cdar || '-') + '</code></td>' +
+                    '<td>' + (l.denominacion || l.deno || '') + '</td>' +
+                    '<td class="text-right">' + (l.uds !== undefined ? l.uds : 0) + '</td>' +
+                    '<td class="text-right">' + (l.precio_neto_fmt || l.neto_fmt || '0,00 €') + '</td>' +
+                    '<td class="text-right" style="font-weight:700;">' + (l.importe_fmt || '0,00 €') + '</td>' +
+                    '</tr>';
+                $tbody.append(html);
+            });
+        }).fail(function () {
+            $tbody.html('<tr><td colspan="5" class="text-center text-danger" style="padding:15px;">Error al comunicar con el servidor para consultar las líneas.</td></tr>');
+        });
+    }
+
+    /**
+     * Pestaña 4: Carga Documentación (dfclientes).
+     */
+    function cargarDocumentacionFCliente(idFcli) {
+        var $tbody = $('#tbody-dfclientes');
+        if (!idFcli || idFcli === '.') {
+            $tbody.html('<tr><td colspan="5" class="text-center text-muted" style="padding:15px;">Seleccione o guarde un Futuro Cliente para ver su documentación adjunta.</td></tr>');
+            return;
+        }
+
+        $tbody.html('<tr><td colspan="5" class="text-center text-muted" style="padding:15px;"><i class="glyphicon glyphicon-refresh"></i> Cargando documentación...</td></tr>');
+
+        $.post('/fclientes/documentacion/' + idFcli, {
+            _token: $('meta[name="csrf-token"]').attr('content')
+        }, function (res) {
+            $tbody.empty();
+            var docs = [];
+            if (res && res.documentos) {
+                if (Array.isArray(res.documentos)) {
+                    docs = res.documentos;
+                } else if (typeof res.documentos === 'object') {
+                    if (res.documentos.id !== undefined || res.documentos.DU_DENO !== undefined || res.documentos['0'] !== undefined) {
+                        docs = [res.documentos];
+                    } else {
+                        docs = Object.values(res.documentos);
+                    }
+                }
+            }
+
+            if (!res || !res.ok || docs.length === 0) {
+                $tbody.html('<tr><td colspan="5" class="text-center text-muted" style="padding:15px;">Sin documentos adjuntos para este lead.</td></tr>');
+                return;
+            }
+
+            docs.forEach(function (d) {
+                var idDoc = d.id || d['0'] || '';
+                var nombreDoc = d.DU_DENO || d.DU_NM || ('Documento ' + idDoc);
+                var urlDescarga = '/fclientes/documento/' + encodeURIComponent(idFcli) + '/' + encodeURIComponent(idDoc);
+
+                var html = '<tr>' +
+                    '<td><code>' + idDoc + '</code></td>' +
+                    '<td>' +
+                        '<a href="' + urlDescarga + '" target="_blank" title="Ver / Descargar documento" style="color:#c2410c; font-weight:600; text-decoration:none;">' +
+                            '<i class="glyphicon glyphicon-file" style="margin-right:5px; color:#ea580c;"></i>' + nombreDoc +
+                        '</a>' +
+                    '</td>' +
+                    '<td>' + (d.DU_AU || '-') + '</td>' +
+                    '<td>' + (d.DU_FEC || '-') + '</td>' +
+                    '<td class="text-center" style="white-space:nowrap;">' +
+                        '<a href="' + urlDescarga + '" target="_blank" class="btn btn-xs btn-primary" title="Ver / Descargar documento" style="margin-right:4px;">' +
+                            '<i class="glyphicon glyphicon-eye-open"></i>' +
+                        '</a>' +
+                        '<button type="button" class="btn btn-xs btn-danger" title="Eliminar documento" onclick="borrarDocumentoFC(\'' + idDoc + '\')">' +
+                            '<i class="glyphicon glyphicon-trash"></i>' +
+                        '</button>' +
+                    '</td></tr>';
+                $tbody.append(html);
+            });
+        }).fail(function (xhr) {
+            console.error('Error al consultar documentación:', xhr);
+            var msg = (xhr.responseJSON && xhr.responseJSON.msg) ? xhr.responseJSON.msg : 'Error al comunicar con el servidor para consultar los documentos.';
+            $tbody.html('<tr><td colspan="5" class="text-center text-danger" style="padding:15px;">' + msg + '</td></tr>');
+        });
+    }
+
+    function abrirModalSubirDocumentoFC() {
+        var idFcli = $.trim($('#id').val());
+        if (!idFcli || idFcli === '.') {
+            alert('Guarde o seleccione un Futuro Cliente antes de adjuntar documentación.');
+            return;
+        }
+        $('#form-subir-doc-fc')[0].reset();
+        $('#modal-subir-documento-fc').modal('show');
+    }
+
+    function guardarDocumentoFCliente() {
+        var idFcli = $.trim($('#id').val());
+        var archivo = $('#fc-doc-archivo')[0].files[0];
+        if (!archivo) {
+            alert('Seleccione un archivo.');
+            return;
+        }
+
+        var formData = new FormData();
+        formData.append('_token', $('meta[name="csrf-token"]').attr('content'));
+        formData.append('id_fcli', idFcli);
+        formData.append('fichero', archivo);
+        formData.append('du_deno', $('#fc-doc-deno').val());
+        formData.append('du_au', $('#fc-doc-autor').val());
+
+        $('#btn-guardar-doc-fc').prop('disabled', true).html('<i class="glyphicon glyphicon-refresh"></i> Subiendo...');
+
+        $.ajax({
+            url: '/fclientes/guardar_documento',
+            type: 'POST',
+            data: formData,
+            contentType: false,
+            processData: false,
+            success: function (res) {
+                $('#btn-guardar-doc-fc').prop('disabled', false).html('<i class="glyphicon glyphicon-save"></i> Guardar en Servidor');
+                $('#modal-subir-documento-fc').modal('hide');
+                if (res && res.ok) {
+                    alert('Documento guardado con éxito.');
+                    cargarDocumentacionFCliente(idFcli);
+                } else {
+                    alert('Error: ' + (res.msg || 'No se pudo guardar'));
+                }
+            },
+            error: function (xhr) {
+                $('#btn-guardar-doc-fc').prop('disabled', false).html('<i class="glyphicon glyphicon-save"></i> Guardar en Servidor');
+                alert('Error al subir: ' + xhr.statusText);
+            }
+        });
+    }
+
+    function borrarDocumentoFC(idDoc) {
+        if (!confirm('¿Desea eliminar este documento de la base de datos?')) return;
+        var idFcli = $.trim($('#id').val());
+        $.post('/fclientes/borrar_documento', {
+            _token: $('meta[name="csrf-token"]').attr('content'),
+            id_doc: idDoc
+        }, function (res) {
+            if (res && res.ok) {
+                alert('Documento eliminado.');
+                cargarDocumentacionFCliente(idFcli);
+            } else {
+                alert('Error al eliminar: ' + (res.msg || 'Desconocido'));
+            }
+        });
+    }
+
+    /**
+     * Modal de Listados de Futuros Clientes.
+     */
+    function ejecutarConsultaListadoFC() {
+        $('#btn-ejecutar-listado-fc').prop('disabled', true).html('<i class="glyphicon glyphicon-refresh"></i> Consultando...');
+        $.post('/fclientes/listado', {
+            _token: $('meta[name="csrf-token"]').attr('content'),
+            tipo_listado: $('#sel-tipo-listado-fc').val(),
+            desde_cod: $('#filtro-fc-desde').val(),
+            hasta_cod: $('#filtro-fc-hasta').val(),
+            deno: $('#filtro-fc-deno').val(),
+            pob: $('#filtro-fc-pob').val(),
+            vendedor: $('#filtro-fc-ven').val()
+        }, function (res) {
+            $('#btn-ejecutar-listado-fc').prop('disabled', false).html('<i class="glyphicon glyphicon-play"></i> Generar Listado');
+            if (!res || !res.ok) return;
+            ultimosDatosListadoFC = res;
+            $('#btn-imprimir-listado-fc').prop('disabled', false);
+
+            var regs = res.registros || [];
+            var html = '<div style="margin-bottom:8px; font-weight:700; color:#15803d;">' + res.titulo + ' (' + regs.length + ' registros)</div>';
+            html += '<table class="table table-bordered table-striped table-condensed" style="font-size:11.5px;"><thead><tr>' +
+                '<th>Cód</th><th>Denominación</th><th>Contacto</th><th>Población</th><th>Teléfono</th><th>Email</th><th>Comercial</th></tr></thead><tbody>';
+
+            if (regs.length === 0) {
+                html += '<tr><td colspan="7" class="text-center text-muted">No se encontraron registros con los filtros indicados.</td></tr>';
+            } else {
+                regs.forEach(function (r) {
+                    html += '<tr>' +
+                        '<td><code>' + (r.id || r['0'] || '') + '</code></td>' +
+                        '<td><strong>' + (r.FC_DENO || '') + '</strong></td>' +
+                        '<td>' + (r.FC_CPA || '') + '</td>' +
+                        '<td>' + (r.FC_POB || '') + '</td>' +
+                        '<td>' + (r.FC_TEL || '') + '</td>' +
+                        '<td>' + (r.FC_EMA || '') + '</td>' +
+                        '<td>' + (r.FC_VEN || '') + '</td>' +
+                        '</tr>';
+                });
+            }
+            html += '</tbody></table>';
+            $('#resultado-listado-fc-wrapper').html(html);
+        }).fail(function () {
+            $('#btn-ejecutar-listado-fc').prop('disabled', false).html('<i class="glyphicon glyphicon-play"></i> Generar Listado');
+            alert('Error al generar el listado.');
+        });
+    }
+
+    function imprimirResultadoListadoFC() {
+        if (!ultimosDatosListadoFC) return;
+        var w = window.open('', '_blank');
+        var html = '<html><head><title>' + ultimosDatosListadoFC.titulo + '</title>' +
+            '<style>body{font-family:sans-serif;font-size:12px;margin:20px;} table{width:100%;border-collapse:collapse;} th,td{border:1px solid #ccc;padding:4px 6px;text-align:left;} th{background:#f0f0f0;}</style>' +
+            '</head><body>' +
+            '<h2>' + ultimosDatosListadoFC.titulo + '</h2>' +
+            '<p>Total registros: ' + ultimosDatosListadoFC.total + ' | Fecha emisión: ' + new Date().toLocaleDateString() + '</p>' +
+            $('#resultado-listado-fc-wrapper').html() +
+            '</body></html>';
+        w.document.write(html);
+        w.document.close();
+        w.print();
+    }
+
+    /**
+     * Búsqueda de entidad de origen dinámica según el selector FC_TPOR.
+     */
+    function cambiarEntidadOrigen(tipo) {
+        $('#FC_NMOR').val('');
+        $('#NM_DENO').val('');
+    }
+
+    function abrirBusquedaOrigenDinamica() {
+        var tipo = $('#FC_TPOR').val();
+        var entidad = 'clientes';
+        var camposMostrar = 'id,CL_DENO';
+        var cabeceras = 'Código, Denominación';
+
+        if (tipo === 'F') {
+            entidad = 'fclientes';
+            camposMostrar = 'id,FC_DENO';
+            cabeceras = 'Código, Denominación Lead';
+        } else if (tipo === 'P') {
+            entidad = 'proveedores';
+            camposMostrar = 'id,PR_DENO';
+            cabeceras = 'Código, Denominación Proveedor';
+        } else if (tipo === 'N' || !tipo) {
+            alert('Seleccione primero el Tipo de Origen (Cliente, Futuro Cliente o Proveedor).');
+            return;
+        }
+
+        var $btn = $('#btn-buscar-origen-dinamico');
+        $btn.attr('data-entidad', entidad);
+        $btn.attr('data-campos-mostrar', camposMostrar);
+        $btn.attr('data-campos-cabecera', cabeceras);
+        $btn.attr('data-toggle', 'modal');
+        $btn.attr('data-target', '#formulario-busqueda');
+        $btn.attr('data-backdrop', 'static');
+        $btn.attr('data-keyboard', 'false');
+
+        // Disparar búsqueda genérica
+        buscarClaveAjenaGenerica(entidad, camposMostrar, cabeceras, 'FC_NMOR', 'NM_DENO');
+    }
+
+    function buscarClaveAjenaGenerica(entidad, camposMostrar, cabeceras, inputCodigo, inputDeno) {
+        $('#formulario-busqueda').modal('show');
+        obtenerTodosRegistros(entidad, camposMostrar, function(data) {
+            crearListaFiltrada(data);
+            $('#lista-registros tbody tr').off('click').on('click', function() {
+                var cod = $(this).find('td:first').text();
+                var deno = $(this).find('td:nth-child(2)').text();
+                $('#' + inputCodigo).val(cod);
+                $('#' + inputDeno).val(deno);
+                $('#formulario-busqueda').modal('hide');
+            });
+        }, cabeceras);
+    }
+</script>
 
 @endsection
