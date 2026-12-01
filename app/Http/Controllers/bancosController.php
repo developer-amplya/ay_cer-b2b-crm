@@ -4,270 +4,285 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Http\Requests\bancosRequest;
-use App\Auth\ConexGsbase; #Librería de conexión con gsBase
+use App\Auth\ConexGsbase;
 
-class bancosController extends Controller {
-
+class bancosController extends Controller
+{
     /**
      * Create a new controller instance.
      *
      * @return void
      */
-    public function __construct() {
+    public function __construct()
+    {
         $this->middleware('auth');
     }
 
     /**
-     * Show the application dashboard.
-     *
-     * @return \Illuminate\Http\Response
+     * Convierte un texto multilínea en array de líneas ['c0' => linea] para gsBase.
      */
-    public function index(Request $request) {
-        //Ruta Origen
-        $request->session()->put('ruta_origen', '/bancos');
-        return view('layouts.bancos');
+    private function textoMultilineaAGsBase($texto)
+    {
+        $texto = (string) ($texto ?? '');
+        if (trim($texto) === '') {
+            return [];
+        }
+        $lineas = preg_split("/\r\n|\n|\r/", $texto);
+        $res = [];
+        foreach ($lineas as $linea) {
+            $res[] = ['c0' => (string) $linea];
+        }
+        return $res;
     }
 
     /**
-     * +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-     * @name crear
-     * @param $request
-     * @return redirect
+     * Normaliza un grid (JSON string o array) a formato [['c0' => ..., 'c1' => ...]]
+     * ajustado exactamente al número de subcolumnas del esquema Dcts.
      */
-    public function insertarBancos(bancosRequest $request) {
-        //Leemos los datos del formulario
-        $ba_deno = $request->BA_DENO;
-        $ba_dom = $request->BA_DOM;
-        $ba_cdp = $request->BA_CDP;
-        $ba_pob = $request->BA_POB;
-        $ba_prov = $request->BA_PROV;
-        $ba_tel = $request->BA_TEL;
-        $ba_fax = $request->BA_FAX;
-        $ba_ema = $request->BA_EMA;
-        $ba_iban = $request->BA_IBAN;
-        $ba_swi = $request->BA_SWI;
-        $ba_ries = $request->BA_RIES;
-        $ba_tipo = $request->BA_TIPO;
-        $ba_obs = $request->BA_OBS;
-        $ba_con = json_decode($request->BA_CON);
-
-        //A los campos que vengan vacíos debemos asignarles el valor vacío sino al hacer el JSON los convierte a null y da error al insertar en gsBase
-        $ls_campos = array('ba_deno', 'ba_dom', 'ba_cdp', 'ba_pob', 'ba_prov', 'ba_pob', 'ba_tel', 'ba_fax', 'ba_ema', 'ba_iban', 'ba_swi', 'ba_ries');
-        foreach ($ls_campos as $campo) {
-            $valor = $$campo;
-            if ($valor == "") {
-                $$campo = '';
+    private function normalizarGridSubcolumnas($grid, $numSubcols)
+    {
+        if (empty($grid)) {
+            return [];
+        }
+        if (is_string($grid)) {
+            $dec = json_decode($grid, true);
+            if (json_last_error() !== JSON_ERROR_NONE) {
+                return [];
             }
+            $grid = $dec;
+        }
+        if (!is_array($grid)) {
+            return [];
         }
 
-        //Pasamos las observaciones como un array de una columna
-        $obs = array();
-        if ("$ba_obs" != "") {
-            $obs = array(array('c0' => $ba_obs));
-        }
-
-        $datos = array('tabla' => 'bancos', 'BA_DENO' => $ba_deno, 'BA_DOM' => $ba_dom, 'BA_CDP' => $ba_cdp, 'BA_POB' => $ba_pob, 'BA_PROV' => $ba_prov, 'BA_TEL' => $ba_tel, 'BA_FAX' => $ba_fax, 'BA_EMA' => $ba_ema, 'BA_IBAN' => $ba_iban, 'BA_SWI' => $ba_swi, 'BA_RIES' => $ba_ries, 'BA_TIPO' => $ba_tipo, 'BA_OBS' => $obs, 'BA_CON' => $ba_con);
-        $datos = json_encode($datos);
-
-        /*$nombre_archivo = config('app.log_app');
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . " DATOS de entrada insertar bancos: " . $datos . "\n");
-        }*/
-        //Realizamos la solicitud a gsBase 
-        $conexGsbase = new ConexGsbase();
-        $res = $conexGsbase->request_gsBase('ws-web', 'a_insert', $datos, TRUE);
-
-        /*$mensaje = 'Resultado de la creación de bancos ' . $res;
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . " " . $mensaje . "\n");
-        }*/
-
-        //En caso de realizar la operación correctamente devuelve el registro en un object
-        $res = json_decode($res);
-        $tipo = gettype($res);
-        if ($tipo === 'object') {
-            $request->session()->put('accion', 'actualizar');
-			//MC - 12/09/2024 - Cambio mensajes flash
-			//flash('Registro guardado satisfactoriamente.', 'success');
-			$message = 'Registro guardado satisfactoriamente.';
-			$request->session()->flash('message', $message);
-            $res = (array) $res;
-            foreach ($res as $clave => $valor) {                
-                $tipo = gettype($valor); 
-                if ($tipo === 'array') {
-					if (in_array($clave, array('BA_OBS'))) {
-						$obs = '';
-						foreach ($valor as $elem){
-							$obs.=' '.$elem;
-						}
-						$res[$clave] = $obs;
-					} else {
-						$res[$clave] = json_encode($valor);
-					}
-                }
-                /*if ($archivo = fopen($nombre_archivo, "a+")) {
-                    fwrite($archivo, date("d m Y h:i:sa") . " CAMPO " . $clave . " TIPO " . $tipo . "\n");
-                }*/
-            }
-            return redirect(session()->get('ruta_origen'))->withInput($res);
-        } else {
-            $request->session()->put('accion', 'insertar');
-            //MC - 12/09/2024 - Cambio mensajes flash
-            //flash('Hubo un problema al guardar el registro. Inténtelo otra vez.', 'danger');
-			$message = 'Hubo un problema al guardar el registro. Inténtelo otra vez.';
-			$request->session()->flash('error', $message);
-            return redirect(session()->get('ruta_origen'))->withInput();
-        }
-    }
-
-    public function actualizarBancos(bancosRequest $request) {
-
-        //Leemos los datos del formulario
-        $id = $request->id;
-        $ba_deno = $request->BA_DENO;
-        $ba_dom = $request->BA_DOM;
-        $ba_cdp = $request->BA_CDP;
-        $ba_pob = $request->BA_POB;
-        $ba_prov = $request->BA_PROV;
-        $ba_tel = $request->BA_TEL;
-        $ba_fax = $request->BA_FAX;
-        $ba_ema = $request->BA_EMA;
-        $ba_iban = $request->BA_IBAN;
-        $ba_swi = $request->BA_SWI;
-        $ba_ries = $request->BA_RIES;
-        $ba_tipo = $request->BA_TIPO;
-        $ba_obs = $request->BA_OBS;
-        $ba_con = json_decode($request->BA_CON);
-
-        //A los campos que vengan vacíos debemos asignarles el valor vacío sino al hacer el JSON los convierte a null y da error al insertar en gsBase
-        $ls_campos = array('ba_deno', 'ba_dom', 'ba_cdp', 'ba_pob', 'ba_prov', 'ba_pob', 'ba_tel', 'ba_fax', 'ba_ema', 'ba_iban', 'ba_swi', 'ba_ries');
-        foreach ($ls_campos as $campo) {
-            $valor = $$campo;
-            if ($valor == "") {
-                $$campo = '';
-            }
-        }
-
-        if ("$id" == "") {
-            //MC - 12/09/2024 - Cambio mensajes flash
-			//flash('No se está enviando el ID del registro. Imposible realizar la modificación.', 'danger');
-			$message = 'No se está enviando el ID del registro. Imposible realizar la modificación.';
-			$request->session()->flash('error', $message);
-            return redirect(session()->get('ruta_origen'));
-        }
-
-        //Pasamos las observaciones como un array de una columna
-        $obs = array();
-        if ("$ba_obs" != "") {
-            $obs = array(array('c0' => $ba_obs));
-        }
-
-        $datos = array('tabla' => 'bancos', 'ID' => $id, 'BA_DENO' => $ba_deno, 'BA_DOM' => $ba_dom, 'BA_CDP' => $ba_cdp, 'BA_POB' => $ba_pob, 'BA_PROV' => $ba_prov, 'BA_TEL' => $ba_tel, 'BA_FAX' => $ba_fax, 'BA_EMA' => $ba_ema, 'BA_IBAN' => $ba_iban, 'BA_SWI' => $ba_swi, 'BA_RIES' => $ba_ries, 'BA_TIPO' => $ba_tipo, 'BA_OBS' => $obs, 'BA_CON' => $ba_con);
-        $datos = json_encode($datos);
-
-        /*$nombre_archivo = config('app.log_app');
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . " DATOS de entrada actualización bancos: " . $datos . "\n");
-        }*/
-
-        //Realizamos la solicitud a gsBase 
-        $conexGsbase = new ConexGsbase();
-        $res = $conexGsbase->request_gsBase('ws-web', 'a_update', $datos, TRUE);
-
-        /*$mensaje = 'Resultado de la actualización de bancos ' . $res;
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . " " . $mensaje . "\n");
-        }*/
-
-        //En caso de realizar la operación correctamente devuelve el registro en un object
-        $res = json_decode($res);
-        $tipo = gettype($res);
-        if ($tipo === 'object') {
-            $request->session()->put('accion', 'actualizar');
-            //MC - 12/09/2024 - Cambio mensajes flash
-            //flash('Registro actualizado satisfactoriamente.', 'success');
-			$message = 'Registro actualizado satisfactoriamente.';
-            $request->session()->flash('message', $message);
-            $res = (array) $res;
-            foreach ($res as $clave => $valor) {
-                $tipo = gettype($valor);
-                if ($tipo === 'array') {
-                    if (in_array($clave, array('BA_OBS'))) {
-                            $obs = '';
-                            foreach ($valor as $elem){
-                                    $obs.=' '.$elem;
-                            }
-                            $res[$clave] = $obs;
+        $res = [];
+        foreach ($grid as $fila) {
+            $filaDict = [];
+            if (is_array($fila)) {
+                $colIdx = 0;
+                foreach ($fila as $k => $col) {
+                    $val = is_array($col) ? json_encode($col) : (string) $col;
+                    if (is_string($k) && str_starts_with($k, 'c')) {
+                        $filaDict[$k] = $val;
                     } else {
-                            $res[$clave] = json_encode($valor);
+                        $filaDict['c' . $colIdx] = $val;
+                        $colIdx++;
                     }
                 }
-                /*if ($archivo = fopen($nombre_archivo, "a+")) {
-                    fwrite($archivo, date("d m Y h:i:sa") . " CAMPO " . $clave . " TIPO " . $tipo . "\n");
-                }*/
+            } elseif (is_string($fila) || is_numeric($fila)) {
+                $filaDict['c0'] = (string) $fila;
             }
-            return redirect(session()->get('ruta_origen'))->withInput($res);
-        } else {
-            $request->session()->put('accion', 'actualizar');
-			//MC - 12/09/2024 - Cambio mensajes flash
-			//flash('Hubo un problema al actualizar el registro. Inténtelo otra vez.', 'danger');
-			$message = 'Hubo un problema al actualizar el registro. Inténtelo otra vez.';
-			$request->session()->flash('error', $message);
-            return redirect(session()->get('ruta_origen'))->withInput();
+
+            if (!empty($filaDict)) {
+                $filtered = [];
+                for ($i = 0; $i < $numSubcols; $i++) {
+                    $filtered['c' . $i] = $filaDict['c' . $i] ?? '';
+                }
+                $res[] = $filtered;
+            }
         }
+        return $res;
     }
 
-    public function borrarBancos(Request $request, $id) {
-
-        /*$nombre_archivo = config('app.log_app');
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . "Borrar banco: " . $id . "\n");
-        }*/
-
-        if ("$id" == "") {
-			//MC - 12/09/2024 - Cambio mensajes flash
-			//flash('No se está enviando el ID del registro. Imposible realizar el borrado.', 'danger');
-			$message = 'No se está enviando el ID del registro. Imposible realizar el borrado.';
-			$request->session()->flash('error', $message);
-            return redirect(session()->get('ruta_origen'));
+    /**
+     * Prepara el payload completo de los 26 campos de la tabla bancos para gsBase.
+     */
+    private function prepararDatosBanco(Request $request, $esInsercion = false)
+    {
+        $ba_tipo = strtoupper(trim((string) $request->input('BA_TIPO', 'B')));
+        if (!in_array($ba_tipo, ['B', 'C'], true)) {
+            $ba_tipo = 'B';
         }
 
-        $datos = array('tabla' => 'bancos', 'ID' => $id);
-        $datos = json_encode($datos);
+        $ba_mtd = strtoupper(trim((string) $request->input('BA_MTD', 'S')));
+        if (!in_array($ba_mtd, ['S', 'N'], true)) {
+            $ba_mtd = 'S';
+        }
 
-        /*$nombre_archivo = config('app.log_app');
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . " DATOS de entrada borrar banco: " . $datos . "\n");
-        }*/
+        $ba_ries = $request->input('BA_RIES');
+        $ba_ries = ($ba_ries !== null && $ba_ries !== '') ? (float) $ba_ries : 0.0;
 
-        //Realizamos la solicitud a gsBase 
+        $ba_sie = $request->input('BA_SIE');
+        $ba_sie = ($ba_sie !== null && $ba_sie !== '') ? (float) $ba_sie : 0.0;
+
+        $datos = [
+            'tabla'   => 'bancos',
+            'BA_DENO' => trim((string) $request->input('BA_DENO', '')),
+            'BA_DOM'  => trim((string) $request->input('BA_DOM', '')),
+            'BA_POB'  => trim((string) $request->input('BA_POB', '')),
+            'BA_PROV' => trim((string) $request->input('BA_PROV', '')),
+            'BA_CDP'  => trim((string) $request->input('BA_CDP', '')),
+            'BA_TEL'  => trim((string) $request->input('BA_TEL', '')),
+            'BA_FAX'  => trim((string) $request->input('BA_FAX', '')),
+            'BA_EMA'  => trim((string) $request->input('BA_EMA', '')),
+            'BA_IBAN' => strtoupper(trim((string) $request->input('BA_IBAN', ''))),
+            'BA_COD'  => trim((string) $request->input('BA_COD', '')),
+            'BA_OFI'  => trim((string) $request->input('BA_OFI', '')),
+            'BA_DC'   => trim((string) $request->input('BA_DC', '')),
+            'BA_CUEN' => trim((string) $request->input('BA_CUEN', '')),
+            'BA_SWI'  => strtoupper(trim((string) $request->input('BA_SWI', ''))),
+            'BA_RIES' => $ba_ries,
+            'BA_TIPO' => $ba_tipo,
+            'BA_MTD'  => $ba_mtd,
+            'BA_SIE'  => $ba_sie,
+
+            // Textos multilínea (num_subcols = 1)
+            'BA_OBS'  => $this->textoMultilineaAGsBase($request->input('BA_OBS', '')),
+            'BA_FPAG' => $this->textoMultilineaAGsBase($request->input('BA_FPAG', '')),
+            'BA_FTAL' => $this->textoMultilineaAGsBase($request->input('BA_FTAL', '')),
+
+            // Rejillas / Grids normalizadas según 01_schema_dcts/tablas/bancos.json
+            'BA_CON'  => $this->normalizarGridSubcolumnas($request->input('BA_CON'), 4),
+            'BA_LDTO' => $this->normalizarGridSubcolumnas($request->input('BA_LDTO'), 2),
+            'BA_COND' => $this->normalizarGridSubcolumnas($request->input('BA_COND'), 4),
+            'BA_CTAS' => $this->normalizarGridSubcolumnas($request->input('BA_CTAS'), 1),
+            'BA_PREF' => $this->normalizarGridSubcolumnas($request->input('BA_PREF'), 2),
+        ];
+
+        $id = trim((string) $request->input('id', ''));
+        if ($id !== '') {
+            if ($esInsercion && ctype_digit($id) && strlen($id) < 2) {
+                $id = str_pad($id, 2, '0', STR_PAD_LEFT);
+            }
+            $datos['ID'] = $id;
+        }
+
+        return $datos;
+    }
+
+    /**
+     * Formatea la respuesta de gsBase para devolverla limpia en withInput().
+     */
+    private function formatearRespuestaBanco($res)
+    {
+        $res = (array) $res;
+        foreach ($res as $clave => $valor) {
+            if (is_array($valor) || is_object($valor)) {
+                if (in_array($clave, ['BA_OBS', 'BA_FPAG', 'BA_FTAL'], true)) {
+                    $lineas = [];
+                    foreach ((array) $valor as $elem) {
+                        if (is_array($elem)) {
+                            $lineas[] = $elem['c0'] ?? implode(' ', $elem);
+                        } elseif (is_object($elem)) {
+                            $lineas[] = $elem->c0 ?? '';
+                        } else {
+                            $lineas[] = (string) $elem;
+                        }
+                    }
+                    $res[$clave] = implode("\r\n", $lineas);
+                } else {
+                    $res[$clave] = json_encode($valor);
+                }
+            }
+        }
+        return $res;
+    }
+
+    /**
+     * Muestra la ficha de Nuestros Bancos (export_ay_obras/03_ventanas_gspgs/ventanas/bancos.json).
+     */
+    public function index(Request $request)
+    {
+        $request->session()->put('ruta_origen', '/bancos');
+        $valor_inicial = trim((string) $request->input('id', ''));
+        return view('layouts.bancos', compact('valor_inicial'));
+    }
+
+    /**
+     * Inserta un nuevo registro de Banco / Caja en gsBase.
+     */
+    public function insertarBancos(bancosRequest $request)
+    {
+        $datos = $this->prepararDatosBanco($request, true);
+
         $conexGsbase = new ConexGsbase();
-        $res = $conexGsbase->request_gsBase('ws-web', 'a_delete', $datos, TRUE);
+        $resRaw = $conexGsbase->request_gsBase('ws-web', 'a_insert', json_encode($datos), TRUE);
+        $res = json_decode($resRaw, true);
 
-        /*$mensaje = 'Resultado del borrado de banco ' . $res;
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . " " . $mensaje . "\n");
-        }*/
+        if (is_array($res) && isset($res['id'])) {
+            $request->session()->put('accion', 'actualizar');
+            $request->session()->flash('message', 'Banco/Caja guardado satisfactoriamente.');
+            $formatted = $this->formatearRespuestaBanco($res);
+            return redirect(session()->get('ruta_origen', '/bancos'))->withInput($formatted);
+        }
 
-        if ($res == 'ok') {
+        $request->session()->put('accion', 'insertar');
+        $errorMsg = (is_string($resRaw) && trim($resRaw) !== '' && trim($resRaw) !== '-2')
+            ? $resRaw
+            : 'Hubo un problema al guardar el banco/caja. Inténtelo otra vez.';
+        $request->session()->flash('error', $errorMsg);
+        return redirect(session()->get('ruta_origen', '/bancos'))->withInput();
+    }
+
+    /**
+     * Actualiza un registro existente de Banco / Caja en gsBase.
+     */
+    public function actualizarBancos(bancosRequest $request)
+    {
+        $id = trim((string) $request->input('id', ''));
+        if ($id === '') {
+            $request->session()->flash('error', 'No se está enviando el código del banco. Imposible realizar la modificación.');
+            return redirect(session()->get('ruta_origen', '/bancos'));
+        }
+
+        $datos = $this->prepararDatosBanco($request, false);
+        $datos['ID'] = $id;
+
+        $conexGsbase = new ConexGsbase();
+        $resRaw = $conexGsbase->request_gsBase('ws-web', 'a_update', json_encode($datos), TRUE);
+        $res = json_decode($resRaw, true);
+
+        if (is_array($res) && isset($res['id'])) {
+            $request->session()->put('accion', 'actualizar');
+            $request->session()->flash('message', 'Banco/Caja actualizado satisfactoriamente.');
+            $formatted = $this->formatearRespuestaBanco($res);
+            return redirect(session()->get('ruta_origen', '/bancos'))->withInput($formatted);
+        }
+
+        $request->session()->put('accion', 'actualizar');
+        $errorMsg = (is_string($resRaw) && trim($resRaw) !== '' && trim($resRaw) !== '-2')
+            ? $resRaw
+            : 'Hubo un problema al actualizar el banco/caja. Inténtelo otra vez.';
+        $request->session()->flash('error', $errorMsg);
+        return redirect(session()->get('ruta_origen', '/bancos'))->withInput();
+    }
+
+    /**
+     * Elimina un registro de Banco / Caja en gsBase.
+     */
+    public function borrarBancos(Request $request, $id)
+    {
+        $id = trim((string) $id);
+        if ($id === '') {
+            $request->session()->flash('error', 'No se está enviando el código del banco. Imposible realizar el borrado.');
+            return redirect(session()->get('ruta_origen', '/bancos'));
+        }
+
+        $datos = [
+            'tabla' => 'bancos',
+            'ID'    => $id,
+        ];
+
+        $conexGsbase = new ConexGsbase();
+        $res = $conexGsbase->request_gsBase('ws-web', 'a_delete', json_encode($datos), TRUE);
+
+        if (trim((string) $res) === 'ok') {
             $request->session()->put('accion', 'insertar');
-			//MC - 12/09/2024 - Cambio mensajes flash
-			//flash('Registro eliminado satisfactoriamente.', 'success');
-			$message = 'Registro eliminado satisfactoriamente.';
-			$request->session()->flash('message', $message);
+            $request->session()->flash('message', 'Banco/Caja eliminado satisfactoriamente.');
         } else {
             $request->session()->put('accion', 'actualizar');
-			//MC - 12/09/2024 - Cambio mensajes flash
-			//flash('Hubo un problema al eliminar el registro. Inténtelo otra vez.', 'danger');
-			$message = 'Hubo un problema al eliminar el registro. Inténtelo otra vez.';
-			$request->session()->flash('error', $message);
+            $request->session()->flash('error', 'Hubo un problema al eliminar el banco/caja. Inténtelo otra vez.');
         }
-        return redirect(session()->get('ruta_origen'));
+
+        return redirect(session()->get('ruta_origen', '/bancos'));
     }
-    
-    public function fkBancos(Request $request){
+
+    /**
+     * Vista de Bancos abierta en modo Clave Ajena desde otro formulario.
+     */
+    public function fkBancos(Request $request)
+    {
         $request->session()->put('ruta_origen', '/clave_ajena/bancos');
         return view('layouts.fk_bancos');
     }
-
 }

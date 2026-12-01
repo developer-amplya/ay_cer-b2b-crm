@@ -4,243 +4,435 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Http\Requests\transferenciasRequest;
-use App\Auth\ConexGsbase; #Librería de conexión con gsBase
+use App\Auth\ConexGsbase;
 
-class transferenciasController extends Controller {
-
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
-    public function __construct() {
+class transferenciasController extends Controller
+{
+    public function __construct()
+    {
         $this->middleware('auth');
     }
 
     /**
-     * Show the application dashboard.
-     *
-     * @return \Illuminate\Http\Response
+     * Decodifica JSON de gsBase con tolerancia a juegos de caracteres mixtos.
      */
-    public function index(Request $request) {
-        //Ruta Origen
-        $request->session()->put('ruta_origen', '/transferencias');
-        return view('layouts.transferencias');
+    private function jsonDecodeGsBase($raw)
+    {
+        if (!is_string($raw)) {
+            return $raw;
+        }
+        $decoded = json_decode($raw, true);
+        if ($decoded !== null) {
+            return $decoded;
+        }
+        if (trim($raw) === '') {
+            return null;
+        }
+        $utf8 = mb_convert_encoding($raw, 'UTF-8', 'ISO-8859-1, Windows-1252, UTF-8');
+        $decoded = json_decode($utf8, true);
+        if ($decoded !== null) {
+            return $decoded;
+        }
+        return json_decode(utf8_encode($raw), true);
     }
 
     /**
-     * +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-     * @name crear
-     * @param $request
-     * @return redirect
+     * Normaliza un código numérico con ceros a la izquierda según longitud Dcts.
      */
-    public function insertarTransferencias(transferenciasRequest $request) {
-        //Leemos los datos del formulario
-        //id,XT_BCO,BA_DENO,BA_IBAN,XT_FEC,XT_NMBC,XT_TIPO,XT_REF,XT_TTT
-        $xt_bco = $request->XT_BCO;
-        $xt_fec = $request->XT_FEC;
-        $xt_tipo = $request->XT_TIPO;
-        $xt_ref = $request->XT_REF;
-        $xt_pag = json_decode($request->XT_PAG);
+    private function normalizarCodigo($codigo, $longitud)
+    {
+        $codigo = trim((string) $codigo);
+        if ($codigo === '') {
+            return '';
+        }
+        if (ctype_digit($codigo) && strlen($codigo) < $longitud) {
+            $codigo = str_pad($codigo, $longitud, '0', STR_PAD_LEFT);
+        }
+        return substr($codigo, 0, $longitud);
+    }
 
-        $datos = array('tabla' => 'transferencias', 'XT_BCO' => $xt_bco, 'XT_FEC' => $xt_fec, 'XT_TIPO' => $xt_tipo, 'XT_REF' => $xt_ref, 'XT_PAG' => $xt_pag);
-        $datos = json_encode($datos);
+    /**
+     * Convierte fecha dd/mm/yyyy a yyyy-mm-dd para comparaciones seguras en PHP.
+     */
+    private function fechaAIso($fecha)
+    {
+        $fecha = trim((string) $fecha);
+        if (preg_match('/^(\d{2})\/(\d{2})\/(\d{4})$/', $fecha, $m)) {
+            return $m[3] . '-' . $m[2] . '-' . $m[1];
+        }
+        if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $fecha)) {
+            return $fecha;
+        }
+        return '';
+    }
 
-        /*$nombre_archivo = config('app.log_app');
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . " DATOS de entrada insertar transferencias: " . $datos . "\n");
-        }*/
-        //Realizamos la solicitud a gsBase 
-        $conexGsbase = new ConexGsbase();
-        $res = $conexGsbase->request_gsBase('ws-web', 'a_insert', $datos, TRUE);
+    /**
+     * Ejecuta un a_select en gsBase normalizando objeto único y lista de registros.
+     */
+    private function selectGsBase(ConexGsbase $conex, $tabla, $campos, array $preguntas = [])
+    {
+        $payload = json_encode([
+            'tabla'     => $tabla,
+            'campos'    => $campos,
+            'preguntas' => $preguntas,
+        ]);
+        $raw = $conex->request_gsBase('ws-web', 'a_select', $payload, false);
+        $decoded = $this->jsonDecodeGsBase($raw);
+        if (!is_array($decoded) || count($decoded) === 0) {
+            return [];
+        }
+        if (!isset($decoded[0]) || !is_array($decoded[0])) {
+            return [$decoded];
+        }
+        return $decoded;
+    }
 
-        /*$mensaje = 'Resultado de la creación de transferencias ' . $res;
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . " " . $mensaje . "\n");
-        }*/
+    /**
+     * Normaliza XT_PAG (3 subcolumnas: c0=NºPago, c1=Documento, c2=Importe Remesado) y calcula XT_TTT.
+     */
+    private function parsearPagosRemesa($raw)
+    {
+        if (is_string($raw)) {
+            $decoded = json_decode($raw, true);
+        } elseif (is_array($raw)) {
+            $decoded = $raw;
+        } else {
+            $decoded = [];
+        }
 
-        //En caso de realizar la operación correctamente devuelve el registro en un object
-        $res = json_decode($res);
-        $tipo = gettype($res);
-        if ($tipo === 'object') {
-            $request->session()->put('accion', 'actualizar');
-			//MC - 12/09/2024 - Cambio mensajes flash
-			//flash('Registro guardado satisfactoriamente.', 'success');
-			$message = 'Registro guardado satisfactoriamente.';
-			$request->session()->flash('message', $message);
-            $res = (array) $res;
-            foreach ($res as $clave => $valor) {
-                $tipo = gettype($valor);
-                if ($tipo === 'array') {
-                    $res[$clave] = json_encode($valor);
+        if (!is_array($decoded)) {
+            return [[], 0.0];
+        }
+
+        $limpios = [];
+        $vistos = [];
+        $total = 0.0;
+
+        foreach ($decoded as $fila) {
+            if (!is_array($fila)) {
+                continue;
+            }
+            $npg = '';
+            $doc = '';
+            $impo = 0.0;
+
+            if (isset($fila['c0'])) {
+                $npg  = trim((string) $fila['c0']);
+                $doc  = trim((string) ($fila['c1'] ?? ''));
+                $impo = isset($fila['c2']) ? (float) $fila['c2'] : 0.0;
+            } elseif (isset($fila['pago'])) {
+                $npg  = trim((string) $fila['pago']);
+                $doc  = trim((string) ($fila['documento'] ?? ''));
+                $impo = isset($fila['importe']) ? (float) $fila['importe'] : 0.0;
+            } elseif (isset($fila[0])) {
+                $npg = trim((string) $fila[0]);
+                if (count($fila) >= 4) {
+                    // [npg, PG_CPR, doc, impo] devuelto por ws-web set_clave_ajena
+                    $doc  = trim((string) $fila[2]);
+                    $impo = (float) $fila[3];
+                } elseif (count($fila) === 3) {
+                    $doc  = trim((string) $fila[1]);
+                    $impo = (float) $fila[2];
+                } else {
+                    $impo = isset($fila[1]) ? (float) $fila[1] : 0.0;
                 }
-                /*if ($archivo = fopen($nombre_archivo, "a+")) {
-                    fwrite($archivo, date("d m Y h:i:sa") . " CAMPO " . $clave . " TIPO " . $tipo . "\n");
-                }*/
             }
-            return redirect(session()->get('ruta_origen'))->withInput($res);
-        } else {
-            $request->session()->put('accion', 'insertar');
-			//MC - 12/09/2024 - Cambio mensajes flash
-			//flash('Hubo un problema al guardar el registro. Inténtelo otra vez.', 'danger');
-			$message = 'Hubo un problema al guardar el registro. Inténtelo otra vez.';
-			$request->session()->flash('error', $message);
-            return redirect(session()->get('ruta_origen'))->withInput();
+
+            if ($npg === '' || isset($vistos[$npg])) {
+                continue;
+            }
+            $vistos[$npg] = true;
+            $impo = round($impo, 2);
+            $total += $impo;
+            $limpios[] = ['c0' => $npg, 'c1' => substr($doc, 0, 14), 'c2' => $impo];
         }
 
-        //return redirect(session()->get('ruta_origen'))->withInput();
+        return [$limpios, round($total, 2)];
     }
 
-    public function actualizarTransferencias(transferenciasRequest $request) {
-
-        //Leemos los datos del formulario
-        //id,XT_BCO,,XT_FEC,XT_NMBC,XT_TIPO,XT_REF,XT_TTT
-        $id = $request->id;      
-        $xt_bco = $request->XT_BCO;
-        $xt_fec = $request->XT_FEC;
-        $xt_tipo = $request->XT_TIPO;
-        $xt_ref = $request->XT_REF;
-        $xt_pag = json_decode($request->XT_PAG);
-
-        //A los campos que vengan vacíos debemos asignarles el valor vacío sino al hacer el JSON los convierte a null y da error al insertar en gsBase
-        $ls_campos = array('xt_ref');
-        foreach ($ls_campos as $campo) {
-            $valor = $$campo;
-            if ($valor == "") {
-                $$campo = '';
+    /**
+     * Formatea la respuesta de gsBase para flashear con withInput().
+     */
+    private function formatearRespuestaTransferencia($res, Request $request = null)
+    {
+        $res = (array) $res;
+        foreach ($res as $clave => $valor) {
+            if (is_array($valor) || is_object($valor)) {
+                $res[$clave] = json_encode($valor);
             }
         }
 
-        if ("$id" == "") {
-			//MC - 12/09/2024 - Cambio mensajes flash
-			//flash('No se está enviando el ID del registro. Imposible realizar la modificación.', 'danger');
-			$message = 'No se está enviando el ID del registro. Imposible realizar la modificación.';
-			$request->session()->flash('error', $message);
-            return redirect(session()->get('ruta_origen'));
-        }
-        
-        $datos = array('tabla' => 'transferencias', 'ID' => $id, 'XT_BCO' => $xt_bco, 'XT_FEC' => $xt_fec, 'XT_TIPO' => $xt_tipo, 'XT_REF' => $xt_ref, 'XT_PAG' => $xt_pag);
-        $datos = json_encode($datos);
-
-        /*$nombre_archivo = config('app.log_app');
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . " DATOS de entrada actualización transferencias: " . $datos . "\n");
-        }*/
-
-        //Realizamos la solicitud a gsBase 
-        $conexGsbase = new ConexGsbase();
-        $res = $conexGsbase->request_gsBase('ws-web', 'a_update', $datos, TRUE);
-
-        /*$mensaje = 'Resultado de la actualización de transferencias ' . $res;
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . " " . $mensaje . "\n");
-        }*/
-
-
-        //En caso de realizar la operación correctamente devuelve el registro en un object
-        $res = json_decode($res);
-        $tipo = gettype($res);
-        if ($tipo === 'object') {
-            $request->session()->put('accion', 'actualizar');
-			//MC - 12/09/2024 - Cambio mensajes flash
-            //flash('Registro actualizado satisfactoriamente.', 'success');
-			$message = 'Registro actualizado satisfactoriamente.';
-            $request->session()->flash('message', $message);
-            $res = (array) $res;
-            foreach ($res as $clave => $valor) {
-                $tipo = gettype($valor);
-                if ($tipo === 'array') {
-                    $res[$clave] = json_encode($valor);
+        if ($request !== null) {
+            foreach (['BA_DENO', 'BA_IBAN', 'BA_CUEN'] as $campo) {
+                if ((!isset($res[$campo]) || trim((string) $res[$campo]) === '') && trim((string) $request->input($campo, '')) !== '') {
+                    $res[$campo] = trim((string) $request->input($campo, ''));
                 }
-                /*if ($archivo = fopen($nombre_archivo, "a+")) {
-                    fwrite($archivo, date("d m Y h:i:sa") . " CAMPO " . $clave . " TIPO " . $tipo . "\n");
-                }*/
             }
-
-            return redirect(session()->get('ruta_origen'))->withInput($res);
-        } else {
-            $request->session()->put('accion', 'actualizar');
-            //MC - 12/09/2024 - Cambio mensajes flash
-            //flash('Hubo un problema al actualizar el registro. Inténtelo otra vez.', 'danger');
-			$message = 'Hubo un problema al actualizar el registro. Inténtelo otra vez.';
-			$request->session()->flash('error', $message);
-            return redirect(session()->get('ruta_origen'))->withInput();
         }
 
-        //return redirect(session()->get('ruta_origen'))->withInput();
+        return $res;
     }
 
-    public function borrarTransferencias(Request $request, $id) {
+    /**
+     * Muestra la vista Remesas Pagos.
+     */
+    public function index(Request $request)
+    {
+        $request->session()->put('ruta_origen', '/transferencias');
+        $valor_inicial = trim((string) $request->input('id', ''));
+        return view('layouts.transferencias', compact('valor_inicial'));
+    }
 
-        /*$nombre_archivo = config('app.log_app');
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . "Borrar transferencia: " . $id . "\n");
-        }*/
+    /**
+     * Inserta una nueva remesa de pagos en gsBase (a_graba_transferencias actualiza los pagos).
+     */
+    public function insertarTransferencias(transferenciasRequest $request)
+    {
+        list($xtPag, $totalCalc) = $this->parsearPagosRemesa($request->input('XT_PAG', '[]'));
 
-        if ("$id" == "") {
-          	//MC - 12/09/2024 - Cambio mensajes flash
-            //flash('No se está enviando el ID del registro. Imposible realizar el borrado.', 'danger');
-			$message = 'No se está enviando el ID del registro. Imposible realizar el borrado.';
-			$request->session()->flash('error', $message);
-            return redirect(session()->get('ruta_origen'));
+        $datos = [
+            'tabla'   => 'transferencias',
+            'XT_BCO'  => $this->normalizarCodigo($request->input('XT_BCO', ''), 2),
+            'XT_FEC'  => trim((string) $request->input('XT_FEC', '')),
+            'XT_TIPO' => trim((string) $request->input('XT_TIPO', 'X')),
+            'XT_REF'  => trim((string) $request->input('XT_REF', '')),
+            'XT_PAG'  => $xtPag,
+            'XT_TTT'  => $totalCalc,
+        ];
+
+        $conexGsbase = new ConexGsbase();
+        $resRaw = $conexGsbase->request_gsBase('ws-web', 'a_insert', json_encode($datos), true);
+        $res = $this->jsonDecodeGsBase($resRaw);
+
+        if (is_array($res) && isset($res[0]) && is_array($res[0])) {
+            $res = $res[0];
         }
 
-        $datos = array('tabla' => 'transferencias', 'ID' => $id);
-        $datos = json_encode($datos);
+        if (is_array($res) && isset($res['id'])) {
+            $request->session()->put('accion', 'actualizar');
+            $request->session()->flash('message', 'Remesa de pagos nº ' . $res['id'] . ' guardada satisfactoriamente.');
+            $formatted = $this->formatearRespuestaTransferencia($res, $request);
+            return redirect(session()->get('ruta_origen', '/transferencias'))->withInput($formatted);
+        }
 
-        /*$nombre_archivo = config('app.log_app');
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . " DATOS de entrada borrar transferencia: " . $datos . "\n");
-        }*/
-        //Realizamos la solicitud a gsBase 
+        $request->session()->put('accion', 'insertar');
+        $errorMsg = (is_string($resRaw) && trim($resRaw) !== '' && trim($resRaw) !== '-2')
+            ? trim($resRaw)
+            : 'Hubo un problema al guardar la remesa de pagos. Inténtelo otra vez.';
+        $request->session()->flash('error', $errorMsg);
+        return redirect(session()->get('ruta_origen', '/transferencias'))->withInput();
+    }
+
+    /**
+     * Actualiza una remesa de pagos existente en gsBase.
+     */
+    public function actualizarTransferencias(transferenciasRequest $request)
+    {
+        $id = trim((string) $request->input('id', ''));
+        if ($id === '') {
+            $request->session()->flash('error', 'No se está enviando el Nº de Remesa. Imposible realizar la modificación.');
+            return redirect(session()->get('ruta_origen', '/transferencias'));
+        }
+
+        list($xtPag, $totalCalc) = $this->parsearPagosRemesa($request->input('XT_PAG', '[]'));
+
+        $datos = [
+            'tabla'   => 'transferencias',
+            'ID'      => $id,
+            'XT_BCO'  => $this->normalizarCodigo($request->input('XT_BCO', ''), 2),
+            'XT_FEC'  => trim((string) $request->input('XT_FEC', '')),
+            'XT_TIPO' => trim((string) $request->input('XT_TIPO', 'X')),
+            'XT_REF'  => trim((string) $request->input('XT_REF', '')),
+            'XT_PAG'  => $xtPag,
+            'XT_TTT'  => $totalCalc,
+        ];
+
         $conexGsbase = new ConexGsbase();
-        $res = $conexGsbase->request_gsBase('ws-web', 'a_delete', $datos, TRUE);
+        $resRaw = $conexGsbase->request_gsBase('ws-web', 'a_update', json_encode($datos), true);
+        $res = $this->jsonDecodeGsBase($resRaw);
 
-        /*$mensaje = 'Resultado del borrado de transferencia ' . $res;
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . " " . $mensaje . "\n");
-        }*/
+        if (is_array($res) && isset($res[0]) && is_array($res[0])) {
+            $res = $res[0];
+        }
 
-        if ($res == 'ok') {
-            //MC - 12/09/2024 - Cambio mensajes flash
-            //flash('Registro eliminado satisfactoriamente.', 'success');
-			$message = 'Registro eliminado satisfactoriamente.';
-			$request->session()->flash('message', $message);
+        if (is_array($res) && isset($res['id'])) {
+            $request->session()->put('accion', 'actualizar');
+            $request->session()->flash('message', 'Remesa de pagos nº ' . $res['id'] . ' actualizada satisfactoriamente.');
+            $formatted = $this->formatearRespuestaTransferencia($res, $request);
+            return redirect(session()->get('ruta_origen', '/transferencias'))->withInput($formatted);
+        }
+
+        $request->session()->put('accion', 'actualizar');
+        $errorMsg = (is_string($resRaw) && trim($resRaw) !== '' && trim($resRaw) !== '-2')
+            ? trim($resRaw)
+            : 'Hubo un problema al actualizar la remesa de pagos. Inténtelo otra vez.';
+        $request->session()->flash('error', $errorMsg);
+        return redirect(session()->get('ruta_origen', '/transferencias'))->withInput();
+    }
+
+    /**
+     * Elimina una remesa de pagos (a_graba_transferencias devuelve los pagos a estado N).
+     */
+    public function borrarTransferencias(Request $request, $id)
+    {
+        $id = trim((string) $id);
+        if ($id === '') {
+            $request->session()->flash('error', 'No se está enviando el Nº de Remesa. Imposible realizar el borrado.');
+            return redirect(session()->get('ruta_origen', '/transferencias'));
+        }
+
+        $datos = json_encode(['tabla' => 'transferencias', 'ID' => $id]);
+        $conexGsbase = new ConexGsbase();
+        $res = $conexGsbase->request_gsBase('ws-web', 'a_delete', $datos, true);
+
+        if (trim((string) $res) === 'ok') {
+            $request->session()->flash('message', 'Remesa de pagos nº ' . $id . ' eliminada satisfactoriamente. Los pagos incluidos vuelven a estado "No pagado".');
             $request->session()->put('accion', 'insertar');
         } else {
-			//MC - 12/09/2024 - Cambio mensajes flash
-			//flash('Hubo un problema al eliminar el registro. Inténtelo otra vez.', 'danger');
-			$message = 'Hubo un problema al eliminar el registro. Inténtelo otra vez.';
-			$request->session()->flash('error', $message);
+            $request->session()->flash('error', 'Hubo un problema al eliminar la remesa de pagos. Inténtelo otra vez.');
             $request->session()->put('accion', 'actualizar');
         }
-        return redirect(session()->get('ruta_origen'));
+
+        return redirect(session()->get('ruta_origen', '/transferencias'));
     }
-    
-    public function exportarSEPAXML($id, $fecha_env, $fecha_car){
-        //Trato el request normal porque para exportar solo es necesario: id, fecha envío y 
-        $msg = "Llamada Ajax para exportar XML";
 
-        //Realizamos la solicitud a gsBase          
-        $datos = array('tabla' => 'transferencias', 'id' => $id, 'XT_FENV' => $fecha_env, 'XT_FCAR' => $fecha_car);
-        $datos = json_encode($datos);
+    /**
+     * Exporta la remesa a fichero SEPA-XML mediante ws-web (a_sepa_xml).
+     */
+    public function exportarSEPAXML($id, $fecha_env, $fecha_car)
+    {
+        $msg = 'Llamada Ajax para exportar XML';
+        $datos = json_encode([
+            'tabla'   => 'transferencias',
+            'id'      => $id,
+            'XT_FENV' => $fecha_env,
+            'XT_FCAR' => $fecha_car,
+        ]);
 
-        /*$nombre_archivo = config('app.log_app');
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, "Datos de envío a exportar SEPA XML en JSON: " . $datos . "\n");
-        }*/
         $conexGsbase = new ConexGsbase();
-        $registro = $conexGsbase->request_gsBase('ws-web', 'a_sepa_xml', $datos, TRUE);
+        $registroRaw = $conexGsbase->request_gsBase('ws-web', 'a_sepa_xml', $datos, true);
+        $registro = json_decode($registroRaw);
 
-        /*$nombre_archivo = config('app.log_app');
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, "Resultado de exportar SEPA XML en JSON: " . $registro . "\n");
-        }*/
-        $registro = json_decode($registro);
-
-        return response()->json(array(
-                    'msg' => $msg,
-                    'registro' => $registro), 200);
+        return response()->json([
+            'msg'      => $msg,
+            'registro' => $registro,
+        ], 200);
     }
 
+    /**
+     * Busca pagos pendientes elegibles para generar la remesa (equivale a a_genera en transferencias_client.py).
+     */
+    public function pagosPendientes(Request $request)
+    {
+        $tipo = trim((string) $request->input('XT_TIPO', ''));
+        $fecha = trim((string) $request->input('XT_FEC', ''));
+
+        if ($tipo === '' || $fecha === '') {
+            return response()->json(['ok' => false, 'error' => 'Debe indicar la fecha y el tipo de documento de la remesa.'], 422);
+        }
+
+        $fechaIso = $this->fechaAIso($fecha);
+        if ($fechaIso === '') {
+            return response()->json(['ok' => false, 'error' => 'La fecha de remesa no tiene formato válido (dd/mm/aaaa).'], 422);
+        }
+
+        $conex = new ConexGsbase();
+        $rows = $this->selectGsBase(
+            $conex,
+            'pagos',
+            'PG_CPR PG_NMPR PG_DTO PG_FEC PG_VTO PG_TIPO PG_EST PG_NRM PG_IMPO',
+            [
+                ['PG_TIPO', '=', $tipo],
+                ['PG_EST', '=', 'N'],
+            ]
+        );
+
+        $elegibles = [];
+        foreach ($rows as $r) {
+            $nrm = trim((string) ($r['PG_NRM'] ?? ''));
+            if ($nrm !== '') {
+                continue;
+            }
+            $fecIso = $this->fechaAIso($r['PG_FEC'] ?? '');
+            if ($fecIso !== '' && $fecIso > $fechaIso) {
+                continue;
+            }
+            $elegibles[] = [
+                'id'      => trim((string) ($r['id'] ?? '')),
+                'PG_CPR'  => trim((string) ($r['PG_CPR'] ?? '')),
+                'PG_NMPR' => trim((string) ($r['PG_NMPR'] ?? '')),
+                'PG_DTO'  => trim((string) ($r['PG_DTO'] ?? '')),
+                'PG_FEC'  => trim((string) ($r['PG_FEC'] ?? '')),
+                'PG_VTO'  => trim((string) ($r['PG_VTO'] ?? '')),
+                'PG_IMPO' => round((float) ($r['PG_IMPO'] ?? 0), 2),
+            ];
+        }
+
+        usort($elegibles, function ($a, $b) {
+            return strcmp($a['id'], $b['id']);
+        });
+
+        return response()->json([
+            'ok'    => true,
+            'pagos' => $elegibles,
+        ]);
+    }
+
+    /**
+     * Enriquece una remesa de pagos cargada con:
+     * - Datos del banco (BA_DENO, BA_IBAN, BA_CUEN)
+     * - Detalle real de cada pago en XT_PAG (PG_CPR, PG_NMPR, PG_DTO, PG_FEC, PG_VTO, PG_IMPO)
+     */
+    public function infoExtra(Request $request)
+    {
+        $conex = new ConexGsbase();
+
+        $pagosIds = $request->input('pagos', []);
+        if (is_string($pagosIds)) {
+            $pagosIds = json_decode($pagosIds, true) ?: [];
+        }
+        $xtBco = $this->normalizarCodigo($request->input('XT_BCO', ''), 2);
+
+        $res = [
+            'ok'    => true,
+            'banco' => null,
+            'pagos' => [],
+        ];
+
+        if ($xtBco !== '') {
+            $bcos = $this->selectGsBase($conex, 'bancos', 'BA_DENO BA_IBAN BA_CUEN', [['0', '=', $xtBco]]);
+            if (count($bcos) > 0) {
+                $b = $bcos[0];
+                $res['banco'] = [
+                    'XT_BCO'  => $xtBco,
+                    'BA_DENO' => trim((string) ($b['BA_DENO'] ?? '')),
+                    'BA_IBAN' => trim((string) ($b['BA_IBAN'] ?? '')),
+                    'BA_CUEN' => trim((string) ($b['BA_CUEN'] ?? '')),
+                ];
+            }
+        }
+
+        if (is_array($pagosIds) && count($pagosIds) > 0) {
+            $idsLimpios = array_values(array_unique(array_filter(array_map('trim', $pagosIds))));
+            foreach ($idsLimpios as $npg) {
+                $pgs = $this->selectGsBase($conex, 'pagos', 'PG_CPR PG_NMPR PG_DTO PG_FEC PG_VTO PG_TIPO PG_EST PG_IMPO', [['0', '=', $npg]]);
+                if (count($pgs) > 0) {
+                    $p = $pgs[0];
+                    $res['pagos'][$npg] = [
+                        'id'      => $npg,
+                        'PG_CPR'  => trim((string) ($p['PG_CPR'] ?? '')),
+                        'PG_NMPR' => trim((string) ($p['PG_NMPR'] ?? ($p['PR_DENO'] ?? ''))),
+                        'PG_DTO'  => trim((string) ($p['PG_DTO'] ?? '')),
+                        'PG_FEC'  => trim((string) ($p['PG_FEC'] ?? '')),
+                        'PG_VTO'  => trim((string) ($p['PG_VTO'] ?? '')),
+                        'PG_TIPO' => trim((string) ($p['PG_TIPO'] ?? '')),
+                        'PG_EST'  => trim((string) ($p['PG_EST'] ?? '')),
+                        'PG_IMPO' => round((float) ($p['PG_IMPO'] ?? 0), 2),
+                    ];
+                }
+            }
+        }
+
+        return response()->json($res);
+    }
 }

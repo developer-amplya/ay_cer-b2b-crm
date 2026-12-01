@@ -19,28 +19,6 @@
     </div>
 
     <div class="dashboard-grid">
-        @if (!in_array('crm', auth()->user()->accesos))
-        <div class="module-card">
-            <div>
-                <div class="module-card-head">
-                    <div class="module-card-icon"><i class="glyphicon glyphicon-bullhorn"></i></div>
-                    <h3 class="module-card-title">CRM Comercial</h3>
-                </div>
-                <div class="module-card-links">
-                    @if (!in_array('fclientes', auth()->user()->accesos))
-                        <a href="{{ url('/fclientes') }}" class="module-chip quick-nav-link" data-mainmenu="crm">Futuros Clientes</a>
-                    @endif
-                    @if (!in_array('visitas', auth()->user()->accesos))
-                        <a href="{{ url('/visitas') }}" class="module-chip quick-nav-link" data-mainmenu="crm">Visitas</a>
-                    @endif
-                    @if (!in_array('llamadas', auth()->user()->accesos))
-                        <a href="{{ url('/llamadas') }}" class="module-chip quick-nav-link" data-mainmenu="crm">Llamadas</a>
-                    @endif
-                </div>
-            </div>
-        </div>
-        @endif
-
         @if (!in_array('archivos', auth()->user()->accesos))
         <div class="module-card">
             <div>
@@ -58,8 +36,79 @@
                     @if (!in_array('articulos', auth()->user()->accesos))
                         <a href="{{ url('/articulos') }}" class="module-chip quick-nav-link" data-mainmenu="archivos">Artículos</a>
                     @endif
+                    @if (!in_array('almacenes', auth()->user()->accesos))
+                        <a href="{{ url('/almacenes') }}" class="module-chip quick-nav-link" data-mainmenu="archivos">Almacenes</a>
+                    @endif
+                    @if (!in_array('bancos', auth()->user()->accesos))
+                        <a href="{{ url('/bancos') }}" class="module-chip quick-nav-link" data-mainmenu="archivos">Bancos</a>
+                    @endif
                     @if (!in_array('vendedores', auth()->user()->accesos))
-                        <a href="{{ url('/vendedores') }}" class="module-chip quick-nav-link" data-mainmenu="archivos">Vendedores</a>
+                        <a href="{{ url('/vendedores') }}" class="module-chip quick-nav-link" data-mainmenu="archivos">Captadores / Gestores</a>
+                    @endif
+                    @if (!in_array('fpago', auth()->user()->accesos))
+                        <a href="{{ url('/fpago') }}" class="module-chip quick-nav-link" data-mainmenu="archivos">F.Pago</a>
+                    @endif
+                    @if (!in_array('tarifas', auth()->user()->accesos))
+                        <a href="{{ url('/tarifas') }}" class="module-chip quick-nav-link" data-mainmenu="archivos">Tarifas</a>
+                    @endif
+                    @if (!in_array('familias', auth()->user()->accesos))
+                        <a href="{{ url('/familias') }}" class="module-chip quick-nav-link" data-mainmenu="archivos">Familias y Grupos</a>
+                    @endif
+                    @if (!in_array('capitulos', auth()->user()->accesos))
+                        <a href="{{ url('/capitulos') }}" class="module-chip quick-nav-link" data-mainmenu="archivos">Capítulos</a>
+                    @endif
+                    @if (!in_array('categorias', auth()->user()->accesos))
+                        <a href="{{ url('/categorias') }}" class="module-chip quick-nav-link" data-mainmenu="archivos">Categorías Profesionales</a>
+                    @endif
+                    @if (!in_array('actividad-pro', auth()->user()->accesos))
+                        <a href="{{ url('/actividad-pro') }}" class="module-chip quick-nav-link" data-mainmenu="archivos">Actividad del Proveedor</a>
+                    @endif
+                    @if (!in_array('zonas', auth()->user()->accesos))
+                        <a href="{{ url('/zonas') }}" class="module-chip quick-nav-link" data-mainmenu="archivos">Zonas</a>
+                    @endif
+                    @if (!in_array('fcli_acs', auth()->user()->accesos))
+                        <a href="{{ url('/fcli_acs') }}" class="module-chip quick-nav-link" data-mainmenu="archivos">Ac. Comerciales</a>
+                    @endif
+                </div>
+            </div>
+        </div>
+        @endif
+
+        @if (!in_array('proyectos', auth()->user()->accesos))
+        <div class="module-card">
+            <div>
+                <div class="module-card-head">
+                    <div class="module-card-icon"><i class="glyphicon glyphicon-stats"></i></div>
+                    <h3 class="module-card-title">Proyectos</h3>
+                </div>
+                <div class="module-card-links">
+                    @if (!in_array('obras-visor-global', auth()->user()->accesos))
+                        <a href="{{ url('/obras-visor-global') }}" class="module-chip quick-nav-link" data-mainmenu="proyectos">Visor Global de Proyectos</a>
+                    @endif
+                    @if (!in_array('capitulos', auth()->user()->accesos))
+                        <a href="{{ url('/capitulos?menu=proyectos') }}" class="module-chip quick-nav-link" data-mainmenu="proyectos">Capítulos</a>
+                    @endif
+                </div>
+            </div>
+        </div>
+        @endif
+
+        @if (!in_array('crm', auth()->user()->accesos))
+        <div class="module-card">
+            <div>
+                <div class="module-card-head">
+                    <div class="module-card-icon"><i class="glyphicon glyphicon-bullhorn"></i></div>
+                    <h3 class="module-card-title">CRM Comercial</h3>
+                </div>
+                <div class="module-card-links">
+                    @if (!in_array('fclientes', auth()->user()->accesos))
+                        <a href="{{ url('/fclientes') }}" class="module-chip quick-nav-link" data-mainmenu="crm">Futuros Clientes</a>
+                    @endif
+                    @if (!in_array('visitas', auth()->user()->accesos))
+                        <a href="{{ url('/visitas') }}" class="module-chip quick-nav-link" data-mainmenu="crm">Visitas</a>
+                    @endif
+                    @if (!in_array('llamadas', auth()->user()->accesos))
+                        <a href="{{ url('/llamadas') }}" class="module-chip quick-nav-link" data-mainmenu="crm">Llamadas</a>
                     @endif
                 </div>
             </div>
@@ -113,23 +162,6 @@
         </div>
         @endif
 
-        @if (!in_array('tesoreria', auth()->user()->accesos))
-        <div class="module-card">
-            <div>
-                <div class="module-card-head">
-                    <div class="module-card-icon"><i class="glyphicon glyphicon-euro"></i></div>
-                    <h3 class="module-card-title">Tesorería</h3>
-                </div>
-                <div class="module-card-links">
-                    <a href="{{ url('/cobros') }}" class="module-chip quick-nav-link" data-mainmenu="tesoreria">Cobros</a>
-                    <a href="{{ url('/pagos') }}" class="module-chip quick-nav-link" data-mainmenu="tesoreria">Pagos</a>
-                    <a href="{{ url('/remesas') }}" class="module-chip quick-nav-link" data-mainmenu="tesoreria">Remesas</a>
-                    <a href="{{ url('/prtesoreria') }}" class="module-chip quick-nav-link" data-mainmenu="tesoreria">Previsión</a>
-                </div>
-            </div>
-        </div>
-        @endif
-
         @if (!in_array('almacen', auth()->user()->accesos))
         <div class="module-card">
             <div>
@@ -144,6 +176,40 @@
                     @if (!in_array('trasvases', auth()->user()->accesos))
                         <a href="{{ url('/trasvases') }}" class="module-chip quick-nav-link" data-mainmenu="almacen">Trasvases</a>
                     @endif
+                    @if (!in_array('reposauto', auth()->user()->accesos))
+                        <a href="{{ url('/reposauto') }}" class="module-chip quick-nav-link" data-mainmenu="almacen">Reposición Automática</a>
+                    @endif
+                </div>
+            </div>
+        </div>
+        @endif
+
+        @if (!in_array('tesoreria', auth()->user()->accesos))
+        <div class="module-card">
+            <div>
+                <div class="module-card-head">
+                    <div class="module-card-icon"><i class="glyphicon glyphicon-euro"></i></div>
+                    <h3 class="module-card-title">Tesorería</h3>
+                </div>
+                <div class="module-card-links">
+                    @if (!in_array('cobros', auth()->user()->accesos))
+                        <a href="{{ url('/cobros') }}" class="module-chip quick-nav-link" data-mainmenu="tesoreria">Cartera Cobros</a>
+                    @endif
+                    @if (!in_array('remesas', auth()->user()->accesos))
+                        <a href="{{ url('/remesas') }}" class="module-chip quick-nav-link" data-mainmenu="tesoreria">Remesas Cobros</a>
+                    @endif
+                    @if (!in_array('pagos', auth()->user()->accesos))
+                        <a href="{{ url('/pagos') }}" class="module-chip quick-nav-link" data-mainmenu="tesoreria">Cartera Pagos</a>
+                    @endif
+                    @if (!in_array('transferencias', auth()->user()->accesos))
+                        <a href="{{ url('/transferencias') }}" class="module-chip quick-nav-link" data-mainmenu="tesoreria">Remesas Pagos</a>
+                    @endif
+                    @if (!in_array('mvcaja', auth()->user()->accesos))
+                        <a href="{{ url('/mvcaja') }}" class="module-chip quick-nav-link" data-mainmenu="tesoreria">Movimientos Caja/Bancos</a>
+                    @endif
+                    @if (!in_array('prtesoreria', auth()->user()->accesos))
+                        <a href="{{ url('/prtesoreria') }}" class="module-chip quick-nav-link" data-mainmenu="tesoreria">Previsión Tesorería</a>
+                    @endif
                 </div>
             </div>
         </div>
@@ -157,9 +223,21 @@
                     <h3 class="module-card-title">S.A.T. & Producción</h3>
                 </div>
                 <div class="module-card-links">
-                    <a href="{{ url('/partes') }}" class="module-chip quick-nav-link" data-mainmenu="produccion">Asistencias</a>
-                    <a href="{{ url('/maquinas') }}" class="module-chip quick-nav-link" data-mainmenu="produccion">Máquinas</a>
-                    <a href="{{ url('/partes-p') }}" class="module-chip quick-nav-link" data-mainmenu="produccion">Partes Prod.</a>
+                    @if (!in_array('partes', auth()->user()->accesos))
+                        <a href="{{ url('/partes') }}" class="module-chip quick-nav-link" data-mainmenu="produccion">Apertura de Asistencias</a>
+                    @endif
+                    @if (!in_array('maquinas', auth()->user()->accesos))
+                        <a href="{{ url('/maquinas') }}" class="module-chip quick-nav-link" data-mainmenu="produccion">Máquinas</a>
+                    @endif
+                    @if (!in_array('partes-p', auth()->user()->accesos))
+                        <a href="{{ url('/partes-p') }}" class="module-chip quick-nav-link" data-mainmenu="produccion">Partes de Producción</a>
+                    @endif
+                    @if (!in_array('posibilidades-produccion', auth()->user()->accesos))
+                        <a href="{{ url('/posibilidades-produccion') }}" class="module-chip quick-nav-link" data-mainmenu="produccion">Posibilidades de Producción</a>
+                    @endif
+                    @if (!in_array('necesidades-produccion', auth()->user()->accesos))
+                        <a href="{{ url('/necesidades-produccion') }}" class="module-chip quick-nav-link" data-mainmenu="produccion">Necesidades de Producción</a>
+                    @endif
                 </div>
             </div>
         </div>
@@ -173,9 +251,21 @@
                     <h3 class="module-card-title">Utilidades</h3>
                 </div>
                 <div class="module-card-links">
-                    <a href="{{ url('/parametros') }}" class="module-chip quick-nav-link" data-mainmenu="utilidades">Parámetros</a>
-                    <a href="{{ url('/conexcontable') }}" class="module-chip quick-nav-link" data-mainmenu="utilidades">Contabilidad</a>
-                    <a href="{{ url('/hmail') }}" class="module-chip quick-nav-link" data-mainmenu="utilidades">E-mails</a>
+                    @if (!in_array('conexcontable', auth()->user()->accesos))
+                        <a href="{{ url('/conexcontable') }}" class="module-chip quick-nav-link" data-mainmenu="utilidades">Conexión Contable</a>
+                    @endif
+                    @if (!in_array('importatarifas', auth()->user()->accesos))
+                        <a href="{{ url('/importatarifas') }}" class="module-chip quick-nav-link" data-mainmenu="utilidades">Importación Tarifas</a>
+                    @endif
+                    @if (!in_array('parametros', auth()->user()->accesos))
+                        <a href="{{ url('/parametros') }}" class="module-chip quick-nav-link" data-mainmenu="utilidades">Parámetros</a>
+                    @endif
+                    @if (!in_array('hmail', auth()->user()->accesos))
+                        <a href="{{ url('/hmail') }}" class="module-chip quick-nav-link" data-mainmenu="utilidades">E-mails Enviados</a>
+                    @endif
+                    @if (!in_array('hincidencias', auth()->user()->accesos))
+                        <a href="{{ url('/hincidencias') }}" class="module-chip quick-nav-link" data-mainmenu="utilidades">Incidencias Doc</a>
+                    @endif
                 </div>
             </div>
         </div>

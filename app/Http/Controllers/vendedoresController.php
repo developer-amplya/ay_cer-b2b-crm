@@ -4,273 +4,392 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Http\Requests\vendedoresRequest;
-use App\Auth\ConexGsbase; #Librería de conexión con gsBase
+use App\Auth\ConexGsbase;
 
-class vendedoresController extends Controller {
-
+class vendedoresController extends Controller
+{
     /**
      * Create a new controller instance.
      *
      * @return void
      */
-    public function __construct() {
+    public function __construct()
+    {
         $this->middleware('auth');
     }
 
     /**
-     * Show the application dashboard.
-     *
-     * @return \Illuminate\Http\Response
+     * Decodifica con tolerancia a juegos de caracteres mixtos de gsBase.
      */
-    public function index(Request $request) {
-        //Ruta Origen
-        $request->session()->put('ruta_origen', '/vendedores');
-        return view('layouts.vendedores');
+    private function jsonDecodeGsBase($raw)
+    {
+        if (!is_string($raw)) {
+            return $raw;
+        }
+        $decoded = json_decode($raw, true);
+        if ($decoded !== null) {
+            return $decoded;
+        }
+        if (trim($raw) === '') {
+            return null;
+        }
+        $utf8 = mb_convert_encoding($raw, 'UTF-8', 'ISO-8859-1, Windows-1252, UTF-8');
+        $decoded = json_decode($utf8, true);
+        if ($decoded !== null) {
+            return $decoded;
+        }
+        return json_decode(utf8_encode($raw), true);
     }
 
     /**
-     * +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-     * @name crear
-     * @param $request
-     * @return redirect
+     * Normaliza código con ceros a la izquierda si es numérico.
      */
-    public function insertarVendedores(vendedoresRequest $request) {
-        //Leemos los datos del formulario
-        $vd_deno = $request->VD_DENO;
-        $vd_cdp = $request->VD_CDP;
-        $vd_pob = $request->VD_POB;
-        $vd_tel = $request->VD_TEL;
-        $vd_ema = $request->VD_EMA;
-        $vd_obs = $request->VD_OBS;
-        $vd_dom = $request->VD_DOM;
-        $vd_prov = $request->VD_PROV;
-        $vd_fax = $request->VD_FAX;
-        $vd_cif = $request->VD_CIF;
-        $vd_alm = $request->VD_ALM;
-        $vd_ded = $request->VD_DED;
+    private function normalizarCodigo($codigo, $longitud)
+    {
+        $codigo = trim((string) $codigo);
+        if ($codigo === '') {
+            return '';
+        }
+        if (ctype_digit($codigo) && strlen($codigo) < $longitud) {
+            $codigo = str_pad($codigo, $longitud, '0', STR_PAD_LEFT);
+        }
+        return substr($codigo, 0, $longitud);
+    }
 
-        //A los campos que vengan vacíos debemos asignarles el valor vacío sino al hacer el JSON los convierte a null y da error al insertar en gsBase
-        $ls_campos = array('vd_deno', 'vd_cdp', 'vd_pob', 'vd_tel', 'vd_ema', 'vd_obs', 'vd_dom', 'vd_prov', 'vd_fax', 'vd_cif', 'vd_alm', 'vd_ded');
-        foreach ($ls_campos as $campo) {
-            $valor = $$campo;
-            if ($valor == "") {
-                $$campo = '';
+    /**
+     * Normaliza campo numérico decimal para gsBase (formato "2").
+     */
+    private function normalizarDecimal($valor)
+    {
+        $str = trim(str_replace(',', '.', (string) $valor));
+        if ($str === '' || !is_numeric($str)) {
+            return '0';
+        }
+        return number_format((float) $str, 2, '.', '');
+    }
+
+    /**
+     * Convierte un textarea multilínea al formato gsBase de 1 subcolumna: [['c0' => linea], ...].
+     */
+    private function parseTextoMultilinea($texto)
+    {
+        $texto = str_replace(["\r\n", "\r"], "\n", (string) $texto);
+        if (trim($texto) === '') {
+            return [];
+        }
+        $lineas = explode("\n", $texto);
+        $out = [];
+        foreach ($lineas as $linea) {
+            $out[] = ['c0' => $linea];
+        }
+        return $out;
+    }
+
+    /**
+     * Parsea VD_HORA (2 subcolumnas: Desde Hora | Hasta Hora) validando HH:MM y orden.
+     */
+    private function parseGridHora($jsonRaw)
+    {
+        $filas = json_decode((string) $jsonRaw, true);
+        if (!is_array($filas)) {
+            return ['ok' => true, 'data' => []];
+        }
+        $out = [];
+        foreach ($filas as $idx => $fila) {
+            if (!is_array($fila)) {
+                continue;
             }
-        }
-
-        //Pasamos las observaciones como un array de una columna
-        $obs = array();
-        if ("$vd_obs" != "") {
-            $obs = array(array('c0' => $vd_obs));
-        }
-
-        $datos = array('tabla' => 'vendedores', 'VD_DENO' => $vd_deno, 'VD_CDP' => $vd_cdp, 'VD_POB' => $vd_pob, 'VD_TEL' => $vd_tel,
-            'VD_EMA' => $vd_ema, 'VD_OBS' => $obs, 'VD_DOM' => $vd_dom, 'VD_PROV' => $vd_prov, 'VD_FAX' => $vd_fax, 'VD_CIF' => $vd_cif,
-            'VD_ALM' => $vd_alm, 'VD_DED' => $vd_ded);
-        $datos = json_encode($datos);
-
-        /*$nombre_archivo = config('app.log_app');
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . " DATOS de entrada insertar vendedores: " . $datos . "\n");
-        }*/
-        //Realizamos la solicitud a gsBase 
-        $conexGsbase = new ConexGsbase();
-        $res = $conexGsbase->request_gsBase('ws-web', 'a_insert', $datos, TRUE);
-
-        /*$mensaje = 'Resultado de la creación de vendedores ' . $res;
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . " " . $mensaje . "\n");
-        }*/
-
-        //En caso de realizar la operación correctamente devuelve el registro en un object
-        $res = json_decode($res);
-        $tipo = gettype($res);
-        if ($tipo === 'object') {
-            $request->session()->put('accion', 'actualizar');
-			//MC - 12/09/2024 - Cambio mensajes flash
-			//flash('Registro guardado satisfactoriamente.', 'success');
-			$message = 'Registro guardado satisfactoriamente.';
-			$request->session()->flash('message', $message);
-            $res = (array) $res;
-            foreach ($res as $clave => $valor) {
-                $tipo = gettype($valor);
-                if ($tipo === 'array') {
-                    if (in_array($clave, array('VD_OBS'))) {
-                            $obs = '';
-                            foreach ($valor as $elem){
-                                    $obs.=' '.$elem;
-                            }
-                            $res[$clave] = $obs;
-                    } else {
-                            $res[$clave] = json_encode($valor);
-                    }
+            $dhora = trim((string) ($fila[0] ?? $fila['c0'] ?? ''));
+            $hhora = trim((string) ($fila[1] ?? $fila['c1'] ?? ''));
+            if ($dhora === '' && $hhora === '') {
+                continue;
+            }
+            if ($dhora !== '' && $hhora === '') {
+                return ['ok' => false, 'error' => 'Horario fila ' . ($idx + 1) . ': debe indicar Hasta Hora.'];
+            }
+            foreach (['Desde Hora' => $dhora, 'Hasta Hora' => $hhora] as $etiq => $hora) {
+                if ($hora !== '' && !preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $hora)) {
+                    return ['ok' => false, 'error' => 'Horario fila ' . ($idx + 1) . ' (' . $etiq . '): formato de hora incorrecto (HH:MM).'];
                 }
-                /*if ($archivo = fopen($nombre_archivo, "a+")) {
-                    fwrite($archivo, date("d m Y h:i:sa") . " CAMPO " . $clave . " TIPO " . $tipo . "\n");
-                }*/
             }
-            return redirect(session()->get('ruta_origen'))->withInput($res);
-        } else {
-            $request->session()->put('accion', 'insertar');
-			//MC - 12/09/2024 - Cambio mensajes flash
-			//flash('Hubo un problema al guardar el registro. Inténtelo otra vez.', 'danger');
-			$message = 'Hubo un problema al guardar el registro. Inténtelo otra vez.';
-			$request->session()->flash('error', $message);
-            return redirect(session()->get('ruta_origen'))->withInput();
+            if ($dhora !== '' && $hhora !== '' && $hhora < $dhora) {
+                return ['ok' => false, 'error' => 'Horario fila ' . ($idx + 1) . ': Hasta Hora debe ser posterior a ' . $dhora . '.'];
+            }
+            $out[] = ['c0' => $dhora, 'c1' => $hhora];
         }
+        return ['ok' => true, 'data' => $out];
     }
 
-    public function actualizarVendedores(vendedoresRequest $request) {
-
-        //Leemos los datos del formulario
-        $id = $request->id;
-        $vd_deno = $request->VD_DENO;
-        $vd_cdp = $request->VD_CDP;
-        $vd_pob = $request->VD_POB;
-        $vd_tel = $request->VD_TEL;
-        $vd_ema = $request->VD_EMA;
-        $vd_obs = $request->VD_OBS;
-        $vd_dom = $request->VD_DOM;
-        $vd_prov = $request->VD_PROV;
-        $vd_fax = $request->VD_FAX;
-        $vd_cif = $request->VD_CIF;
-        $vd_alm = $request->VD_ALM;
-        $vd_ded = $request->VD_DED;
-
-        if ("$id" == "") {
-			//MC - 12/09/2024 - Cambio mensajes flash
-			//flash('No se está enviando el ID del registro. Imposible realizar la modificación.', 'danger');
-			$message = 'No se está enviando el ID del registro. Imposible realizar la modificación.';
-			$request->session()->flash('error', $message);
-            return redirect(session()->get('ruta_origen'));
+    /**
+     * Parsea VD_OBJ (2 subcolumnas: Objetivo [2] | Vacío [l], 9 filas fijas).
+     */
+    private function parseGridObj($jsonRaw)
+    {
+        $filas = json_decode((string) $jsonRaw, true);
+        if (!is_array($filas)) {
+            return [];
         }
-
-        //A los campos que vengan vacíos debemos asignarles el valor vacío sino al hacer el JSON los convierte a null y da error al insertar en gsBase
-        $ls_campos = array('vd_deno', 'vd_cdp', 'vd_pob', 'vd_tel', 'vd_ema', 'vd_obs', 'vd_dom', 'vd_prov', 'vd_fax', 'vd_cif', 'vd_alm', 'vd_ded');
-        foreach ($ls_campos as $campo) {
-            $valor = $$campo;
-            if ($valor == "") {
-                $$campo = '';
+        $tieneDatos = false;
+        $out = [];
+        for ($i = 0; $i < 9; $i++) {
+            $fila = isset($filas[$i]) && is_array($filas[$i]) ? $filas[$i] : [];
+            $obj = $this->normalizarDecimal($fila[0] ?? $fila['c0'] ?? '0');
+            $vac = trim((string) ($fila[1] ?? $fila['c1'] ?? ''));
+            if ((float) $obj != 0.0 || $vac !== '') {
+                $tieneDatos = true;
             }
+            $out[] = ['c0' => $obj, 'c1' => $vac];
         }
+        return $tieneDatos ? $out : [];
+    }
 
-        //Pasamos las observaciones como un array de una columna
-        $obs = array();
-        if ("$vd_obs" != "") {
-            $obs = array(array('c0' => $vd_obs));
+    /**
+     * Parsea VD_OBJM (8 subcolumnas numéricas [2], 12 filas Enero..Diciembre).
+     */
+    private function parseGridObjm($jsonRaw)
+    {
+        $filas = json_decode((string) $jsonRaw, true);
+        if (!is_array($filas)) {
+            return [];
         }
-
-        $datos = array('tabla' => 'vendedores', 'ID' => $id, 'VD_DENO' => $vd_deno, 'VD_CDP' => $vd_cdp, 'VD_POB' => $vd_pob, 'VD_TEL' => $vd_tel,
-            'VD_EMA' => $vd_ema, 'VD_OBS' => $obs, 'VD_DOM' => $vd_dom, 'VD_PROV' => $vd_prov, 'VD_FAX' => $vd_fax, 'VD_CIF' => $vd_cif,
-            'VD_ALM' => $vd_alm, 'VD_DED' => $vd_ded);
-        $datos = json_encode($datos);
-
-        /*$nombre_archivo = config('app.log_app');
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . " DATOS de entrada actualizar vendedores: " . $datos . "\n");
-        }*/
-
-        //Realizamos la solicitud a gsBase 
-        $conexGsbase = new ConexGsbase();
-        $res = $conexGsbase->request_gsBase('ws-web', 'a_update', $datos, TRUE);
-
-        /*$mensaje = 'Resultado de la actualización de vendedores ' . $res;
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . " " . $mensaje . "\n");
-        }*/
-
-        //En caso de realizar la operación correctamente devuelve el registro en un object
-        $res = json_decode($res);
-        $tipo = gettype($res);
-        if ($tipo === 'object') {
-            $request->session()->put('accion', 'actualizar');
-            //MC - 12/09/2024 - Cambio mensajes flash
-            //flash('Registro actualizado satisfactoriamente.', 'success');
-			$message = 'Registro actualizado satisfactoriamente.';
-            $request->session()->flash('message', $message);
-            $res = (array) $res;
-            foreach ($res as $clave => $valor) {
-                $tipo = gettype($valor);
-                if ($tipo === 'array') {
-                    if (in_array($clave, array('VD_OBS'))) {
-                            $obs = '';
-                            foreach ($valor as $elem){
-                                    $obs.=' '.$elem;
-                            }
-                            $res[$clave] = $obs;
-                    } else {
-                            $res[$clave] = json_encode($valor);
-                    }
+        $tieneDatos = false;
+        $out = [];
+        for ($m = 0; $m < 12; $m++) {
+            $fila = isset($filas[$m]) && is_array($filas[$m]) ? $filas[$m] : [];
+            $rowObj = [];
+            for ($c = 0; $c < 8; $c++) {
+                $val = $this->normalizarDecimal($fila[$c] ?? $fila['c' . $c] ?? '0');
+                if ((float) $val != 0.0) {
+                    $tieneDatos = true;
                 }
-                /*if ($archivo = fopen($nombre_archivo, "a+")) {
-                    fwrite($archivo, date("d m Y h:i:sa") . " CAMPO " . $clave . " TIPO " . $tipo . "\n");
-                }*/
+                $rowObj['c' . $c] = $val;
             }
-            return redirect(session()->get('ruta_origen'))->withInput($res);
-        } else {
-            $request->session()->put('accion', 'actualizar');
-            //MC - 12/09/2024 - Cambio mensajes flash
-            //flash('Hubo un problema al actualizar el registro. Inténtelo otra vez.', 'danger');
-			$message = 'Hubo un problema al actualizar el registro. Inténtelo otra vez.';
-			$request->session()->flash('error', $message);
-            return redirect(session()->get('ruta_origen'))->withInput();
+            $out[] = $rowObj;
         }
+        return $tieneDatos ? $out : [];
     }
 
-    public function borrarVendedores(Request $request, $id) {
-
-        /*$nombre_archivo = config('app.log_app');
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . "Borrar vendedor: " . $id . "\n");
-        }*/
-
-        if ("$id" == "") {
-			//MC - 12/09/2024 - Cambio mensajes flash
-            //flash('No se está enviando el ID del registro. Imposible realizar el borrado.', 'danger');
-			$message = 'No se está enviando el ID del registro. Imposible realizar el borrado.';
-			$request->session()->flash('error', $message);
-            return redirect(session()->get('ruta_origen'));
+    /**
+     * Construye el payload completo de los campos de la tabla vendedores (Dcts).
+     */
+    private function construirPayloadVendedor(vendedoresRequest $request, $incluirId = false)
+    {
+        $horaCheck = $this->parseGridHora($request->input('VD_HORA_JSON', '[]'));
+        if (!$horaCheck['ok']) {
+            return ['ok' => false, 'error' => $horaCheck['error']];
         }
 
-        $datos = array('tabla' => 'vendedores', 'ID' => $id);
-        $datos = json_encode($datos);
+        $datos = [
+            'tabla'   => 'vendedores',
+            'VD_DENO' => trim((string) $request->input('VD_DENO', '')),
+            'VD_DOM'  => trim((string) $request->input('VD_DOM', '')),
+            'VD_POB'  => trim((string) $request->input('VD_POB', '')),
+            'VD_PROV' => trim((string) $request->input('VD_PROV', '')),
+            'VD_CDP'  => trim((string) $request->input('VD_CDP', '')),
+            'VD_TEL'  => trim((string) $request->input('VD_TEL', '')),
+            'VD_FAX'  => trim((string) $request->input('VD_FAX', '')),
+            'VD_CIF'  => strtoupper(trim((string) $request->input('VD_CIF', ''))),
+            'VD_EMA'  => trim((string) $request->input('VD_EMA', '')),
+            'VD_ALM'  => $this->normalizarCodigo($request->input('VD_ALM', ''), 2),
+            'VD_OBS'  => $this->parseTextoMultilinea($request->input('VD_OBS', '')),
+            'VD_HORA' => $horaCheck['data'],
+            'VD_AUX'  => trim((string) $request->input('VD_AUX', '')),
+            'VD_USUW' => trim((string) $request->input('VD_USUW', '')),
+            'VD_PSWW' => trim((string) $request->input('VD_PSWW', '')),
+            'VD_PCOM' => $this->normalizarDecimal($request->input('VD_PCOM', '0')),
+            'VD_CMAX' => $this->normalizarDecimal($request->input('VD_CMAX', '0')),
+        ];
 
-        /*$nombre_archivo = config('app.log_app');
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . " DATOS de entrada borrar vendedor: " . $datos . "\n");
-        }*/
+        // Incluir grids de objetivos solo si se cargaron o modificaron en el formulario
+        if ($request->input('VD_OBJ_MODIFICADO') === '1' || !$incluirId) {
+            $obj = $this->parseGridObj($request->input('VD_OBJ_JSON', '[]'));
+            if (!empty($obj) || $request->input('VD_OBJ_MODIFICADO') === '1') {
+                $datos['VD_OBJ'] = $obj;
+            }
+        }
+        if ($request->input('VD_OBJM_MODIFICADO') === '1' || !$incluirId) {
+            $objm = $this->parseGridObjm($request->input('VD_OBJM_JSON', '[]'));
+            if (!empty($objm) || $request->input('VD_OBJM_MODIFICADO') === '1') {
+                $datos['VD_OBJM'] = $objm;
+            }
+        }
 
-        //Realizamos la solicitud a gsBase 
-        $conexGsbase = new ConexGsbase();
-        $res = $conexGsbase->request_gsBase('ws-web', 'a_delete', $datos, TRUE);
+        $id = $this->normalizarCodigo($request->input('id', ''), 2);
+        if ($incluirId) {
+            $datos['ID'] = trim((string) $request->input('id', ''));
+        } elseif ($id !== '') {
+            $datos['ID'] = $id;
+        }
 
-        /*$mensaje = 'Resultado del borrado de vendedor ' . $res;
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . " " . $mensaje . "\n");
-        }*/
+        return ['ok' => true, 'datos' => $datos];
+    }
 
-        if ($res == 'ok') {
+    /**
+     * Normaliza la respuesta devuelta por gsBase para flashear en withInput().
+     */
+    private function formatearRespuestaVendedor($res, Request $request = null)
+    {
+        $res = (array) $res;
+        foreach ($res as $clave => $valor) {
+            if (is_array($valor)) {
+                if ($clave === 'VD_OBS') {
+                    $lineas = [];
+                    foreach ($valor as $elem) {
+                        if (is_array($elem)) {
+                            $lineas[] = (string) ($elem['c0'] ?? ($elem[0] ?? ''));
+                        } else {
+                            $lineas[] = (string) $elem;
+                        }
+                    }
+                    $res[$clave] = implode("\n", $lineas);
+                } else {
+                    $res[$clave] = json_encode($valor);
+                }
+            } elseif (is_object($valor)) {
+                $res[$clave] = json_encode($valor);
+            }
+        }
+
+        // Mapear grids a los inputs JSON usados por la vista para repoblar tras redirect
+        if (isset($res['VD_HORA']) && is_string($res['VD_HORA'])) {
+            $res['VD_HORA_JSON'] = $res['VD_HORA'];
+        } elseif ($request !== null) {
+            $res['VD_HORA_JSON'] = (string) $request->input('VD_HORA_JSON', '[]');
+        }
+
+        if (isset($res['VD_OBJ']) && is_string($res['VD_OBJ'])) {
+            $res['VD_OBJ_JSON'] = $res['VD_OBJ'];
+        } elseif ($request !== null) {
+            $res['VD_OBJ_JSON'] = (string) $request->input('VD_OBJ_JSON', '[]');
+        }
+
+        if (isset($res['VD_OBJM']) && is_string($res['VD_OBJM'])) {
+            $res['VD_OBJM_JSON'] = $res['VD_OBJM'];
+        } elseif ($request !== null) {
+            $res['VD_OBJM_JSON'] = (string) $request->input('VD_OBJM_JSON', '[]');
+        }
+
+        if ($request !== null && (!isset($res['AM_DENO']) || trim((string) $res['AM_DENO']) === '')) {
+            $res['AM_DENO'] = trim((string) ($res['VD_ALM_DENO'] ?? $request->input('AM_DENO', '')));
+        }
+
+        return $res;
+    }
+
+    /**
+     * Muestra la ficha de Captadores / Gestores (tabla vendedores).
+     */
+    public function index(Request $request)
+    {
+        $request->session()->put('ruta_origen', '/vendedores');
+        $valor_inicial = trim((string) $request->input('id', ''));
+        return view('layouts.vendedores', compact('valor_inicial'));
+    }
+
+    /**
+     * Inserta un nuevo registro de Captador / Gestor en gsBase.
+     */
+    public function insertarVendedores(vendedoresRequest $request)
+    {
+        $payload = $this->construirPayloadVendedor($request, false);
+        if (!$payload['ok']) {
             $request->session()->put('accion', 'insertar');
-            //MC - 12/09/2024 - Cambio mensajes flash
-            //flash('Registro eliminado satisfactoriamente.', 'success');
-			$message = 'Registro eliminado satisfactoriamente.';
-			$request->session()->flash('message', $message);
+            $request->session()->flash('error', $payload['error']);
+            return redirect(session()->get('ruta_origen', '/vendedores'))->withInput();
+        }
+
+        $conexGsbase = new ConexGsbase();
+        $resRaw = $conexGsbase->request_gsBase('ws-web', 'a_insert', json_encode($payload['datos']), TRUE);
+        $res = $this->jsonDecodeGsBase($resRaw);
+
+        if (is_array($res) && isset($res['id'])) {
+            $request->session()->put('accion', 'actualizar');
+            $request->session()->flash('message', 'Captador / Gestor guardado satisfactoriamente.');
+            $formatted = $this->formatearRespuestaVendedor($res, $request);
+            return redirect(session()->get('ruta_origen', '/vendedores'))->withInput($formatted);
+        }
+
+        $request->session()->put('accion', 'insertar');
+        $errorMsg = (is_string($resRaw) && trim($resRaw) !== '' && trim($resRaw) !== '-2')
+            ? $resRaw
+            : 'Hubo un problema al guardar el captador/gestor. Inténtelo otra vez.';
+        $request->session()->flash('error', $errorMsg);
+        return redirect(session()->get('ruta_origen', '/vendedores'))->withInput();
+    }
+
+    /**
+     * Actualiza un registro de Captador / Gestor existente en gsBase.
+     */
+    public function actualizarVendedores(vendedoresRequest $request)
+    {
+        $id = trim((string) $request->input('id', ''));
+        if ($id === '') {
+            $request->session()->flash('error', 'No se está enviando el código del captador/gestor. Imposible realizar la modificación.');
+            return redirect(session()->get('ruta_origen', '/vendedores'));
+        }
+
+        $payload = $this->construirPayloadVendedor($request, true);
+        if (!$payload['ok']) {
+            $request->session()->put('accion', 'actualizar');
+            $request->session()->flash('error', $payload['error']);
+            return redirect(session()->get('ruta_origen', '/vendedores'))->withInput();
+        }
+
+        $conexGsbase = new ConexGsbase();
+        $resRaw = $conexGsbase->request_gsBase('ws-web', 'a_update', json_encode($payload['datos']), TRUE);
+        $res = $this->jsonDecodeGsBase($resRaw);
+
+        if (is_array($res) && isset($res['id'])) {
+            $request->session()->put('accion', 'actualizar');
+            $request->session()->flash('message', 'Captador / Gestor actualizado satisfactoriamente.');
+            $formatted = $this->formatearRespuestaVendedor($res, $request);
+            return redirect(session()->get('ruta_origen', '/vendedores'))->withInput($formatted);
+        }
+
+        $request->session()->put('accion', 'actualizar');
+        $errorMsg = (is_string($resRaw) && trim($resRaw) !== '' && trim($resRaw) !== '-2')
+            ? $resRaw
+            : 'Hubo un problema al actualizar el captador/gestor. Inténtelo otra vez.';
+        $request->session()->flash('error', $errorMsg);
+        return redirect(session()->get('ruta_origen', '/vendedores'))->withInput();
+    }
+
+    /**
+     * Elimina un registro de Captador / Gestor en gsBase.
+     */
+    public function borrarVendedores(Request $request, $id)
+    {
+        $id = trim((string) $id);
+        if ($id === '') {
+            $request->session()->flash('error', 'No se está enviando el código del captador/gestor. Imposible realizar el borrado.');
+            return redirect(session()->get('ruta_origen', '/vendedores'));
+        }
+
+        $datos = [
+            'tabla' => 'vendedores',
+            'ID'    => $id,
+        ];
+
+        $conexGsbase = new ConexGsbase();
+        $res = $conexGsbase->request_gsBase('ws-web', 'a_delete', json_encode($datos), TRUE);
+
+        if (trim((string) $res) === 'ok') {
+            $request->session()->put('accion', 'insertar');
+            $request->session()->flash('message', 'Captador / Gestor eliminado satisfactoriamente.');
         } else {
             $request->session()->put('accion', 'actualizar');
-			//MC - 12/09/2024 - Cambio mensajes flash
-			//flash('Hubo un problema al eliminar el registro. Inténtelo otra vez.', 'danger');
-			$message = 'Hubo un problema al eliminar el registro. Inténtelo otra vez.';
-			$request->session()->flash('error', $message);
+            $request->session()->flash('error', 'Hubo un problema al eliminar el captador/gestor. Inténtelo otra vez.');
         }
-        return redirect(session()->get('ruta_origen'));
+
+        return redirect(session()->get('ruta_origen', '/vendedores'));
     }
-    
-    public function fkVendedores(Request $request){
-        //REVISAR
-        //Si quitamos esta línea, vuelve a alb-venta correctamente pero rellena id,VD_DENO incorrectamente
-        //id (código alb-venta, mal) - VD_DENO (bien, pero no es correcto)
+
+    /**
+     * Vista de Captadores / Gestores abierta en modo Clave Ajena desde otro formulario.
+     */
+    public function fkVendedores(Request $request)
+    {
         $request->session()->put('ruta_origen', '/clave_ajena/vendedores');
         return view('layouts.fk_vendedores');
     }
-
 }

@@ -2,50 +2,67 @@
 
 @section('content')
 
+<style>
+    .page-title {
+        color: #1e293b;
+        font-weight: 700;
+        margin-top: 10px;
+        margin-bottom: 12px;
+    }
+    .page-title .glyphicon {
+        font-size: 16px;
+        color: #94a3b8;
+    }
+    #form-zonas .gs-cuadro-group {
+        border: 1px solid #fed7aa;
+        border-radius: 8px;
+        padding: 14px 16px 8px 16px;
+        margin-bottom: 14px;
+        background: #fffbf5;
+    }
+    #form-zonas .gs-cuadro-title {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #9a3412;
+        margin-top: -4px;
+        margin-bottom: 12px;
+        border-bottom: 1px solid #fdba74;
+        padding-bottom: 5px;
+    }
+    #form-zonas .gs-row {
+        margin-bottom: 12px;
+    }
+    #form-zonas .gs-field label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: #44403c;
+        margin-bottom: 4px;
+    }
+    #form-zonas .gs-field .form-control {
+        width: 100% !important;
+        height: 34px;
+        padding: 5px 10px;
+        font-size: 13px;
+    }
+</style>
 
 <div class="container">
     <!-- Encabezado de página -->
     <h2 class="page-title">Archivos <span class="glyphicon glyphicon-menu-right"></span> Zonas</h2>
-    <br>
-    <!-- Formulario de zonas -->
+
+    <!-- Formulario de zonas (modo clave ajena) -->
     <form method="POST" class="form-horizontal" id="form-zonas" data-entidad="zonas" onsubmit="guardarForm()">
-
-        <!-- Este include muestra los errores de validación a nivel de servidor -->
-        @include('errors.errors')
-
-        <!-- Aquí se mostrarán los mensajes flash -->		
-		@include('errors.errors-and-messages')
-
-        <!-- Token para prevenir el cross-site request forgery o falsificación
-        de petición en sitios cruzados -->
         {{ csrf_field() }}
 
-        <!-- Izquierda -->
-        <div class="entity-form-left col-sm-6">
-
-            <!-- Código -->
-            <div class="form-group">
-                <label for="id">Código:</label>
-                <input type="text" id="id" name="id"  class="form-control" value="{{ old('id') }}" readonly="readonly">
-            </div>
-
-            <!-- Nombre  -->
-            <div class="form-group">
-                <label for="ZN_DENO">Denominación:</label>
-                <input type="text" id="ZN_DENO" name="ZN_DENO"  class="form-control" value="{{ old('ZN_DENO') }}" required>
-            </div>
-
-        </div>
-
         <div class="buttons-area clearfix">
-
             <!-- borrar -->
-            <a id="teclado-borrar" class="borrar-zonas btn btn-custom btn-custom-red" onClick="javascript: return confirm('¿Desea eliminar este registro?');" href="#">
+            <a id="teclado-borrar" class="borrar-zonas btn btn-custom btn-custom-red" onClick="javascript: return confirm('¿Desea eliminar esta zona?');" href="#">
                 <i class="glyphicon glyphicon-trash"></i> Borrar
             </a>
 
             <!-- buscar -->
-            <button type="button" id="teclado-buscar" class="buscar-btn btn btn-custom btn-custom-blue" title="Abre una nueva ventana emergente" data-toggle="modal" data-target="#formulario-busqueda" data-backdrop="static" data-keyboard="false" data-entidad="zonas" data-campos-mostrar="id,ZN_DENO" data-campos-cabecera="Zn, Nombre Zona">
+            <button type="button" id="teclado-buscar" class="buscar-btn btn btn-custom btn-custom-blue" title="Selección de Zonas" data-toggle="modal" data-target="#formulario-busqueda" data-backdrop="static" data-keyboard="false" data-entidad="zonas" data-campos-mostrar="id,ZN_DENO" data-campos-cabecera="CZ, Nombre Zona">
                 <i class="glyphicon glyphicon-search"></i> <u>B</u>uscar&nbsp;&nbsp;<i class="glyphicon glyphicon-new-window"></i>
             </button>
 
@@ -55,72 +72,78 @@
             </button>
 
             <!-- guardar -->
-            <button type="submit" onClick="javascript: return confirm('¿Desea guardar este registro?');" id="teclado-nuevo" class="guardar-btn btn btn-custom btn-custom-blue"  data-entidad="zonas">
+            <button type="submit" onClick="javascript: return confirm('¿Desea guardar esta zona?');" id="teclado-guardar" class="guardar-btn btn btn-custom btn-custom-blue" data-entidad="zonas">
                 <i class="glyphicon glyphicon-save"></i> <u>G</u>uardar
             </button>
-            
+
             <!-- volver -->
             <a class="btn btn-custom btn-custom-blue btn-volver">
                 <i class="glyphicon glyphicon-step-backward"></i> <u>V</u>olver
             </a>
+        </div>
 
+        @include('errors.errors')
+        @include('errors.errors-and-messages')
+
+        <div class="gs-cuadro-group">
+            <div class="gs-cuadro-title">
+                <i class="glyphicon glyphicon-map-marker"></i> Datos de la Zona de Clientes
+            </div>
+
+            <div class="row gs-row">
+                <div class="col-sm-3 gs-field">
+                    <label for="id">Código (CZ):</label>
+                    <input type="text" id="id" name="id" maxlength="3" class="form-control" value="{{ old('id') }}" readonly="readonly" style="text-align:center; font-weight:700; background:#f8fafc;">
+                </div>
+                <div class="col-sm-9 gs-field">
+                    <label for="ZN_DENO"><span class="asterisco" style="color:#ef4444;">*</span> Nombre Zona:</label>
+                    <input type="text" id="ZN_DENO" name="ZN_DENO" maxlength="40" class="form-control" value="{{ old('ZN_DENO') }}" required="required" style="font-weight:700;">
+                </div>
+            </div>
         </div>
 
         <input type="hidden" data-entidad="zonas" data-campos="id,ZN_DENO" data-campos-boleanos="" data-campos-select="" data-campos-grid="" data-campos-textarea="" data-campos-ajenas="">
-
     </form>
-    <!-- Fin del formulario de zonas -->
-
 </div>
+
 <script>
 $(document).ready(function () {
-    var rutas_origen = JSON.parse(sessionStorage.rutas_origen);
-        //console.log(('Rutas origen >>', rutas_origen);
-        ruta_actual = window.location.href;
-        ruta_anterior = rutas_origen[rutas_origen.length - 1];
-        if (ruta_actual !== ruta_anterior) {
-            rutas_origen.push(window.location.href);
-            sessionStorage.rutas_origen = JSON.stringify(rutas_origen);
+    var rutas_origen = sessionStorage.rutas_origen ? JSON.parse(sessionStorage.rutas_origen) : [];
+    var ruta_actual = window.location.href;
+    var ruta_anterior = rutas_origen[rutas_origen.length - 1];
+    if (ruta_actual !== ruta_anterior) {
+        rutas_origen.push(window.location.href);
+        sessionStorage.rutas_origen = JSON.stringify(rutas_origen);
     }
-    
-    // establecemos la entidad activa
+
     sessionStorage.entidad = 'zonas';
 
     if (typeof sessionStorage.accion === 'undefined') {
         sessionStorage.accion = 'insertar';
     }
     <?php
-        // tras un submit se setea 'accion' según corresponda
         if (session()->get('accion')) {
             echo 'sessionStorage.accion = "' . session()->get('accion') . '";';
             session()->forget('accion');
         }
     ?>
-            
-    if(sessionStorage.registro_clave_ajena){
-        registro_clave_ajena = JSON.parse(sessionStorage.registro_clave_ajena);
 
+    if (sessionStorage.registro_clave_ajena) {
+        var registro_clave_ajena = JSON.parse(sessionStorage.registro_clave_ajena);
         if (registro_clave_ajena !== null && registro_clave_ajena.valor !== '') {
-            //console.log((registro_clave_ajena.entidad);
-            //console.log((registro_clave_ajena.id);
-            //console.log((registro_clave_ajena.valor);
             obtenerRegistros(registro_clave_ajena.entidad, registro_clave_ajena.id, registro_clave_ajena.valor, escribirDatos, registro_clave_ajena.entidad);
         }
     }
-    
 
-    ////////////////////////////////////////////////////////////////////////
-    // se establece el 'action' del formulario en función del valor de
-    // 'accion' en sessionStorage
     $('#form-zonas').attr('action', '/' + sessionStorage.accion + '_en_zonas');
-    
-    if (sessionStorage.accion === 'actualizar'){
-        // asignamos la ruta y la id del registro al botón de borrar             
-        id="{{ old('id') }}";             
+
+    if (sessionStorage.accion === 'actualizar') {
+        var id = "{{ old('id') }}";
         $('.borrar-' + sessionStorage.entidad).attr('href', '/borrar_en_' + sessionStorage.entidad + '/' + id);
     }
 });
 </script>
+
 @include('layouts.formulario_busqueda')
 
 @endsection

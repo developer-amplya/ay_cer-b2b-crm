@@ -19,7 +19,7 @@
                     <li><a href="bancos">Bancos</a></li>
                 @endif
                 @if (!in_array('vendedores',auth()->user()->accesos))
-                    <li><a href="vendedores">Vendedores</a></li>
+                    <li><a href="vendedores">Captadores / Gestores</a></li>
                 @endif
             </ul>
             <span class="subbar-divider"></span>
@@ -31,10 +31,16 @@
                     <li><a href="tarifas">Tarifas</a></li>
                 @endif
                 @if (!in_array('familias',auth()->user()->accesos))
-                    <li><a href="familias">Grupos/Familias</a></li>
+                    <li><a href="familias">Familias y Grupos</a></li>
                 @endif
-                @if (!in_array('sectores',auth()->user()->accesos))
-                    <li><a href="sectores">Sectores</a></li>
+                @if (!in_array('capitulos',auth()->user()->accesos))
+                    <li><a href="capitulos">Capítulos</a></li>
+                @endif
+                @if (!in_array('categorias',auth()->user()->accesos))
+                    <li><a href="categorias">Categorías Profesionales</a></li>
+                @endif
+                @if (!in_array('actividad-pro',auth()->user()->accesos))
+                    <li><a href="actividad-pro">Actividad del Proveedor</a></li>
                 @endif
                 @if (!in_array('zonas',auth()->user()->accesos))
                     <li><a href="zonas">Zonas</a></li>
@@ -49,7 +55,16 @@
 <script>
     $(document).ready(function () {
         var current_href = this.location.pathname.substr(1);
-        $('title').append(' | ' + capitalizeFirstLetter(current_href));
+        var titulos_archivos = {
+            'vendedores': 'Captadores / Gestores',
+            'capitulos': 'Capítulos',
+            'categorias': 'Categorías Profesionales',
+            'actividad-pro': 'Actividad del Proveedor',
+            'familias': 'Familias y Grupos',
+            'fpago': 'Formas de Pago'
+        };
+        var titulo = titulos_archivos[current_href] || capitalizeFirstLetter(current_href);
+        $('title').text('ayCloud | ' + titulo);
     });
 
     function capitalizeFirstLetter(string) {

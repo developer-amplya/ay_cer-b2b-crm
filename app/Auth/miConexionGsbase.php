@@ -93,72 +93,19 @@ class miConexionGsbase {
         }
 
         
-        if (is_null(self::$miconexionGsbase0)) {            
+        if (is_null(self::$miconexionGsbase0)) {
             self::$miconexionGsbase0 = new gsbSocket;
-            // Abrimos la conexión al servidor gsBase
-            $respu = self::$miconexionGsbase0->Connect(self::$ipgsbase, self::$puertogsbase);            
-            //Se realiza el Login
+            // Abrimos una única conexión reutilizable por petición PHP para evitar agotar licencias de gsBase
+            $respu = self::$miconexionGsbase0->Connect(self::$ipgsbase, self::$puertogsbase);
             $respu = self::$miconexionGsbase0->Logon(self::$gestgsbase, self::$usuariogsbase, self::$passgsbase, self::$apligsbase, self::$ejagsbase, "", "");
-            //2 acciones (una por conexión y otra por login)
-            self::$miconexionGsBase0_count_jobs+=2;
-            self::$miconexionGsBase0_time_jobs = date("Y-m-d H:i:s"); // Formato MySql:  - Ximo
+            self::$miconexionGsBase0_count_jobs += 2;
+            self::$miconexionGsBase0_time_jobs = date("Y-m-d H:i:s");
             return self::$miconexionGsbase0;
         }
-        else if (is_null(self::$miconexionGsbase1)) {
-            self::$miconexionGsbase1 = new gsbSocket;
-            // Abrimos la conexión al servidor gsBase
-            $respu = self::$miconexionGsbase1->Connect(self::$ipgsbase, self::$puertogsbase);
-            $respu = self::$miconexionGsbase1->Logon(self::$gestgsbase, self::$usuariogsbase, self::$passgsbase, self::$apligsbase, self::$ejagsbase, "", "");
-            self::$miconexionGsBase1_count_jobs+=2;
-            return self::$miconexionGsbase1;
-        }  
-        else if (is_null(self::$miconexionGsbase2)) {
-            self::$miconexionGsbase2 = new gsbSocket;
-            // Abrimos la conexión al servidor gsBase
-            $respu = self::$miconexionGsbase2->Connect(self::$ipgsbase, self::$puertogsbase);
-            $respu = self::$miconexionGsbase2->Logon(self::$gestgsbase, self::$usuariogsbase, self::$passgsbase, self::$apligsbase, self::$ejagsbase, "", "");
-            self::$miconexionGsBase2_count_jobs+=2;
-            return self::$miconexionGsbase2;
-        }  
-        else if (is_null(self::$miconexionGsbase3)) {
-            self::$miconexionGsbase3 = new gsbSocket;
-            // Abrimos la conexión al servidor gsBase
-            $respu = self::$miconexionGsbase3->Connect(self::$ipgsbase, self::$puertogsbase);
-            $respu = self::$miconexionGsbase3->Logon(self::$gestgsbase, self::$usuariogsbase, self::$passgsbase, self::$apligsbase, self::$ejagsbase, "", "");
-            self::$miconexionGsBase3_count_jobs+=2;
-            return self::$miconexionGsbase3;
-        } 
 
-        $lista_conexiones = array(self::$miconexionGsBase0_count_jobs,self::$miconexionGsBase1_count_jobs,self::$miconexionGsBase2_count_jobs,self::$miconexionGsBase3_count_jobs);
-        //$lista_conexiones = array(self::$miconexionGsBase0_count_jobs,self::$miconexionGsBase1_count_jobs,self::$miconexionGsBase2_count_jobs);
-        $min_jobs_conexion = array_search(min($lista_conexiones), $lista_conexiones); // Mínimo de la lista
-        switch ($min_jobs_conexion) {
-            case 0:
-                self::$miconexionGsBase0_count_jobs++;
-                self::$miconexionGsBase0_time_jobs = date("Y-m-d H:i:s");
-                return self::$miconexionGsbase0;
-                break;
-            case 1:
-                self::$miconexionGsBase1_count_jobs++;
-                self::$miconexionGsBase1_time_jobs = date("Y-m-d H:i:s");
-                return self::$miconexionGsbase1;
-                break;
-            case 2:
-                self::$miconexionGsBase2_count_jobs++;
-                self::$miconexionGsBase2_time_jobs = date("Y-m-d H:i:s");
-                return self::$miconexionGsbase2;
-                break;
-            case 3:
-                self::$miconexionGsBase3_count_jobs++;
-                self::$miconexionGsBase3_time_jobs = date("Y-m-d H:i:s");
-                return self::$miconexionGsbase3;
-                break;
-            default:
-                return -1;
-                break;
-        }
-
-        //return self::$miconexionGsbase0;
+        self::$miconexionGsBase0_count_jobs++;
+        self::$miconexionGsBase0_time_jobs = date("Y-m-d H:i:s");
+        return self::$miconexionGsbase0;
     }
 
 

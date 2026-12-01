@@ -27,6 +27,9 @@
                         @if (!in_array('ventas',auth()->user()->accesos))
                             <li><a href="ventas">Ventas</a></li>
                         @endif
+                        @if (!in_array('proyectos',auth()->user()->accesos))
+                            <li><a href="proyectos">Proyectos</a></li>
+                        @endif
                         @if (!in_array('almacen',auth()->user()->accesos))
                             <li><a href="almacen">Almacén</a></li>
                         @endif

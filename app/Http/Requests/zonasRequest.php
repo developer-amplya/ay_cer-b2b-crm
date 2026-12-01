@@ -4,34 +4,44 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\Validator;
+
 class zonasRequest extends FormRequest
 {
-   /**
+    /**
      * Determine if the user is authorized to make this request.
      *
      * @return bool
      */
-    public function authorize() {
-
-        if (Auth::check()) {
-            // The user is logged in...
-            return true;
-        } else {
-            return false;
-        }
+    public function authorize()
+    {
+        return Auth::check();
     }
 
     /**
      * Get the validation rules that apply to the request.
+     * Esquema Dcts: zonas (longitud_cod = 3, ZN_DENO max 40 obligatorio).
      *
      * @return array
      */
     public function rules()
     {
         return [
-            //
-            'ZN_DENO' => 'nullable|string'
+            'id'      => 'nullable|string|max:3',
+            'ZN_DENO' => 'required|string|max:40',
+        ];
+    }
+
+    /**
+     * Mensajes de validación personalizados.
+     *
+     * @return array
+     */
+    public function messages()
+    {
+        return [
+            'id.max'           => 'El código de zona no puede superar los 3 caracteres.',
+            'ZN_DENO.required' => 'El Nombre de la Zona es obligatorio.',
+            'ZN_DENO.max'      => 'El Nombre de la Zona no puede superar los 40 caracteres.',
         ];
     }
 }

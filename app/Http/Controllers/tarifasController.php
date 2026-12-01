@@ -4,221 +4,198 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Http\Requests\tarifasRequest;
-use App\Auth\ConexGsbase; #Librería de conexión con gsBase
+use App\Auth\ConexGsbase;
 
-class tarifasController extends Controller {
-
+class tarifasController extends Controller
+{
     /**
      * Create a new controller instance.
      *
      * @return void
      */
-    public function __construct() {
+    public function __construct()
+    {
         $this->middleware('auth');
     }
 
     /**
-     * Show the application dashboard.
-     *
-     * @return \Illuminate\Http\Response
+     * Decodifica con tolerancia a juegos de caracteres mixtos de gsBase.
      */
-    public function index(Request $request) {
-        //Ruta Origen
-        $request->session()->put('ruta_origen', '/tarifas');
-        return view('layouts.tarifas');
+    private function jsonDecodeGsBase($raw)
+    {
+        if (!is_string($raw)) {
+            return $raw;
+        }
+        $decoded = json_decode($raw, true);
+        if ($decoded !== null) {
+            return $decoded;
+        }
+        if (trim($raw) === '') {
+            return null;
+        }
+        $utf8 = mb_convert_encoding($raw, 'UTF-8', 'ISO-8859-1, Windows-1252, UTF-8');
+        $decoded = json_decode($utf8, true);
+        if ($decoded !== null) {
+            return $decoded;
+        }
+        return json_decode(utf8_encode($raw), true);
     }
 
     /**
-     * +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-     * @name crear
-     * @param $request
-     * @return redirect
+     * Normaliza valor numérico decimal (formato "2" de gsBase).
      */
-    public function insertarTarifa(tarifasRequest $request) {
+    private function normalizarDecimal($valor)
+    {
+        $str = trim(str_replace(',', '.', (string) $valor));
+        if ($str === '' || !is_numeric($str)) {
+            return '0';
+        }
+        return number_format((float) $str, 2, '.', '');
+    }
 
-        //Leemos los datos del formulario
-        $tp_deno = $request->TP_DENO;
-
-        //A los campos que vengan vacíos debemos asignarles el valor vacío sino al hacer el JSON los convierte a null y da error al insertar en gsBase
-        $ls_campos = array('tp_deno');
-        foreach ($ls_campos as $campo) {
-            $valor = $$campo;
-            if ($valor == "") {
-                $$campo = '';
+    /**
+     * Normaliza la respuesta devuelta por gsBase para flashear en withInput().
+     */
+    private function formatearRespuestaTarifa($res)
+    {
+        $res = (array) $res;
+        foreach ($res as $clave => $valor) {
+            if (is_array($valor) || is_object($valor)) {
+                $res[$clave] = json_encode($valor);
             }
         }
+        return $res;
+    }
 
-        $datos = array('tabla' => 'tarifas', 'TP_DENO' => $tp_deno);
-        $datos = json_encode($datos);
+    /**
+     * Muestra la ficha de Tarifas (export_ay_obras/03_ventanas_gspgs/ventanas/tarifas.json).
+     */
+    public function index(Request $request)
+    {
+        $request->session()->put('ruta_origen', '/tarifas');
+        $valor_inicial = trim((string) $request->input('id', ''));
+        return view('layouts.tarifas', compact('valor_inicial'));
+    }
 
-        /*$nombre_archivo = config('app.log_app');
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . " DATOS de entrada insertar tarifas: " . $datos . "\n");
-        }*/
-        //Realizamos la solicitud a gsBase 
+    /**
+     * Inserta un nuevo registro de Tarifa en gsBase.
+     */
+    public function insertarTarifa(tarifasRequest $request)
+    {
+        $id      = trim((string) $request->input('id', ''));
+        $tp_deno = trim((string) $request->input('TP_DENO', ''));
+        $tp_mar  = $this->normalizarDecimal($request->input('TP_MAR', '0'));
+        $tp_comi = $this->normalizarDecimal($request->input('TP_COMI', '0'));
+
+        $datos = [
+            'tabla'   => 'tarifas',
+            'TP_DENO' => $tp_deno,
+            'TP_MAR'  => $tp_mar,
+            'TP_COMI' => $tp_comi,
+        ];
+
+        // Clave de 1 carácter (longitud_cod = 1)
+        if ($id !== '') {
+            $datos['ID'] = substr($id, 0, 1);
+        }
+
         $conexGsbase = new ConexGsbase();
-        $res = $conexGsbase->request_gsBase('ws-web', 'a_insert', $datos, TRUE);
+        $resRaw = $conexGsbase->request_gsBase('ws-web', 'a_insert', json_encode($datos), TRUE);
+        $res = $this->jsonDecodeGsBase($resRaw);
 
-        /*$mensaje = 'Resultado de la creación de tarifas ' . $res;
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . " " . $mensaje . "\n");
-        }*/
-
-        //En caso de realizar la operación correctamente devuelve el registro en un object
-        $res = json_decode($res);
-        $tipo = gettype($res);
-        if ($tipo === 'object') {
+        if (is_array($res) && isset($res['id'])) {
             $request->session()->put('accion', 'actualizar');
-			//MC - 12/09/2024 - Cambio mensajes flash
-			//flash('Registro guardado satisfactoriamente.', 'success');
-			$message = 'Registro guardado satisfactoriamente.';
-			$request->session()->flash('message', $message);
-            $res = (array) $res;
-            foreach ($res as $clave => $valor) {                
-                $tipo = gettype($valor); 
-                if ($tipo === 'array'){
-                    $res[$clave] = json_encode($valor);                    
-                }
-                /*if ($archivo = fopen($nombre_archivo, "a+")) {
-                    fwrite($archivo, date("d m Y h:i:sa") . " CAMPO " . $clave . " TIPO " . $tipo . "\n");
-                }*/
-            }
-            return redirect(session()->get('ruta_origen'))->withInput($res);
-        } else {
+            $request->session()->flash('message', 'Tarifa guardada satisfactoriamente.');
+            $formatted = $this->formatearRespuestaTarifa($res);
+            return redirect(session()->get('ruta_origen', '/tarifas'))->withInput($formatted);
+        }
+
+        $request->session()->put('accion', 'insertar');
+        $errorMsg = (is_string($resRaw) && trim($resRaw) !== '' && trim($resRaw) !== '-2')
+            ? $resRaw
+            : 'Hubo un problema al guardar la tarifa. Inténtelo otra vez.';
+        $request->session()->flash('error', $errorMsg);
+        return redirect(session()->get('ruta_origen', '/tarifas'))->withInput();
+    }
+
+    /**
+     * Actualiza un registro de Tarifa existente en gsBase.
+     */
+    public function actualizarTarifa(tarifasRequest $request)
+    {
+        $id      = trim((string) $request->input('id', ''));
+        $tp_deno = trim((string) $request->input('TP_DENO', ''));
+        $tp_mar  = $this->normalizarDecimal($request->input('TP_MAR', '0'));
+        $tp_comi = $this->normalizarDecimal($request->input('TP_COMI', '0'));
+
+        if ($id === '') {
+            $request->session()->flash('error', 'No se está enviando el código de la tarifa. Imposible realizar la modificación.');
+            return redirect(session()->get('ruta_origen', '/tarifas'));
+        }
+
+        $datos = [
+            'tabla'   => 'tarifas',
+            'ID'      => $id,
+            'TP_DENO' => $tp_deno,
+            'TP_MAR'  => $tp_mar,
+            'TP_COMI' => $tp_comi,
+        ];
+
+        $conexGsbase = new ConexGsbase();
+        $resRaw = $conexGsbase->request_gsBase('ws-web', 'a_update', json_encode($datos), TRUE);
+        $res = $this->jsonDecodeGsBase($resRaw);
+
+        if (is_array($res) && isset($res['id'])) {
+            $request->session()->put('accion', 'actualizar');
+            $request->session()->flash('message', 'Tarifa actualizada satisfactoriamente.');
+            $formatted = $this->formatearRespuestaTarifa($res);
+            return redirect(session()->get('ruta_origen', '/tarifas'))->withInput($formatted);
+        }
+
+        $request->session()->put('accion', 'actualizar');
+        $errorMsg = (is_string($resRaw) && trim($resRaw) !== '' && trim($resRaw) !== '-2')
+            ? $resRaw
+            : 'Hubo un problema al actualizar la tarifa. Inténtelo otra vez.';
+        $request->session()->flash('error', $errorMsg);
+        return redirect(session()->get('ruta_origen', '/tarifas'))->withInput();
+    }
+
+    /**
+     * Elimina un registro de Tarifa en gsBase.
+     */
+    public function borrarTarifa(Request $request, $id)
+    {
+        $id = trim((string) $id);
+        if ($id === '') {
+            $request->session()->flash('error', 'No se está enviando el código de la tarifa. Imposible realizar el borrado.');
+            return redirect(session()->get('ruta_origen', '/tarifas'));
+        }
+
+        $datos = [
+            'tabla' => 'tarifas',
+            'ID'    => $id,
+        ];
+
+        $conexGsbase = new ConexGsbase();
+        $res = $conexGsbase->request_gsBase('ws-web', 'a_delete', json_encode($datos), TRUE);
+
+        if (trim((string) $res) === 'ok') {
             $request->session()->put('accion', 'insertar');
-			//MC - 12/09/2024 - Cambio mensajes flash
-			//flash('Hubo un problema al guardar el registro. Inténtelo otra vez.', 'danger');
-			$message = 'Hubo un problema al guardar el registro. Inténtelo otra vez.';
-			$request->session()->flash('error', $message);
-            return redirect(session()->get('ruta_origen'))->withInput();
-        }
-    }
-
-    public function actualizarTarifa(tarifasRequest $request) {
-
-        //Leemos los datos del formulario
-        $id = $request->id;
-        $tp_deno = $request->TP_DENO;
-
-        if ("$id" == "") {
-			//MC - 12/09/2024 - Cambio mensajes flash
-			//flash('No se está enviando el ID del registro. Imposible realizar la modificación.', 'danger');
-			$message = 'No se está enviando el ID del registro. Imposible realizar la modificación.';
-			$request->session()->flash('error', $message);
-            return redirect(session()->get('ruta_origen'));
-        }
-
-        //A los campos que vengan vacíos debemos asignarles el valor vacío sino al hacer el JSON los convierte a null y da error al insertar en gsBase
-        $ls_campos = array('tp_deno');
-        foreach ($ls_campos as $campo) {
-            $valor = $$campo;
-            if ($valor == "") {
-                $$campo = '';
-            }
-        }
-
-        $datos = array('tabla' => 'tarifas', 'ID' => $id, 'TP_DENO' => $tp_deno);
-        
-        //$datos = json_encode($datos, JSON_UNESCAPED_UNICODE);
-        $datos = json_encode($datos);
-        //$datos = json_encode($datos,JSON_UNESCAPED_SLASHES);
-
-        /*$nombre_archivo = config('app.log_app');
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . " DATOS de entrada actualizar tarifas: " . $datos . "\n");
-        }*/
-
-        //Realizamos la solicitud a gsBase 
-        $conexGsbase = new ConexGsbase();
-        $res = $conexGsbase->request_gsBase('ws-web', 'a_update', $datos, TRUE);
-
-        /*$mensaje = 'Resultado de la actualización de tarifas ' . $res;
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . " " . $mensaje . "\n");
-        }*/
-
-        //En caso de realizar la operación correctamente devuelve el registro en un object
-        $res = json_decode($res);
-        $tipo = gettype($res);
-        if ($tipo === 'object') {
-            $request->session()->put('accion', 'actualizar');
-			//MC - 12/09/2024 - Cambio mensajes flash
-            //flash('Registro actualizado satisfactoriamente.', 'success');
-			$message = 'Registro actualizado satisfactoriamente.';
-            $request->session()->flash('message', $message);
-            $res = (array) $res;
-            foreach ($res as $clave => $valor) {
-                $tipo = gettype($valor);
-                if ($tipo === 'array') {
-                    $res[$clave] = json_encode($valor);
-                }
-                /*if ($archivo = fopen($nombre_archivo, "a+")) {
-                    fwrite($archivo, date("d m Y h:i:sa") . " CAMPO " . $clave . " TIPO " . $tipo . "\n");
-                }*/
-            }
-            return redirect(session()->get('ruta_origen'))->withInput($res);
+            $request->session()->flash('message', 'Tarifa eliminada satisfactoriamente.');
         } else {
             $request->session()->put('accion', 'actualizar');
-            //MC - 12/09/2024 - Cambio mensajes flash
-            //flash('Hubo un problema al actualizar el registro. Inténtelo otra vez.', 'danger');
-			$message = 'Hubo un problema al actualizar el registro. Inténtelo otra vez.';
-			$request->session()->flash('error', $message);
-            return redirect(session()->get('ruta_origen'))->withInput();
+            $request->session()->flash('error', 'Hubo un problema al eliminar la tarifa. Inténtelo otra vez.');
         }
+
+        return redirect(session()->get('ruta_origen', '/tarifas'));
     }
 
-    public function borrarTarifa(Request $request, $id) {
-
-        /*$nombre_archivo = config('app.log_app');
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . "Borrar tarifas: " . $id . "\n");
-        }*/
-
-        if ("$id" == "") {
-          	//MC - 12/09/2024 - Cambio mensajes flash
-            //flash('No se está enviando el ID del registro. Imposible realizar el borrado.', 'danger');
-			$message = 'No se está enviando el ID del registro. Imposible realizar el borrado.';
-			$request->session()->flash('error', $message);
-            return redirect(session()->get('ruta_origen'));
-        }
-
-        $datos = array('tabla' => 'tarifas', 'ID' => $id);
-        $datos = json_encode($datos);
-
-        /*$nombre_archivo = config('app.log_app');
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . " DATOS de entrada borrar tarifas: " . $datos . "\n");
-        }*/
-
-        //Realizamos la solicitud a gsBase 
-        $conexGsbase = new ConexGsbase();
-        $res = $conexGsbase->request_gsBase('ws-web', 'a_delete', $datos, TRUE);
-
-        /*$mensaje = 'Resultado del borrado de tarifas ' . $res;
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . " " . $mensaje . "\n");
-        }*/
-
-        if ($res == 'ok') {
-            $request->session()->put('accion', 'insertar');
-            //MC - 12/09/2024 - Cambio mensajes flash
-            //flash('Registro eliminado satisfactoriamente.', 'success');
-			$message = 'Registro eliminado satisfactoriamente.';
-			$request->session()->flash('message', $message);
-
-        } else {
-            $request->session()->put('accion', 'actualizar');
-			//MC - 12/09/2024 - Cambio mensajes flash
-			//flash('Hubo un problema al eliminar el registro. Inténtelo otra vez.', 'danger');
-			$message = 'Hubo un problema al eliminar el registro. Inténtelo otra vez.';
-			$request->session()->flash('error', $message);
-        }
-        return redirect(session()->get('ruta_origen'));
-    }
-    
-    public function fkTarifas(Request $request){
+    /**
+     * Vista de Tarifas abierta en modo Clave Ajena desde otro formulario.
+     */
+    public function fkTarifas(Request $request)
+    {
         $request->session()->put('ruta_origen', '/clave_ajena/tarifas');
         return view('layouts.fk_tarifas');
     }
-
 }

@@ -74,15 +74,17 @@
                                 <ul class="nav">
                                     <li><a href="{{ url('/fpago') }}" target="_blank">Formas de Pago <i class="glyphicon glyphicon-new-window"></i></a></li>
                                     <li><a href="{{ url('/tarifas') }}" target="_blank">Tarifas <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                    <li><a href="{{ url('/familias') }}" target="_blank">Grupos/Familias <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                    <li><a href="{{ url('/sectores') }}" target="_blank">Sectores <i class="glyphicon glyphicon-new-window"></i></a></li>
+                                    <li><a href="{{ url('/familias') }}" target="_blank">Familias y Grupos <i class="glyphicon glyphicon-new-window"></i></a></li>
+                                    <li><a href="{{ url('/capitulos') }}" target="_blank">Capítulos <i class="glyphicon glyphicon-new-window"></i></a></li>
+                                    <li><a href="{{ url('/categorias') }}" target="_blank">Categorías Profesionales <i class="glyphicon glyphicon-new-window"></i></a></li>
+                                    <li><a href="{{ url('/actividad-pro') }}" target="_blank">Actividad del Proveedor <i class="glyphicon glyphicon-new-window"></i></a></li>
                                     <li><a href="{{ url('/zonas') }}" target="_blank">Zonas <i class="glyphicon glyphicon-new-window"></i></a></li>
                                     <li><a href="{{ url('/clientes') }}" target="_blank">Clientes <i class="glyphicon glyphicon-new-window"></i></a></li>
                                     <li><a href="{{ url('/proveedores') }}" target="_blank">Proveedores <i class="glyphicon glyphicon-new-window"></i></a></li>
                                     <li><a href="{{ url('/articulos') }}" target="_blank">Artículos <i class="glyphicon glyphicon-new-window"></i></a></li>
                                     <li><a href="{{ url('/almacenes') }}" target="_blank">Almacenes <i class="glyphicon glyphicon-new-window"></i></a></li>
                                     <li><a href="{{ url('/bancos') }}" target="_blank">Bancos <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                    <li><a href="{{ url('/vendedores') }}" target="_blank">Vendedores <i class="glyphicon glyphicon-new-window"></i></a></li>
+                                    <li><a href="{{ url('/vendedores') }}" target="_blank">Captadores / Gestores <i class="glyphicon glyphicon-new-window"></i></a></li>
                                     <li><a href="{{ url('/fcli_acs') }}" target="_blank">Acciones Comerciales <i class="glyphicon glyphicon-new-window"></i></a></li>
                                 </ul>
                         </li>
@@ -93,6 +95,14 @@
                                     <li><a href="{{ url('/pedidos_pr') }}" target="_blank">Pedidos <i class="glyphicon glyphicon-new-window"></i></a></li>
                                     <li><a href="{{ url('/alb-compra') }}" target="_blank">Albaranes <i class="glyphicon glyphicon-new-window"></i></a></li>
                                     <li><a href="{{ url('/facturas-r') }}" target="_blank">Facturas <i class="glyphicon glyphicon-new-window"></i></a></li>
+                                </ul>
+                            </li>
+                        @endif
+                        @if (!in_array('proyectos',auth()->user()->accesos))
+                            <li><a href="{{ url('/proyectos') }}" target="_blank">Proyectos <i class="glyphicon glyphicon-new-window"></i></a>
+                                <ul class="nav">
+                                    <li><a href="{{ url('/obras-visor-global') }}" target="_blank">Visor Global de Proyectos <i class="glyphicon glyphicon-new-window"></i></a></li>
+                                    <li><a href="{{ url('/capitulos?menu=proyectos') }}" target="_blank">Capítulos <i class="glyphicon glyphicon-new-window"></i></a></li>
                                 </ul>
                             </li>
                         @endif

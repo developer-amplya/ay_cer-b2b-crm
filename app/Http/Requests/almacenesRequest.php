@@ -4,7 +4,6 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\Validator;
 
 class almacenesRequest extends FormRequest
 {
@@ -13,14 +12,9 @@ class almacenesRequest extends FormRequest
      *
      * @return bool
      */
-    public function authorize() {
-
-        if (Auth::check()) {
-            // The user is logged in...
-            return true;
-        } else {
-            return false;
-        }
+    public function authorize()
+    {
+        return Auth::check();
     }
 
     /**
@@ -31,10 +25,26 @@ class almacenesRequest extends FormRequest
     public function rules()
     {
         return [
-            //Definimos las validaciones de los campos
-            'AM_DENO' => 'nullable|string',
-            'AM_CAJA' => 'required|string',
-            'AM_BCO' => 'required|string'
+            'id'      => 'nullable|string|max:2',
+            'AM_DENO' => 'required|string|max:40',
+            'AM_CAJA' => 'nullable|string|max:2',
+            'AM_BCO'  => 'nullable|string|max:2',
+        ];
+    }
+
+    /**
+     * Mensajes de validación personalizados.
+     *
+     * @return array
+     */
+    public function messages()
+    {
+        return [
+            'id.max'           => 'El código de almacén no puede superar los 2 caracteres.',
+            'AM_DENO.required' => 'El Nombre del Almacén es obligatorio.',
+            'AM_DENO.max'      => 'El Nombre del Almacén no puede superar los 40 caracteres.',
+            'AM_CAJA.max'      => 'El código de Caja no puede superar los 2 caracteres.',
+            'AM_BCO.max'       => 'El código de Banco no puede superar los 2 caracteres.',
         ];
     }
 }

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\actividadproController;
 use App\Http\Controllers\ajaxController;
 use App\Http\Controllers\albcompraController;
 use App\Http\Controllers\albventaController;
@@ -9,6 +10,8 @@ use App\Http\Controllers\archivosController;
 use App\Http\Controllers\articulosController;
 use App\Http\Controllers\ayudaController;
 use App\Http\Controllers\bancosController;
+use App\Http\Controllers\capitulosController;
+use App\Http\Controllers\categoriasController;
 use App\Http\Controllers\clientesController;
 use App\Http\Controllers\cobrosController;
 use App\Http\Controllers\comprasController;
@@ -35,6 +38,7 @@ use App\Http\Controllers\mapawebController;
 use App\Http\Controllers\maquinasController;
 use App\Http\Controllers\mvcajaController;
 use App\Http\Controllers\necesidadesProduccionController;
+use App\Http\Controllers\obrasVisorGlobalController;
 use App\Http\Controllers\pagosController;
 use App\Http\Controllers\paisesController;
 use App\Http\Controllers\parametrosController;
@@ -46,6 +50,7 @@ use App\Http\Controllers\posibilidadesProduccionController;
 use App\Http\Controllers\presupuestosController;
 use App\Http\Controllers\produccionController;
 use App\Http\Controllers\proveedoresController;
+use App\Http\Controllers\proyectosController;
 use App\Http\Controllers\prtesoreriaController;
 use App\Http\Controllers\recuperaPassController;
 use App\Http\Controllers\remesasController;
@@ -131,6 +136,7 @@ Route::middleware(['auth', 'check.role:admin','check.ejercicio'])->group(functio
     Route::get('/archivos', [archivosController::class, 'index']);
     Route::get('/compras', [comprasController::class, 'index']);
     Route::get('/ventas', [ventasController::class, 'index']);
+    Route::get('/proyectos', [proyectosController::class, 'index']);
     Route::get('/almacen', [almacenController::class, 'index']);
     Route::get('/tesoreria', [tesoreriaController::class, 'index']);
     Route::get('/crm', [crmController::class, 'index']);
@@ -145,11 +151,12 @@ Route::post('/actualizar_en_fpago', [fpagoController::class, 'actualizarFpago'])
 Route::get('/borrar_en_fpago/{id}', [fpagoController::class, 'borrarFpago'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 Route::get('/clave_ajena/fpago', [fpagoController::class, 'fkFpago'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 
-Route::get('/sectores', [sectoresController::class, 'index'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
-Route::post('/insertar_en_sectores', [sectoresController::class, 'insertarSector'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
-Route::post('/actualizar_en_sectores', [sectoresController::class, 'actualizarSector'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
-Route::get('/borrar_en_sectores/{id}', [sectoresController::class, 'borrarSector'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
-Route::get('/clave_ajena/sectores', [sectoresController::class, 'fkSectores'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+// Desactivado temporalmente: Sectores
+// Route::get('/sectores', [sectoresController::class, 'index'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+// Route::post('/insertar_en_sectores', [sectoresController::class, 'insertarSector'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+// Route::post('/actualizar_en_sectores', [sectoresController::class, 'actualizarSector'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+// Route::get('/borrar_en_sectores/{id}', [sectoresController::class, 'borrarSector'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+// Route::get('/clave_ajena/sectores', [sectoresController::class, 'fkSectores'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 
 Route::get('/zonas', [zonasController::class, 'index'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 Route::post('/insertar_en_zonas', [zonasController::class, 'insertarZona'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
@@ -168,6 +175,7 @@ Route::post('/insertar_en_familias', [familiasController::class, 'insertarFamili
 Route::post('/actualizar_en_familias', [familiasController::class, 'actualizarFamilias'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 Route::get('/borrar_en_familias/{id}', [familiasController::class, 'borrarFamilias'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 Route::get('/clave_ajena/familias', [familiasController::class, 'fkFamilias'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/familias/importar', [familiasController::class, 'importarFamilias'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 
 Route::get('/clientes', [clientesController::class, 'index'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 Route::post('/insertar_en_clientes', [clientesController::class, 'insertarClientes'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
@@ -210,6 +218,26 @@ Route::post('/insertar_en_bancos', [bancosController::class, 'insertarBancos'])-
 Route::post('/actualizar_en_bancos', [bancosController::class, 'actualizarBancos'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 Route::get('/borrar_en_bancos/{id}', [bancosController::class, 'borrarBancos'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 Route::get('/clave_ajena/bancos', [bancosController::class, 'fkBancos'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+
+Route::get('/capitulos', [capitulosController::class, 'index'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/insertar_en_capitulos', [capitulosController::class, 'insertarCapitulos'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/actualizar_en_capitulos', [capitulosController::class, 'actualizarCapitulos'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::get('/borrar_en_capitulos/{id}', [capitulosController::class, 'borrarCapitulos'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::get('/clave_ajena/capitulos', [capitulosController::class, 'fkCapitulos'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/capitulos/guardar_grupo_cap', [capitulosController::class, 'guardarGrupoCap'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/capitulos/importar', [capitulosController::class, 'importarCapitulos'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+
+Route::get('/categorias', [categoriasController::class, 'index'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/insertar_en_categorias', [categoriasController::class, 'insertarCategorias'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/actualizar_en_categorias', [categoriasController::class, 'actualizarCategorias'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::get('/borrar_en_categorias/{id}', [categoriasController::class, 'borrarCategorias'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::get('/clave_ajena/categorias', [categoriasController::class, 'fkCategorias'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+
+Route::get('/actividad-pro', [actividadproController::class, 'index'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/insertar_en_actividad-pro', [actividadproController::class, 'insertarActividadPro'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/actualizar_en_actividad-pro', [actividadproController::class, 'actualizarActividadPro'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::get('/borrar_en_actividad-pro/{id}', [actividadproController::class, 'borrarActividadPro'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::get('/clave_ajena/actividad-pro', [actividadproController::class, 'fkActividadPro'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 
 Route::get('/fcli_acs', [fcliacsController::class, 'index'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 Route::post('/insertar_en_fcli_acs', [fcliacsController::class, 'insertarFcliacs'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
@@ -258,6 +286,10 @@ Route::get('/borrar_en_pedidos_pr/{id}', [pedidosprController::class, 'borrarPed
 Route::post('/recepcionar_pedidos_pr/{id}/{su_alb}', [pedidosprController::class, 'recepcionarPedidospr'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 
 /** Todas las rutas del menú Almacén * */
+/** Todas las rutas del menú Proyectos * */
+Route::get('/obras-visor-global', [obrasVisorGlobalController::class, 'index'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/obras-visor-global/resumen', [obrasVisorGlobalController::class, 'obtenerResumen'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/obras-visor-global/reparto-gastos', [obrasVisorGlobalController::class, 'obtenerRepartoGastos'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 Route::get('/inventario', [inventarioController::class, 'index'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 Route::post('/insertar_en_inventario', [inventarioController::class, 'insertarInventario'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 Route::post('/actualizar_en_inventario', [inventarioController::class, 'actualizarInventario'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
@@ -277,11 +309,15 @@ Route::get('/cobros', [cobrosController::class, 'index'])->middleware('auth', 'c
 Route::post('/insertar_en_cobros', [cobrosController::class, 'insertarCobros'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 Route::post('/actualizar_en_cobros', [cobrosController::class, 'actualizarCobros'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 Route::get('/borrar_en_cobros/{id}', [cobrosController::class, 'borrarCobros'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/cobros/facturas_pendientes/{cdcl}', [cobrosController::class, 'facturasPendientesCliente'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/cobros/info_extra', [cobrosController::class, 'infoExtra'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 
 Route::get('/remesas', [remesasController::class, 'index'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 Route::post('/insertar_en_remesas', [remesasController::class, 'insertarRemesas'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 Route::post('/actualizar_en_remesas', [remesasController::class, 'actualizarRemesas'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 Route::get('/borrar_en_remesas/{id}', [remesasController::class, 'borrarRemesas'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/remesas/cobros_pendientes', [remesasController::class, 'cobrosPendientes'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/remesas/info_extra', [remesasController::class, 'infoExtra'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 
 Route::get('/mvcaja', [mvcajaController::class, 'index'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 Route::post('/insertar_en_mvcaja', [mvcajaController::class, 'insertarMvcaja'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
@@ -295,12 +331,18 @@ Route::get('/pagos', [pagosController::class, 'index'])->middleware('auth', 'che
 Route::post('/insertar_en_pagos', [pagosController::class, 'insertarPagos'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 Route::post('/actualizar_en_pagos', [pagosController::class, 'actualizarPagos'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 Route::get('/borrar_en_pagos/{id}', [pagosController::class, 'borrarPagos'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/pagos/facturas_pendientes/{cdcpr}', [pagosController::class, 'facturasPendientesProveedor'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/pagos/info_extra', [pagosController::class, 'infoExtra'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/pagos/pendientes_masivo', [pagosController::class, 'listarPendientesMasivo'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/pagos/cambio_masivo', [pagosController::class, 'cambioMasivo'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 
 Route::get('/transferencias', [transferenciasController::class, 'index'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 Route::post('/insertar_en_transferencias', [transferenciasController::class, 'insertarTransferencias'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 Route::post('/actualizar_en_transferencias', [transferenciasController::class, 'actualizarTransferencias'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 Route::get('/borrar_en_transferencias/{id}', [transferenciasController::class, 'borrarTransferencias'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 Route::post('/exportar_sepa_xml/{id}/{fecha_env}/{fecha_car}', [transferenciasController::class, 'exportarSEPAXML'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/transferencias/pagos_pendientes', [transferenciasController::class, 'pagosPendientes'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
+Route::post('/transferencias/info_extra', [transferenciasController::class, 'infoExtra'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
 
 /** Todas las rutas del menú CRM * */
 Route::get('/llamadas', [llamadasController::class, 'index'])->middleware('auth', 'check.role:admin', 'check.ejercicio');
