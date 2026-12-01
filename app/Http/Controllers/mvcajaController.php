@@ -4,225 +4,258 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Http\Requests\mvcajaRequest;
-use App\Auth\ConexGsbase; #Librería de conexión con gsBase
+use App\Auth\ConexGsbase;
 
-class mvcajaController extends Controller {
-
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
-    public function __construct() {
+class mvcajaController extends Controller
+{
+    public function __construct()
+    {
         $this->middleware('auth');
     }
 
     /**
-     * Show the application dashboard.
-     *
-     * @return \Illuminate\Http\Response
+     * Decodifica JSON de gsBase con tolerancia a juegos de caracteres mixtos.
      */
-    public function index(Request $request) {
-        //Ruta Origen
-        $request->session()->put('ruta_origen', '/mvcaja');
-        return view('layouts.mvcaja');
+    private function jsonDecodeGsBase($raw)
+    {
+        if (!is_string($raw)) {
+            return $raw;
+        }
+        $decoded = json_decode($raw, true);
+        if ($decoded !== null) {
+            return $decoded;
+        }
+        if (trim($raw) === '') {
+            return null;
+        }
+        $utf8 = mb_convert_encoding($raw, 'UTF-8', 'ISO-8859-1, Windows-1252, UTF-8');
+        $decoded = json_decode($utf8, true);
+        if ($decoded !== null) {
+            return $decoded;
+        }
+        return json_decode(utf8_encode($raw), true);
     }
 
     /**
-     * +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-     * @name crear
-     * @param $request
-     * @return redirect
+     * Normaliza códigos numéricos con ceros a la izquierda según longitud Dcts.
      */
-    public function insertarMvcaja(mvcajaRequest $request) {
+    private function normalizarCodigo($codigo, $longitud)
+    {
+        $codigo = trim((string) $codigo);
+        if ($codigo === '') {
+            return '';
+        }
+        if (ctype_digit($codigo) && strlen($codigo) < $longitud) {
+            $codigo = str_pad($codigo, $longitud, '0', STR_PAD_LEFT);
+        }
+        return substr($codigo, 0, $longitud);
+    }
 
-        //Leemos los datos del formulario
-        $mv_fec = $request->MV_FEC;
-        $mv_cto = $request->MV_CTO;
-        $mv_impo = $request->MV_IMPO;
-        $mv_bao = $request->MV_BAO;
-        $mv_bad = $request->MV_BAD;
+    /**
+     * Ejecuta un a_select en gsBase normalizando objeto único y lista de registros.
+     */
+    private function selectGsBase(ConexGsbase $conex, $tabla, $campos, array $preguntas = [])
+    {
+        $payload = json_encode([
+            'tabla'     => $tabla,
+            'campos'    => $campos,
+            'preguntas' => $preguntas,
+        ]);
+        $raw = $conex->request_gsBase('ws-web', 'a_select', $payload, false);
+        $decoded = $this->jsonDecodeGsBase($raw);
+        if (!is_array($decoded) || count($decoded) === 0) {
+            return [];
+        }
+        if (!isset($decoded[0]) || !is_array($decoded[0])) {
+            return [$decoded];
+        }
+        return $decoded;
+    }
 
-        //A los campos que vengan vacíos debemos asignarles el valor vacío sino al hacer el JSON los convierte a null y da error al insertar en gsBase
-        $ls_campos = array('mv_cto');
-        foreach ($ls_campos as $campo) {
-            $valor = $$campo;
-            if ($valor == "") {
-                $$campo = '';
+    /**
+     * Formatea la respuesta de gsBase para flashear en withInput().
+     */
+    private function formatearRespuestaMvcaja($res, Request $request = null)
+    {
+        $res = (array) $res;
+        foreach ($res as $clave => $valor) {
+            if (is_array($valor) || is_object($valor)) {
+                $res[$clave] = json_encode($valor);
             }
         }
 
-        $datos = array('tabla' => 'mvcaja', 'MV_FEC' => $mv_fec, 'MV_CTO' => $mv_cto, 'MV_IMPO' => $mv_impo, 'MV_BAO' => $mv_bao, 'MV_BAD' => $mv_bad);
-        $datos = json_encode($datos);
-
-        /*$nombre_archivo = config('app.log_app');
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . " DATOS de entrada insertar mvcaja: " . $datos . "\n");
-        }*/
-		
-        //Realizamos la solicitud a gsBase 
-        $conexGsbase = new ConexGsbase();
-        $res = $conexGsbase->request_gsBase('ws-web', 'a_insert', $datos, TRUE);
-
-        /*$mensaje = 'Resultado de la creación de mvcaja: ' . $res;
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . " " . $mensaje . "\n");
-        }*/
-
-        //En caso de realizar la operación correctamente devuelve el registro en un object
-        $res = json_decode($res);
-        $tipo = gettype($res);
-        if ($tipo === 'object') {
-            $request->session()->put('accion', 'actualizar');
-			//MC - 12/09/2024 - Cambio mensajes flash
-			//flash('Registro guardado satisfactoriamente.', 'success');
-			$message = 'Registro guardado satisfactoriamente.';
-			$request->session()->flash('message', $message);
-            $res = (array) $res;
-            foreach ($res as $clave => $valor) {                
-                $tipo = gettype($valor); 
-                if ($tipo === 'array'){
-                    $res[$clave] = json_encode($valor);                    
+        // Asegurar denominaciones de banco origen y destino para la vista
+        if (empty($res['MV_BAO_DENO']) && !empty($res['MV_BOD'])) {
+            $res['MV_BAO_DENO'] = trim((string) $res['MV_BOD']);
+        }
+        if (empty($res['MV_BAD_DENO']) && !empty($res['MV_BDD'])) {
+            $res['MV_BAD_DENO'] = trim((string) $res['MV_BDD']);
+        }
+        if ($request !== null) {
+            foreach (['MV_BAO_DENO', 'MV_BAD_DENO'] as $campo) {
+                if ((!isset($res[$campo]) || trim((string) $res[$campo]) === '') && trim((string) $request->input($campo, '')) !== '') {
+                    $res[$campo] = trim((string) $request->input($campo, ''));
                 }
-                /*if ($archivo = fopen($nombre_archivo, "a+")) {
-                    fwrite($archivo, date("d m Y h:i:sa") . " CAMPO " . $clave . " TIPO " . $tipo . "\n");
-                }*/
             }
-            return redirect(session()->get('ruta_origen'))->withInput($res);
-        } else {
+        }
+
+        return $res;
+    }
+
+    /**
+     * Muestra la vista Movimientos Caja/Bancos.
+     */
+    public function index(Request $request)
+    {
+        $request->session()->put('ruta_origen', '/mvcaja');
+        $valor_inicial = trim((string) $request->input('id', ''));
+        return view('layouts.mvcaja', compact('valor_inicial'));
+    }
+
+    /**
+     * Inserta un nuevo movimiento Caja/Banco en gsBase.
+     */
+    public function insertarMvcaja(mvcajaRequest $request)
+    {
+        $mvBao = $this->normalizarCodigo($request->input('MV_BAO', ''), 2);
+        $mvBad = $this->normalizarCodigo($request->input('MV_BAD', ''), 2);
+
+        if ($mvBao !== '' && $mvBao === $mvBad) {
             $request->session()->put('accion', 'insertar');
-			//MC - 12/09/2024 - Cambio mensajes flash
-			//flash('Hubo un problema al guardar el registro. Inténtelo otra vez.', 'danger');
-			$message = 'Hubo un problema al guardar el registro. Inténtelo otra vez.';
-			$request->session()->flash('error', $message);
-            return redirect(session()->get('ruta_origen'))->withInput();
+            $request->session()->flash('error', 'El Banco/Caja Origen y el Banco/Caja Destino no pueden ser el mismo.');
+            return redirect(session()->get('ruta_origen', '/mvcaja'))->withInput();
         }
+
+        $datos = [
+            'tabla'   => 'mvcaja',
+            'MV_FEC'  => trim((string) $request->input('MV_FEC', '')),
+            'MV_DCTO' => trim((string) $request->input('MV_DCTO', '')),
+            'MV_CTO'  => trim((string) $request->input('MV_CTO', '')),
+            'MV_IMPO' => round((float) $request->input('MV_IMPO', 0), 2),
+            'MV_BAO'  => $mvBao,
+            'MV_BAD'  => $mvBad,
+            'MV_CTB'  => trim((string) $request->input('MV_CTB', '')),
+        ];
+
+        $conexGsbase = new ConexGsbase();
+        $resRaw = $conexGsbase->request_gsBase('ws-web', 'a_insert', json_encode($datos), true);
+        $res = $this->jsonDecodeGsBase($resRaw);
+
+        if (is_array($res) && isset($res[0]) && is_array($res[0])) {
+            $res = $res[0];
+        }
+
+        if (is_array($res) && isset($res['id'])) {
+            $request->session()->put('accion', 'actualizar');
+            $request->session()->flash('message', 'Movimiento nº ' . $res['id'] . ' guardado satisfactoriamente.');
+            $formatted = $this->formatearRespuestaMvcaja($res, $request);
+            return redirect(session()->get('ruta_origen', '/mvcaja'))->withInput($formatted);
+        }
+
+        $request->session()->put('accion', 'insertar');
+        $errorMsg = (is_string($resRaw) && trim($resRaw) !== '' && trim($resRaw) !== '-2')
+            ? trim($resRaw)
+            : 'Hubo un problema al guardar el movimiento. Inténtelo otra vez.';
+        $request->session()->flash('error', $errorMsg);
+        return redirect(session()->get('ruta_origen', '/mvcaja'))->withInput();
     }
 
-    public function actualizarMvcaja(mvcajaRequest $request) {
-
-        //Leemos los datos del formulario
-        $mv_fec = $request->MV_FEC;
-        $mv_cto = $request->MV_CTO;
-        $mv_impo = $request->MV_IMPO;
-        $mv_bao = $request->MV_BAO;
-        $mv_bad = $request->MV_BAD;
-
-        //A los campos que vengan vacíos debemos asignarles el valor vacío sino al hacer el JSON los convierte a null y da error al insertar en gsBase
-        $ls_campos = array('mv_cto');
-        foreach ($ls_campos as $campo) {
-            $valor = $$campo;
-            if ($valor == "") {
-                $$campo = '';
-            }
+    /**
+     * Actualiza un movimiento Caja/Banco existente en gsBase.
+     */
+    public function actualizarMvcaja(mvcajaRequest $request)
+    {
+        $id = trim((string) $request->input('id', ''));
+        if ($id === '') {
+            $request->session()->flash('error', 'No se está enviando el código del movimiento. Imposible realizar la modificación.');
+            return redirect(session()->get('ruta_origen', '/mvcaja'));
         }
 
-        if ("$id" == "") {
-			//MC - 12/09/2024 - Cambio mensajes flash
-			//flash('No se está enviando el ID del registro. Imposible realizar la modificación.', 'danger');
-			$message = 'No se está enviando el ID del registro. Imposible realizar la modificación.';
-			$request->session()->flash('error', $message);
-            return redirect(session()->get('ruta_origen'));
+        $mvBao = $this->normalizarCodigo($request->input('MV_BAO', ''), 2);
+        $mvBad = $this->normalizarCodigo($request->input('MV_BAD', ''), 2);
+
+        if ($mvBao !== '' && $mvBao === $mvBad) {
+            $request->session()->put('accion', 'actualizar');
+            $request->session()->flash('error', 'El Banco/Caja Origen y el Banco/Caja Destino no pueden ser el mismo.');
+            return redirect(session()->get('ruta_origen', '/mvcaja'))->withInput();
         }
 
-        $datos = array('tabla' => 'mvcaja', 'ID' => $id, 'MV_FEC' => $mv_fec, 'MV_CTO' => $mv_cto, 'MV_IMPO' => $mv_impo, 'MV_BAO' => $mv_bao, 'MV_BAD' => $mv_bad);
-        $datos = json_encode($datos);
+        $datos = [
+            'tabla'   => 'mvcaja',
+            'ID'      => $id,
+            'MV_FEC'  => trim((string) $request->input('MV_FEC', '')),
+            'MV_DCTO' => trim((string) $request->input('MV_DCTO', '')),
+            'MV_CTO'  => trim((string) $request->input('MV_CTO', '')),
+            'MV_IMPO' => round((float) $request->input('MV_IMPO', 0), 2),
+            'MV_BAO'  => $mvBao,
+            'MV_BAD'  => $mvBad,
+            'MV_CTB'  => trim((string) $request->input('MV_CTB', '')),
+        ];
 
-        /*$nombre_archivo = config('app.log_app');
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . " DATOS de entrada insertar mvcaja: " . $datos . "\n");
-        }*/
-
-        //Realizamos la solicitud a gsBase 
         $conexGsbase = new ConexGsbase();
-        $res = $conexGsbase->request_gsBase('ws-web', 'a_update', $datos, TRUE);
+        $resRaw = $conexGsbase->request_gsBase('ws-web', 'a_update', json_encode($datos), true);
+        $res = $this->jsonDecodeGsBase($resRaw);
 
-        /*$mensaje = 'Resultado de la actualización de mvcaja: ' . $res;
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . " " . $mensaje . "\n");
-        }*/
-
-        //En caso de realizar la operación correctamente devuelve el registro en un object
-        $res = json_decode($res);
-        $tipo = gettype($res);
-        if ($tipo === 'object') {
-            $request->session()->put('accion', 'actualizar');
-			//MC - 12/09/2024 - Cambio mensajes flash
-            //flash('Registro actualizado satisfactoriamente.', 'success');
-			$message = 'Registro actualizado satisfactoriamente.';
-            $request->session()->flash('message', $message);
-            $res = (array) $res;
-            foreach ($res as $clave => $valor) {
-                $tipo = gettype($valor);
-                if ($tipo === 'array') {
-                    $res[$clave] = json_encode($valor);
-                }
-                /*if ($archivo = fopen($nombre_archivo, "a+")) {
-                    fwrite($archivo, date("d m Y h:i:sa") . " CAMPO " . $clave . " TIPO " . $tipo . "\n");
-                }*/
-            }
-            return redirect(session()->get('ruta_origen'))->withInput($res);
-        } else {
-            $request->session()->put('accion', 'actualizar');
-            //MC - 12/09/2024 - Cambio mensajes flash
-            //flash('Hubo un problema al actualizar el registro. Inténtelo otra vez.', 'danger');
-			$message = 'Hubo un problema al actualizar el registro. Inténtelo otra vez.';
-			$request->session()->flash('error', $message);
-            return redirect(session()->get('ruta_origen'))->withInput();
+        if (is_array($res) && isset($res[0]) && is_array($res[0])) {
+            $res = $res[0];
         }
+
+        if (is_array($res) && isset($res['id'])) {
+            $request->session()->put('accion', 'actualizar');
+            $request->session()->flash('message', 'Movimiento nº ' . $res['id'] . ' actualizado satisfactoriamente.');
+            $formatted = $this->formatearRespuestaMvcaja($res, $request);
+            return redirect(session()->get('ruta_origen', '/mvcaja'))->withInput($formatted);
+        }
+
+        $request->session()->put('accion', 'actualizar');
+        $errorMsg = (is_string($resRaw) && trim($resRaw) !== '' && trim($resRaw) !== '-2')
+            ? trim($resRaw)
+            : 'Hubo un problema al actualizar el movimiento. Inténtelo otra vez.';
+        $request->session()->flash('error', $errorMsg);
+        return redirect(session()->get('ruta_origen', '/mvcaja'))->withInput();
     }
 
-    public function borrarMvcaja(Request $request, $id) {
-
-        /*$nombre_archivo = config('app.log_app');
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . "Borrar mvcaja: " . $id . "\n");
-        }*/
-
-        if ("$id" == "") {
-          	//MC - 12/09/2024 - Cambio mensajes flash
-            //flash('No se está enviando el ID del registro. Imposible realizar el borrado.', 'danger');
-			$message = 'No se está enviando el ID del registro. Imposible realizar el borrado.';
-			$request->session()->flash('error', $message);
-            return redirect(session()->get('ruta_origen'));
+    /**
+     * Elimina un movimiento validando regla_borra (MV_CTB = S bloquea borrado).
+     */
+    public function borrarMvcaja(Request $request, $id)
+    {
+        $id = trim((string) $id);
+        if ($id === '') {
+            $request->session()->flash('error', 'No se está enviando el código del movimiento. Imposible realizar el borrado.');
+            return redirect(session()->get('ruta_origen', '/mvcaja'));
         }
 
-        $datos = array('tabla' => 'mvcaja', 'ID' => $id);
-        $datos = json_encode($datos);
-
-        /*$nombre_archivo = config('app.log_app');
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . " DATOS de entrada borrar mvcaja: " . $datos . "\n");
-        }*/
-
-        //Realizamos la solicitud a gsBase 
         $conexGsbase = new ConexGsbase();
-        $res = $conexGsbase->request_gsBase('ws-web', 'a_delete', $datos, TRUE);
 
-        /*$mensaje = 'Resultado del borrado de mvcaja ' . $res;
-        if ($archivo = fopen($nombre_archivo, "a+")) {
-            fwrite($archivo, date("d m Y h:i:sa") . " " . $mensaje . "\n");
-        }*/
+        // Validar regla_borra: MV_CTB,=,S
+        $regs = $this->selectGsBase($conexGsbase, 'mvcaja', 'MV_CTB', [['0', '=', $id]]);
+        if (count($regs) > 0 && trim((string) ($regs[0]['MV_CTB'] ?? '')) === 'S') {
+            $request->session()->put('accion', 'actualizar');
+            $request->session()->flash('error', 'No puede eliminar el movimiento nº ' . $id . ' porque ya está contabilizado.');
+            return redirect(session()->get('ruta_origen', '/mvcaja') . '?id=' . urlencode($id));
+        }
 
-        if ($res == 'ok') {
+        $datos = json_encode(['tabla' => 'mvcaja', 'ID' => $id]);
+        $res = $conexGsbase->request_gsBase('ws-web', 'a_delete', $datos, true);
+
+        if (trim((string) $res) === 'ok') {
             $request->session()->put('accion', 'insertar');
-            //MC - 12/09/2024 - Cambio mensajes flash
-            //flash('Registro eliminado satisfactoriamente.', 'success');
-			$message = 'Registro eliminado satisfactoriamente.';
-			$request->session()->flash('message', $message);
+            $request->session()->flash('message', 'Movimiento nº ' . $id . ' eliminado satisfactoriamente.');
         } else {
             $request->session()->put('accion', 'actualizar');
-			//MC - 12/09/2024 - Cambio mensajes flash
-			//flash('Hubo un problema al eliminar el registro. Inténtelo otra vez.', 'danger');
-			$message = 'Hubo un problema al eliminar el registro. Inténtelo otra vez.';
-			$request->session()->flash('error', $message);
+            $request->session()->flash('error', 'Hubo un problema al eliminar el movimiento. Inténtelo otra vez.');
         }
-        return redirect(session()->get('ruta_origen'));
+
+        return redirect(session()->get('ruta_origen', '/mvcaja'));
     }
-    
-    public function fkMvcaja(Request $request){
+
+    /**
+     * Vista en modo Clave Ajena.
+     */
+    public function fkMvcaja(Request $request)
+    {
         $request->session()->put('ruta_origen', '/clave_ajena/mvcaja');
         return view('layouts.fk_mvcaja');
     }
-
 }

@@ -56,11 +56,11 @@ class parametrosController extends Controller
 
             if (!empty($filaDict)) {
                 if ($numSubcolsEsperadas > 0) {
+                    $filtered = [];
                     for ($k = 0; $k < $numSubcolsEsperadas; $k++) {
-                        if (!isset($filaDict['c' . $k])) {
-                            $filaDict['c' . $k] = '';
-                        }
+                        $filtered['c' . $k] = $filaDict['c' . $k] ?? '';
                     }
+                    $filaDict = $filtered;
                 }
                 $res[] = $filaDict;
             }
@@ -323,13 +323,20 @@ class parametrosController extends Controller
      */
     private function formatearRespuestaParametros($res) {
         $res = (array) $res;
+        $camposGrids = [
+            'P_CAR', 'P_IVA', 'P_IVAO', 'P_TPOG', 'P_IMGF', 'P_CCSER', 'P_CEFC',
+            'P_PIEX', 'P_PLAI', 'P_GRAP', 'P_LSPT', 'P_APS+', 'P_MYSQL', 'P_MODOPC',
+            'P_SERIES', 'P_VFOCO', 'P_CUV', 'P_ASV', 'P_CUC', 'P_ASC',
+            'P_SEG', 'P_HEJ', 'P_FTPSQL', 'P_OBJM', 'P_OBJ'
+        ];
+
         foreach ($res as $clave => $valor) {
             if (is_array($valor) || is_object($valor)) {
                 if (in_array($clave, ['P_REG', 'P_PIE', 'P_TXCCC', 'P_PIEF'])) {
                     $lineas = [];
                     foreach ((array)$valor as $elem) {
                         if (is_array($elem)) {
-                            $lineas[] = $elem['c0'] ?? implode(' ', $elem);
+                            $lineas[] = $elem['c0'] ?? (is_array($elem[0] ?? '') ? implode(' ', $elem[0]) : implode(' ', $elem));
                         } elseif (is_object($elem)) {
                             $lineas[] = $elem->c0 ?? '';
                         } else {
@@ -337,8 +344,22 @@ class parametrosController extends Controller
                         }
                     }
                     $res[$clave] = implode("\r\n", $lineas);
-                } else {
+                } elseif (in_array($clave, $camposGrids)) {
                     $res[$clave] = json_encode($valor);
+                } else {
+                    // Si es un escalar que viene de una relación [codigo, denominacion]
+                    if (is_array($valor)) {
+                        $primer = reset($valor);
+                        while (is_array($primer)) {
+                            $primer = reset($primer);
+                        }
+                        $res[$clave] = is_scalar($primer) ? (string)$primer : '';
+                        if (isset($valor[1]) && is_scalar($valor[1])) {
+                            $res[$clave . '_DENO'] = (string)$valor[1];
+                        }
+                    } else {
+                        $res[$clave] = json_encode($valor);
+                    }
                 }
             }
             if ($clave === 'P_URLL' && is_string($res[$clave])) {
@@ -552,8 +573,8 @@ class parametrosController extends Controller
         $datos['P_IVAO']   = $this->normalizarArraySubcolumnas($request->input('P_IVAO'), 2);
         $datos['P_TPOG']   = $this->normalizarArraySubcolumnas($request->input('P_TPOG'), 1);
         $datos['P_IMGF']   = $this->normalizarArraySubcolumnas($request->input('P_IMGF'), 1);
-        $datos['P_CCSER']  = $this->normalizarArraySubcolumnas($request->input('P_CCSER'), 2);
-        $datos['P_CEFC']   = $this->normalizarArraySubcolumnas($request->input('P_CEFC'), 3);
+        $datos['P_CCSER']  = $this->normalizarArraySubcolumnas($request->input('P_CCSER'), 3);
+        $datos['P_CEFC']   = $this->normalizarArraySubcolumnas($request->input('P_CEFC'), 4);
         $datos['P_PIEX']   = $this->normalizarArraySubcolumnas($request->input('P_PIEX'), 1);
         $datos['P_PLAI']   = $this->normalizarArraySubcolumnas($request->input('P_PLAI'), 1);
         $datos['P_GRAP']   = $this->normalizarArraySubcolumnas($request->input('P_GRAP'), 1);
@@ -633,13 +654,12 @@ class parametrosController extends Controller
         if (is_array($res) || is_object($res)) {
             $request->session()->put('accion', 'actualizar');
             $request->session()->flash('message', 'Parámetros de aplicación guardados satisfactoriamente.');
-            $formatted = $this->formatearRespuestaParametros((array)$res);
-            return redirect(session()->get('ruta_origen'))->withInput($formatted);
+            return redirect(session()->get('ruta_origen', '/parametros'));
         }
 
         $request->session()->put('accion', 'actualizar');
         $errorMsg = is_string($resRaw) && !empty($resRaw) ? $resRaw : 'Hubo un problema al guardar los parámetros.';
         $request->session()->flash('error', $errorMsg);
-        return redirect(session()->get('ruta_origen'))->withInput();
+        return redirect(session()->get('ruta_origen', '/parametros'))->withInput();
     }
 }

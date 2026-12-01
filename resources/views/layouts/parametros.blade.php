@@ -4,6 +4,22 @@
 @include('layouts.menu')
 @include('layouts.utilidades_menu')
 
+@php
+    $toScalar = function($val, $default = '') use (&$toScalar) {
+        if (is_null($val)) return $default;
+        if (is_array($val)) {
+            if (empty($val)) return $default;
+            return $toScalar(reset($val), $default);
+        }
+        if (is_object($val)) {
+            $arr = (array)$val;
+            if (empty($arr)) return $default;
+            return $toScalar(reset($arr), $default);
+        }
+        return is_scalar($val) ? (string)$val : $default;
+    };
+@endphp
+
 <style>
     /* Estilos del sistema CRM / ay_obras unificado - Tema Corporativo Ámbar/Naranja */
     .page-title {
@@ -609,8 +625,17 @@
                                     @foreach($nombresIva as $idx => $nombre)
                                         @php
                                             $rowIva = $datosIva[$idx] ?? [];
-                                            $valIva = is_array($rowIva) ? ($rowIva[0] ?? '') : '';
-                                            $valEqv = is_array($rowIva) ? ($rowIva[1] ?? '') : '';
+                                            $valIva = '';
+                                            $valEqv = '';
+                                            if (is_array($rowIva)) {
+                                                if (isset($rowIva['c0'])) {
+                                                    $valIva = $toScalar($rowIva['c0']);
+                                                    $valEqv = $toScalar($rowIva['c1'] ?? '');
+                                                } else {
+                                                    $valIva = $toScalar($rowIva[0] ?? '');
+                                                    $valEqv = $toScalar($rowIva[1] ?? '');
+                                                }
+                                            }
                                         @endphp
                                         <tr>
                                             <td><strong>{{ $nombre }}</strong></td>
@@ -646,8 +671,28 @@
                                     @foreach($conceptosTpog as $idx => $nomTpog)
                                         @php
                                             $rowTp = $datosTpog[$idx] ?? [];
-                                            $codTp = is_array($rowTp) ? ($rowTp[0] ?? '') : '';
-                                            $denTp = is_array($rowTp) ? ($rowTp[1] ?? $nomTpog) : $nomTpog;
+                                            $codTp = '';
+                                            $denTp = $nomTpog;
+                                            if (is_array($rowTp)) {
+                                                if (isset($rowTp['c0'])) {
+                                                    $codTp = $toScalar($rowTp['c0']);
+                                                    $denTp = !empty($rowTp['c1']) ? $toScalar($rowTp['c1']) : $nomTpog;
+                                                } elseif (isset($rowTp[0])) {
+                                                    if (is_array($rowTp[0])) {
+                                                        $codTp = $toScalar($rowTp[0][0] ?? '');
+                                                        if (!empty($rowTp[0][1])) {
+                                                            $denTp = $toScalar($rowTp[0][1]);
+                                                        }
+                                                    } else {
+                                                        $codTp = $toScalar($rowTp[0]);
+                                                        if (!empty($rowTp[1])) {
+                                                            $denTp = $toScalar($rowTp[1]);
+                                                        }
+                                                    }
+                                                }
+                                            } elseif (is_scalar($rowTp)) {
+                                                $codTp = (string)$rowTp;
+                                            }
                                         @endphp
                                         <tr>
                                             <td><input type="text" class="form-control-grid input-tpog-cod" data-row="{{ $idx }}" value="{{ $codTp }}" placeholder="0{{ $idx + 1 }}"></td>
@@ -735,11 +780,11 @@
                                             @php
                                                 $valCta = '';
                                                 if (isset($datosCuv[$idx])) {
-                                                    $valCta = is_array($datosCuv[$idx]) ? ($datosCuv[$idx][0] ?? '') : (string)$datosCuv[$idx];
+                                                    $valCta = $toScalar($datosCuv[$idx]);
                                                 } elseif (isset($registro["CUV_$idx"])) {
-                                                    $valCta = (string)$registro["CUV_$idx"];
+                                                    $valCta = $toScalar($registro["CUV_$idx"]);
                                                 }
-                                                $valCta = old("CUV_$idx", $valCta);
+                                                $valCta = $toScalar(old("CUV_$idx", $valCta));
                                             @endphp
                                             <tr>
                                                 <td><small class="text-muted">{{ str_pad($idx, 2, '0', STR_PAD_LEFT) }}.</small> <strong>{{ $concepto }}</strong></td>
@@ -783,11 +828,11 @@
                                         @php
                                             $valAsv = '';
                                             if (isset($datosAsv[$idx])) {
-                                                $valAsv = is_array($datosAsv[$idx]) ? ($datosAsv[$idx][0] ?? '') : (string)$datosAsv[$idx];
+                                                $valAsv = $toScalar($datosAsv[$idx]);
                                             } elseif (isset($registro["ASV_$idx"])) {
-                                                $valAsv = (string)$registro["ASV_$idx"];
+                                                $valAsv = $toScalar($registro["ASV_$idx"]);
                                             }
-                                            $valAsv = old("ASV_$idx", $valAsv);
+                                            $valAsv = $toScalar(old("ASV_$idx", $valAsv));
                                         @endphp
                                         <tr>
                                             <td><strong>{{ $nombreAsiento }}</strong></td>
@@ -885,11 +930,11 @@
                                             @php
                                                 $valCta = '';
                                                 if (isset($datosCuc[$idx])) {
-                                                    $valCta = is_array($datosCuc[$idx]) ? ($datosCuc[$idx][0] ?? '') : (string)$datosCuc[$idx];
+                                                    $valCta = $toScalar($datosCuc[$idx]);
                                                 } elseif (isset($registro["CUC_$idx"])) {
-                                                    $valCta = (string)$registro["CUC_$idx"];
+                                                    $valCta = $toScalar($registro["CUC_$idx"]);
                                                 }
-                                                $valCta = old("CUC_$idx", $valCta);
+                                                $valCta = $toScalar(old("CUC_$idx", $valCta));
                                             @endphp
                                             <tr>
                                                 <td><small class="text-muted">{{ str_pad($idx, 2, '0', STR_PAD_LEFT) }}.</small> <strong>{{ $concepto }}</strong></td>
@@ -932,11 +977,11 @@
                                         @php
                                             $valAsc = '';
                                             if (isset($datosAsc[$idx])) {
-                                                $valAsc = is_array($datosAsc[$idx]) ? ($datosAsc[$idx][0] ?? '') : (string)$datosAsc[$idx];
+                                                $valAsc = $toScalar($datosAsc[$idx]);
                                             } elseif (isset($registro["ASC_$idx"])) {
-                                                $valAsc = (string)$registro["ASC_$idx"];
+                                                $valAsc = $toScalar($registro["ASC_$idx"]);
                                             }
-                                            $valAsc = old("ASC_$idx", $valAsc);
+                                            $valAsc = $toScalar(old("ASC_$idx", $valAsc));
                                         @endphp
                                         <tr>
                                             <td><strong>{{ $nombreAsiento }}</strong></td>
@@ -1358,7 +1403,7 @@
                             @foreach($plantillasDef as $idx => $nombreDoc)
                                 @php
                                     $rowPl = $datosPlai[$idx] ?? [];
-                                    $valPl = is_array($rowPl) ? ($rowPl[0] ?? '') : (string)$rowPl;
+                                    $valPl = $toScalar($rowPl);
                                 @endphp
                                 <tr>
                                     <td><strong>{{ $nombreDoc }}</strong></td>
@@ -1701,12 +1746,12 @@
                 var pcar = typeof carRaw === 'string' ? JSON.parse(carRaw) : carRaw;
                 if (Array.isArray(pcar)) {
                     pcar.forEach(function (row) {
-                        if (Array.isArray(row)) {
+                        if (row && typeof row === 'object') {
                             listaContactosPCar.push({
-                                cargo: row[0] || '',
-                                nombre: row[1] || '',
-                                telefono: row[2] || '',
-                                email: row[3] || ''
+                                cargo: Array.isArray(row) ? (row[0] || '') : (row.c0 || ''),
+                                nombre: Array.isArray(row) ? (row[1] || '') : (row.c1 || ''),
+                                telefono: Array.isArray(row) ? (row[2] || '') : (row.c2 || ''),
+                                email: Array.isArray(row) ? (row[3] || '') : (row.c3 || '')
                             });
                         }
                     });
@@ -1722,11 +1767,11 @@
                 var pccser = typeof ccserRaw === 'string' ? JSON.parse(ccserRaw) : ccserRaw;
                 if (Array.isArray(pccser)) {
                     pccser.forEach(function (row) {
-                        if (Array.isArray(row)) {
+                        if (row && typeof row === 'object') {
                             listaCcser.push({
-                                cuenta: row[0] || '',
-                                deno: row[1] || '',
-                                serie: row[2] || ''
+                                cuenta: Array.isArray(row) ? (row[0] || '') : (row.c0 || ''),
+                                deno: Array.isArray(row) ? (row[1] || '') : (row.c1 || ''),
+                                serie: Array.isArray(row) ? (row[2] || '') : (row.c2 || '')
                             });
                         }
                     });
@@ -1742,12 +1787,12 @@
                 var pcefc = typeof cefcRaw === 'string' ? JSON.parse(cefcRaw) : cefcRaw;
                 if (Array.isArray(pcefc)) {
                     pcefc.forEach(function (row) {
-                        if (Array.isArray(row)) {
+                        if (row && typeof row === 'object') {
                             listaCefc.push({
-                                cuenta: row[0] || '',
-                                deno: row[1] || '',
-                                tipo_pago: row[2] || 'C',
-                                mes: row[3] || '01'
+                                cuenta: Array.isArray(row) ? (row[0] || '') : (row.c0 || ''),
+                                deno: Array.isArray(row) ? (row[1] || '') : (row.c1 || ''),
+                                tipo_pago: Array.isArray(row) ? (row[2] || 'C') : (row.c2 || 'C'),
+                                mes: Array.isArray(row) ? (row[3] || '01') : (row.c3 || '01')
                             });
                         }
                     });
@@ -1763,12 +1808,12 @@
                 var pmod = typeof modRaw === 'string' ? JSON.parse(modRaw) : modRaw;
                 if (Array.isArray(pmod)) {
                     pmod.forEach(function (row) {
-                        if (Array.isArray(row)) {
+                        if (row && typeof row === 'object') {
                             listaModOpc.push({
-                                modulo: row[0] || '',
-                                estado: row[1] || 'Pendiente',
-                                usuario: row[2] || '',
-                                fecha: row[3] || ''
+                                modulo: Array.isArray(row) ? (row[0] || '') : (row.c0 || ''),
+                                estado: Array.isArray(row) ? (row[1] || 'Pendiente') : (row.c1 || 'Pendiente'),
+                                usuario: Array.isArray(row) ? (row[2] || '') : (row.c2 || ''),
+                                fecha: Array.isArray(row) ? (row[3] || '') : (row.c3 || '')
                             });
                         }
                     });
