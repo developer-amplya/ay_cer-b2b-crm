@@ -1,0 +1,35 @@
+# Dependencias (se instalan con: composer install)
+/vendor
+
+# Cachés generadas por Laravel
+/bootstrap/cache/*
+!/bootstrap/cache/.gitignore
+
+# Entorno y secretos
+.env
+.env.backup
+.env.production
+.phpunit.result.cache
+
+# Ficheros generados en runtime
+/storage/*.key
+/storage/framework/sessions/*
+/storage/framework/views/*
+/storage/framework/cache/*
+/storage/logs/*
+!/storage/**/.gitignore
+/public/storage
+/public/hot
+
+# Node (no se usa, por si acaso)
+/node_modules
+/public/build
+
+# IDE / SO
+/.idea
+/.vscode
+/.fleet
+/.phpactor.json
+.DS_Store
+Thumbs.db
+
