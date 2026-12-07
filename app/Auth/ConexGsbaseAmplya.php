@@ -16,13 +16,14 @@ class ConexGsbaseAmplya
 
     function __construct()
     {
-        $this->ipgsbase = 'amplya.selfip.com';
-        $this->puertogsbase = '8121';
-        $this->gestgsbase = 'amplya-gestion-dvl';
-        $this->usuariogsbase = '__*webuser';
-        $this->passgsbase = 'j39199x';
-        $this->apligsbase = 'gsges_amp_dvl';
-        $this->ejagsbase = 'eja';      
+        $acceso = config('gsbase.acceso');
+        $this->ipgsbase = $acceso['host'];
+        $this->puertogsbase = $acceso['port'];
+        $this->gestgsbase = $acceso['gestora'];
+        $this->usuariogsbase = config('gsbase.user');
+        $this->passgsbase = (string) config('gsbase.password');
+        $this->apligsbase = $acceso['app'];
+        $this->ejagsbase = $acceso['ejercicio'];      
     }
 
     //Array indica si lo que recuperamos de gsbase es un array.

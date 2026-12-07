@@ -21,7 +21,7 @@ class ConexGsbase {
 //		 $this->puertogsbase='8121';
 //		 $this->gestgsbase='amplya';
 //		 $this->usuariogsbase='__*webuser';
-//		 $this->passgsbase='j39199x';
+//		 $this->passgsbase=config('gsbase.password');
 //		 $this->apligsbase='aycloud';
 //		 $this->ejagsbase='test';
 //	}

@@ -39,7 +39,9 @@ class gsbSocket{
 
 		$errno="";
 		$errstr="";
-		$socket = fsockopen($ip,$port,$errno,$errstr);
+		// @: Laravel convierte el warning de fsockopen en excepción (error 500);
+		// el fallo se gestiona abajo devolviendo -1.
+		$socket = @fsockopen($ip,$port,$errno,$errstr,10);
 		if (!$socket){
 			$this->LastErrorMsg = "No se pudo conectar. Error: ". $errno ." ". $errstr;
 			return -1;
@@ -48,6 +50,11 @@ class gsbSocket{
 		$welcome="";
 		while (true){
 			$c = fgets($socket,2);
+			if ($c === false) { // el servidor cerró sin saludo: evitar bucle infinito
+				fclose($socket);
+				$this->LastErrorMsg = "No se pudo conectar. El servidor gsBase no envió el saludo.";
+				return -1;
+			}
 			$welcome .= $c;
 			if (chr(1).chr(2) == substr($welcome,-2)) break;
 		}

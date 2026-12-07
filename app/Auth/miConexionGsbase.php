@@ -64,8 +64,8 @@ class miConexionGsbase {
         self::$ipgsbase = $url;
         self::$puertogsbase = $puerto;
         self::$gestgsbase = $gestora;
-        self::$usuariogsbase = '__*webuser';
-        self::$passgsbase = 'j39199x';
+        self::$usuariogsbase = config('gsbase.user');
+        self::$passgsbase = (string) config('gsbase.password');
         self::$apligsbase = $app;
         self::$ejagsbase = $ejercicio;        
 
