@@ -15,7 +15,7 @@
     <meta name="author" content="">
     <meta name="keywords" content="">
 
-    <title>ayCloud | Mapa Web</title>
+    <title>ay_CRM | Mapa Web</title>
 
     <link rel="shortcut icon" href="images/favicon.ico" type="image/x-icon">
 

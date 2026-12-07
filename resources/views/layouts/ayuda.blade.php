@@ -17,7 +17,7 @@
 
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>ay_sumi | Documentación | Amplya</title>
+    <title>ay_CRM | Documentación | Amplya</title>
 
     <link rel="shortcut icon" href="images/favicon.ico" type="image/x-icon">
 
