@@ -165,6 +165,10 @@ class gsbSocket{
 		while (strlen($lenx)<6) $lenx = "0".$lenx;
 		$command = $lenx . $command;
 
+		if (!is_resource($this->socket)) { // Connect falló: no hay socket
+			$this->LastErrorMsg = "No hay conexión con gsBase.";
+			return -1;
+		}
 		fputs($this->socket,$command);
 
 		$chlen = fgets($this->socket, 7);

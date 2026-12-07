@@ -63,4 +63,14 @@ class CrmRutasTest extends TestCase
             $this->get($ruta)->assertNotFound();
         }
     }
+
+    /** Si gsBase no devuelve parametros (P_IVA) al elegir ejercicio, no debe dar error 500. */
+    public function test_elegir_ejercicio_sin_respuesta_de_gsbase_no_da_500(): void
+    {
+        $this->loginConEjercicio('');
+        Auth::user()->url = '127.0.0.1';
+        Auth::user()->puerto = '1'; // puerto cerrado
+
+        $this->post('/select_bd', ['ejercicio' => 'eja'])->assertRedirect('/inicio');
+    }
 }

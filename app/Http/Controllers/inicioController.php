@@ -60,8 +60,9 @@ class inicioController extends Controller
                 fwrite($archivo, date("d m Y h:i:sa") . " " . $mensaje . "\n");               
             }
             
-            $registros = json_decode($registros);            
-            $p_iva=$registros->P_IVA;
+            $registros = json_decode($registros);
+            // Si gsBase no responde (p. ej. ejercicio no válido) no reventamos con un 500
+            $p_iva = is_object($registros) ? ($registros->P_IVA ?? []) : [];
             $_SESSION['iva'] = $p_iva;
             //*************************************************************
 
