@@ -1,56 +1,67 @@
-<<<<<<< HEAD
-<p align="center"><a href="https://www.amplya.es" target="_blank"><img src="https://www.softwaredoit.es/logotipos/amplya.jpg" width="400" alt="Amplya Logo"></a></p>
-<p align="center">
-<a href=""><img src="https://amplya.es/wp-content/uploads/2022/01/instalar-gsbase-para-Linux-1920x960.png" width="250" alt="Build Status"></a>
-<a href=""><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="250" alt="Build Status"></a>
-</p>
+# ay_CRM · Gestión Comercial y Oportunidades
 
-# Acerca de ay_obras_nuvol (Laravel 13)
+Aplicación Laravel derivada de **ay-obras-nuvol** que conserva únicamente el módulo
+**CRM** del ERP ay_obras:
 
-Es una aplicación es un port de ay_obras para que se ejecute en la nube mediante Laravel 13
+| Opción            | Ruta         | Ventana ERP |
+|-------------------|--------------|-------------|
+| Visitas           | `/visitas`   | `visitas`   |
+| Futuros Clientes  | `/fclientes` | `fclientes` |
 
-## Comandos para Crear el Docker.
+Más adelante se integrará con el proyecto de `tile.amply-whale.es`.
 
-* curl -s "https://laravel.build/ay-obras-nuvol?with=mysql" | bash
- 
-* tar -xvf  ay-obras-nuvol.tar
+## Stack
 
-### Si utilizamos github
+- **Laravel 13** (actualizado desde Laravel 12 de ay-obras-nuvol) · PHP **≥ 8.3**
+- Sin base de datos propia: los datos y el login van por socket contra **gsBase**
+  (`app/Auth/*`, ventana `ws-web` con `a_select / a_insert / a_update / a_delete`),
+  con la **misma conexión y el mismo acceso que ay-obras-nuvol** (empresa / email / contraseña
+  y selección de ejercicio).
+- Frontend sin compilación (jQuery + Bootstrap en `public/`), no hace falta Node.
 
-- descomprimir el Archivo "ay-obras-nuvol.zip"
-- ~~git pull https://github.com/developer-amplya/ay-obras-nuvol.git Amplya_CRM -- Necesitas el usuario y password de GitHub~~
-- GitKraken  -- Necesitas el usuario y password de GitHub
+## Qué se conserva además de las dos pantallas
 
-## Comandos para trabajar con el Docker.
+Servicios comunes que usan Visitas y Futuros Clientes:
 
-* alias sail="bash ./vendor/bin/sail"
+- Login, logout, recuperación de contraseña y selección/cambio de ejercicio.
+- Búsquedas y lupas genéricas por AJAX (`/obtener_registro*`, `ajaxController`).
+- Impresión PDF, exportación Excel/PDF, envío por e-mail y gestión de documentos.
+- Inicio, página CRM, Mapa Web y Ayuda, reducidos a lo anterior.
 
-* Creamos el Docker con: 	sail up -d
-* Destruir el Docker con:   sail down
-* Ejecutamos las migraciones pendientes: sail artisan migrate --Ejemplo crear las tablas mysql
-* Entrar en el Shell de un docker: sail shell o sail docker exec Numero_del_Docker bash EJ Numero_del_Docker:b328d7cda8cd
-* Entrar en el mysqul dentro de docker: sail mysql
+## Módulos eliminados y cómo recuperarlos
 
+Se quitaron Archivos, Compras, Ventas, Proyectos, Almacén, Tesorería, S.A.T. & Producción,
+Utilidades y, dentro de CRM, **Llamadas** (controladores, requests, vistas y rutas).
+También `public/webservice/` (endpoint heredado no usado por la aplicación).
 
+Todo sigue en el historial de git. La etiqueta **`base-ay-obras-nuvol`** marca la copia
+íntegra de ay-obras-nuvol de la que parte este proyecto (commit `26df8bf`):
 
-## Comandos adicionales para bash
+```bash
+# ver qué había
+git show base-ay-obras-nuvol --stat
+git ls-tree -r --name-only base-ay-obras-nuvol app/Http/Controllers
 
-* sudo apt-get install unrar=5.5.8
-* sudo apt install unrar
-* sail npm install
-* sail npm run dev  -- Este es un comando estándar de npm (Node Package Manager). npm run se utiliza para ejecutar scripts definidos en el archivo package.json de un proyecto Node.js. En este caso, el script que se ejecuta es dev (Compilar assets).
-* find . -name "*:Zone.Identifier" -type f -delete
+# recuperar un módulo (ejemplo: Llamadas)
+git checkout base-ay-obras-nuvol -- \
+    app/Http/Controllers/llamadasController.php \
+    app/Http/Requests/llamadasRequest.php \
+    resources/views/layouts/llamadas.blade.php
+# ...y copiar sus rutas desde: git show base-ay-obras-nuvol:routes/web.php
+```
 
-## Comandos Git para usar desde linea de Comandos
+> **ay-obras-nuvol no se modifica nunca desde este proyecto.** En el clon local, el remoto
+> `upstream-obras` apunta a ese repo solo para *fetch*; su URL de *push* está desactivada.
 
-* ssh-keygen -t ed25519 -C "developer-amplya" -- Aqui creamos un acceso SSH mediante una keygen que debemos poner en GitHub
-  https://github.com/developer-amplya/ay-obras-nuvol/settings/keys en la parte de Deploy Keys añadimos "Add deploy key" la key generada
-  se encuentra dentro de .ssh del directorio de usuario (ls -la recuerda que los directorios '.' esta ocultos)
-  Puedes añadir una contraseña a la key cuando te la pida. "Enter passphrase (empty for no passphrase):"
-* cat id_ed25519.pub -- visualizamos la clave pública y la copiamos a la Deploy Keys como una nueva con nuestro nombre para asi controlar   accesos
-* git clone git@github.com:developer-amplya/ay-obras-nuvol.git ay-obras-nuvol - Así Clonamos el repositorio en el directorio ay-obras-nuvol o donde queramos
-* A partir de ahora ya podemos usar los comandos git pull y git push
-=======
-# ay-obras-nuvol
-Se encuentra en la url de pruebas https://ay-obras-nuvol.amplya-whale.es/
->>>>>>> 74ccba42bffd27c956c8872be29d753c444cf5ff
+## Puesta en marcha local
+
+```bash
+composer install
+cp .env.example .env        # o reutilizar el .env de ay-obras-nuvol
+php artisan key:generate
+php artisan serve --host=127.0.0.1 --port=8001
+```
+
+Abrir http://127.0.0.1:8001 (el puerto 8000 queda libre para ay-obras-nuvol).
+
+Pruebas: `vendor/bin/phpunit` (no necesitan gsBase).
