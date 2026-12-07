@@ -69,101 +69,11 @@
                 <div class="col-md-3">
 
                     <ul class="docs-sidebar">
-                        @if (!in_array('archivos',auth()->user()->accesos))
-                        <li><a href="{{ url('/archivos') }}" target="_blank">Archivos <i class="glyphicon glyphicon-new-window"></i></a>
-                                <ul class="nav">
-                                    <li><a href="{{ url('/fpago') }}" target="_blank">Formas de Pago <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                    <li><a href="{{ url('/tarifas') }}" target="_blank">Tarifas <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                    <li><a href="{{ url('/familias') }}" target="_blank">Familias y Grupos <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                    <li><a href="{{ url('/capitulos') }}" target="_blank">Capítulos <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                    <li><a href="{{ url('/categorias') }}" target="_blank">Categorías Profesionales <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                    <li><a href="{{ url('/actividad-pro') }}" target="_blank">Actividad del Proveedor <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                    <li><a href="{{ url('/zonas') }}" target="_blank">Zonas <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                    <li><a href="{{ url('/clientes') }}" target="_blank">Clientes <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                    <li><a href="{{ url('/proveedores') }}" target="_blank">Proveedores <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                    <li><a href="{{ url('/articulos') }}" target="_blank">Artículos <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                    <li><a href="{{ url('/almacenes') }}" target="_blank">Almacenes <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                    <li><a href="{{ url('/bancos') }}" target="_blank">Bancos <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                    <li><a href="{{ url('/vendedores') }}" target="_blank">Captadores / Gestores <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                    <li><a href="{{ url('/fcli_acs') }}" target="_blank">Acciones Comerciales <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                </ul>
-                        </li>
-                        @endif
-                        @if (!in_array('compras',auth()->user()->accesos))
-                        <li><a href="{{ url('/compras') }}" target="_blank">Compras <i class="glyphicon glyphicon-new-window"></i></a>
-                                 <ul class="nav">
-                                    <li><a href="{{ url('/pedidos_pr') }}" target="_blank">Pedidos <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                    <li><a href="{{ url('/alb-compra') }}" target="_blank">Albaranes <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                    <li><a href="{{ url('/facturas-r') }}" target="_blank">Facturas <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                </ul>
-                            </li>
-                        @endif
-                        @if (!in_array('proyectos',auth()->user()->accesos))
-                            <li><a href="{{ url('/proyectos') }}" target="_blank">Proyectos <i class="glyphicon glyphicon-new-window"></i></a>
-                                <ul class="nav">
-                                    <li><a href="{{ url('/obras-visor-global') }}" target="_blank">Visor Global de Proyectos <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                    <li><a href="{{ url('/capitulos?menu=proyectos') }}" target="_blank">Capítulos <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                </ul>
-                            </li>
-                        @endif
-                        @if (!in_array('ventas',auth()->user()->accesos))
-                            <li><a href="{{ url('/ventas') }}" target="_blank">Ventas <i class="glyphicon glyphicon-new-window"></i></a>
-                                <ul class="nav">
-                                    <li><a href="{{ url('/presupuestos') }}" target="_blank">Presupuestos <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                    <li><a href="{{ url('/pedidos_cl') }}" target="_blank">Pedidos <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                    <li><a href="{{ url('/alb-venta') }}" target="_blank">Albaranes <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                    <li><a href="{{ url('/facturas-e') }}" target="_blank">Facturas <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                </ul>
-                            </li>
-                        @endif
-                        @if (!in_array('almacen',auth()->user()->accesos))
-                            <li><a href="{{ url('/almacen') }}" target="_blank">Almacén <i class="glyphicon glyphicon-new-window"></i></a>
-                                 <ul class="nav">
-                                    <li><a href="{{ url('/inventario') }}" target="_blank">Inventario <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                    <li><a href="{{ url('/trasvases') }}" target="_blank">Trasvases <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                    <li><a href="{{ url('/reposauto') }}" target="_blank">Reposición Automática <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                </ul>
-                            </li>
-                        @endif
-                        @if (!in_array('tesoreria',auth()->user()->accesos))
-                            <li><a href="{{ url('/tesoreria') }}" target="_blank">Tesorería <i class="glyphicon glyphicon-new-window"></i></a>
-                                <ul class="nav">
-                                    <li><a href="{{ url('/cobros') }}" target="_blank">Cartera Cobros <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                    <li><a href="{{ url('/remesas') }}" target="_blank">Remesas Cobros <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                    <li><a href="{{ url('/pagos') }}" target="_blank">Cartera Pagos <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                    <li><a href="{{ url('/transferencias') }}" target="_blank">Remesas Pagos <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                    <li><a href="{{ url('/mvcaja') }}" target="_blank">Movimientos Caja/Bancos <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                    <li><a href="{{ url('/prtesoreria') }}" target="_blank">Previsión Tesorería <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                </ul>
-                            </li>
-                        @endif
                         @if (!in_array('crm',auth()->user()->accesos))
                             <li><a href="{{ url('/crm') }}" target="_blank">CRM <i class="glyphicon glyphicon-new-window"></i></a>
                                 <ul class="nav">
-                                    <li><a href="{{ url('/llamadas') }}" target="_blank">Llamadas <i class="glyphicon glyphicon-new-window"></i></a></li>
+                                    <li><a href="{{ url('/fclientes') }}" target="_blank">Futuros Clientes <i class="glyphicon glyphicon-new-window"></i></a></li>
                                     <li><a href="{{ url('/visitas') }}" target="_blank">Visitas <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                </ul>
-                            </li>
-                        @endif
-                        @if (!in_array('produccion',auth()->user()->accesos))
-                            <li><a href="{{ url('/produccion') }}" target="_blank">S.A.T & Producción <i class="glyphicon glyphicon-new-window"></i></a>
-                                <ul class="nav">
-                                    <li><a href="{{ url('/partes') }}" target="_blank">Apertura de Asistencias <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                    <li><a href="{{ url('/maquinas') }}" target="_blank">Máquinas <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                    <li><a href="{{ url('/partes-p') }}" target="_blank">Partes de Producción <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                    <li><a href="{{ url('/posibilidades-produccion') }}" target="_blank">Posibilidades de Producción <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                    <li><a href="{{ url('/necesidades-produccion') }}" target="_blank">Necesidades de Producción <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                </ul>
-                            </li>
-                        @endif
-                        @if (!in_array('utilidades',auth()->user()->accesos))
-                            <li><a href="{{ url('/utilidades') }}" target="_blank">Utilidades <i class="glyphicon glyphicon-new-window"></i></a>
-                                <ul class="nav">
-                                    <li><a href="{{ url('/conexcontable') }}" target="_blank">Conexión Contable <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                    <li><a href="{{ url('/importatarifas') }}" target="_blank">Importación Tarifas <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                    <li><a href="{{ url('/parametros') }}" target="_blank">Parámetros <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                    <li><a href="{{ url('/hmail') }}" target="_blank">E-mails Enviados <i class="glyphicon glyphicon-new-window"></i></a></li>
-                                    <li><a href="{{ url('/hincidencias') }}" target="_blank">Incidencias Doc <i class="glyphicon glyphicon-new-window"></i></a></li>
                                 </ul>
                             </li>
                         @endif

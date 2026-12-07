@@ -14,29 +14,11 @@
     <div class="dashboard-hero" style="margin-top: 8px;">
         <div>
             <h2>CRM Comercial</h2>
-            <p>Seguimiento de la actividad comercial: registro de llamadas, agenda de visitas a clientes y gestión de futuros clientes.</p>
+            <p>Seguimiento de la actividad comercial: agenda de visitas a clientes y gestión de futuros clientes.</p>
         </div>
     </div>
 
     <div class="dashboard-grid">
-        @if (!in_array('llamadas', auth()->user()->accesos))
-        <div class="module-card">
-            <div>
-                <div class="module-card-head">
-                    <div class="module-card-icon"><i class="glyphicon glyphicon-earphone"></i></div>
-                    <h3 class="module-card-title">Llamadas</h3>
-                </div>
-                <p style="font-size: 13px; color: #57534e; margin-bottom: 14px;">
-                    Control de llamadas comerciales realizadas y recibidas, seguimiento de contactos y avisos pendientes.
-                </p>
-                <div class="module-card-links">
-                    <a href="{{ url('/llamadas') }}" class="module-chip quick-nav-link" data-mainmenu="crm">
-                        <i class="glyphicon glyphicon-earphone"></i> Abrir Llamadas
-                    </a>
-                </div>
-            </div>
-        </div>
-        @endif
 
         @if (!in_array('visitas', auth()->user()->accesos))
         <div class="module-card">

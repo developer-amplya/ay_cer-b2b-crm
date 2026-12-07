@@ -18,32 +18,8 @@
                 <!-- Collect the nav links, forms, and other content for toggling -->
                 <div class="collapse navbar-collapse" id="main-menu">
                     <ul class="nav navbar-nav navbar-left">
-                        @if (!in_array('archivos',auth()->user()->accesos))
-                            <li><a href="archivos">Archivos</a></li>
-                        @endif
-                        @if (!in_array('compras',auth()->user()->accesos))
-                            <li><a href="compras">Compras</a></li>
-                        @endif
-                        @if (!in_array('ventas',auth()->user()->accesos))
-                            <li><a href="ventas">Ventas</a></li>
-                        @endif
-                        @if (!in_array('proyectos',auth()->user()->accesos))
-                            <li><a href="proyectos">Proyectos</a></li>
-                        @endif
-                        @if (!in_array('almacen',auth()->user()->accesos))
-                            <li><a href="almacen">Almacén</a></li>
-                        @endif
-                        @if (!in_array('tesoreria',auth()->user()->accesos))
-                            <li><a href="tesoreria">Tesorería</a></li>
-                        @endif
                         @if (!in_array('crm',auth()->user()->accesos))
                             <li><a href="crm">CRM</a></li>
-                        @endif
-                        @if (!in_array('produccion',auth()->user()->accesos))
-                            <li><a href="produccion">S.A.T & Producción</a></li>
-                        @endif
-                        @if (!in_array('utilidades',auth()->user()->accesos))
-                            <li><a href="utilidades">Utilidades</a></li>
                         @endif
                     </ul>
 

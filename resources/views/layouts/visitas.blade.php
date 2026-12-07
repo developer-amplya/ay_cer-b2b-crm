@@ -1543,7 +1543,9 @@
             if (tipc === 'F') {
                 window.location.href = '/fclientes?id=' + encodeURIComponent(ccl);
             } else {
-                window.location.href = '/clientes?id=' + encodeURIComponent(ccl);
+                // ay_CRM: la ventana de Clientes no forma parte de este proyecto
+                // (ver README: recuperar módulos desde la etiqueta base-ay-obras-nuvol).
+                alert('La ficha de Clientes no está disponible en ay_CRM.\nCliente: ' + ccl);
             }
         });
 

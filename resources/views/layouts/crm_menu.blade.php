@@ -3,9 +3,6 @@
         <nav class="navbar navbar-default" id="submenu">
             <span class="subbar-label"><i class="glyphicon glyphicon-bullhorn"></i> CRM</span>
             <ul class="nav navbar-nav collapse in" id="one">
-                @if (!in_array('llamadas',auth()->user()->accesos))
-                    <li><a href="llamadas">Llamadas</a></li>
-                @endif
                 @if (!in_array('visitas',auth()->user()->accesos))
                     <li><a href="visitas">Visitas</a></li>
                 @endif
