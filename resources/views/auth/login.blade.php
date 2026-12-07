@@ -7,7 +7,7 @@
             <div class="auth-card-icon">
                 <i class="glyphicon glyphicon-lock"></i>
             </div>
-            <h3 class="auth-card-title">Acceso a ay_obras_nuVol</h3>
+            <h3 class="auth-card-title">ay_CRM: Gestión Comercial y Oportunidades</h3>
             <p class="auth-card-subtitle">Introduce tus credenciales para continuar</p>
         </div>
 
