@@ -1,21 +1,24 @@
 {
-    "name": "laravel/laravel",
-    "description": "The Laravel Framework.",
-    "keywords": ["framework", "laravel"],
+    "name": "amplya/ay-crm",
+    "description": "ay_CRM - Gestión Comercial y Oportunidades (derivado de ay-obras-nuvol)",
+    "keywords": [
+        "framework",
+        "laravel"
+    ],
     "license": "MIT",
     "type": "project",
     "require": {
-        "php": ">=8.2.0",
-        "barryvdh/laravel-dompdf": "^3.0",
-        "laravel/framework": "^12.0",
-        "laravel/tinker": "^2.9",
-        "laravel/ui": "^4.5",
+        "php": "^8.3",
+        "barryvdh/laravel-dompdf": "^3.1",
+        "laravel/framework": "^13.0",
+        "laravel/tinker": "^3.0",
+        "laravel/ui": "^4.6",
         "maatwebsite/excel": "^3.1"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
         "mockery/mockery": "^1.6",
-        "phpunit/phpunit": "^11.0",
+        "phpunit/phpunit": "^12.0",
         "laravel/pint": "^1.13"
     },
     "autoload": {

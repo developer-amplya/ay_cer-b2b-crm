@@ -31,7 +31,7 @@ class ExampleTest extends TestCase
     }
 
     /**
-     * DomPDF wrapper and Maatwebsite Excel v3 export work on Laravel 12.
+     * DomPDF wrapper and Maatwebsite Excel v3 export work on Laravel 13.
      */
     public function test_pdf_and_excel_exports_work(): void
     {

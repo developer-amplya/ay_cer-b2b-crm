@@ -34,7 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->encryptCookies(except: []);
-        $middleware->validateCsrfTokens(except: []);
+        $middleware->preventRequestForgery(except: []); // Laravel 13: antes validateCsrfTokens()
     })
     ->withExceptions(function (Exceptions $exceptions) {
         // 404 -> custom error view
