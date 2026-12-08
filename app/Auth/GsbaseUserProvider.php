@@ -6,6 +6,7 @@ use Illuminate\Contracts\Auth\UserProvider;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Auth\GenericUser;
 use App\Auth\ConexGsbaseAmplya; #Librería de conexión con gsBase Amplya
+use App\Auth\miConexionGsbase;
 use App\Auth\ConexGsbase; #Librería de conexión con gsBase con el servidor correspondiente
 
 
@@ -33,6 +34,23 @@ class GsbaseUserProvider implements UserProvider {
     }
 
     public function updateRememberToken(Authenticatable $user, $token) {
+    }
+
+    /**
+     * Ejercicio en el que entra el usuario tras validarse (a_valida_usuario):
+     * si sólo tiene uno, ese; si tiene varios, '' y lo elegirá en /select_bd.
+     * El de a_acceso_crm sólo sirve para el p_logon en la gestora.
+     * $ejercicios llega como [[descripción, código], ...]. Se devuelve en minúsculas,
+     * que es como lo acepta el p_logon de gsBase.
+     */
+    public static function ejercicioInicial(array $ejercicios): string
+    {
+        if (count($ejercicios) !== 1) {
+            return '';
+        }
+        $ejercicio = (array) reset($ejercicios);
+
+        return strtolower(trim((string) ($ejercicio[1] ?? '')));
     }
 
     public function retrieveByCredentials(array $credentials) {
@@ -84,9 +102,8 @@ class GsbaseUserProvider implements UserProvider {
                             
                         //Si sólo hay un ejercicio lo dejamos en sesión
                         //Conectará directamente en ese ejercicio
-                        if (count($ejercicios) == 1) {
-
-                            $_SESSION['ejercicio'] = $ejercicios[0][1];
+                        $_SESSION['ejercicio'] = self::ejercicioInicial($ejercicios);
+                        if ($_SESSION['ejercicio'] !== '') {
 
                             //Consultamos el IVA
                             $datos = array('tabla' => 'parametros', 'campos' => 'P_IVA');
@@ -142,7 +159,10 @@ class GsbaseUserProvider implements UserProvider {
                 } else {
                     // Registramos la entrada en el fichero log_app
                     $nombre_archivo = config('app.log_app');
-                    $mensaje = 'gsBase no está devolviendo un object.';
+                    // Si falló el logon en la gestora mostramos el error de gsBase
+                    $mensaje = miConexionGsbase::$ultimoError !== ''
+                        ? miConexionGsbase::$ultimoError
+                        : 'gsBase no está devolviendo un object.';
                     if ($archivo = fopen($nombre_archivo, "a+")) {
                         fwrite($archivo, date("d m Y h:i:sa") . " " . $mensaje . "\n");
                     }
@@ -219,15 +239,9 @@ class GsbaseUserProvider implements UserProvider {
                         $ejercicios = $res['ejercicios'];
                         $_SESSION['ls_ejercicios'] = $ejercicios;
                                                                             
-                        //Si sólo hay un ejercicio lo dejamos en sesión
-                        //Conectará directamente en ese ejercicio
-                        if (count($ejercicios) == 1) {
-                            $_SESSION['ejercicio'] = $ejercicios[0][1];                          
-                        } else {
-                            //Si hay más de un ejercicio no lo dejamos en sesión
-                            //El usuario seleccionará el ejercicio al que quiere conectar
-                            $_SESSION['ejercicio'] = ''; //Lo dejamos vacío. El usuario lo seleccionará después
-                        }
+                        //Si sólo hay un ejercicio lo dejamos en sesión; si hay más de uno,
+                        //'' y el usuario lo seleccionará después
+                        $_SESSION['ejercicio'] = self::ejercicioInicial($ejercicios);
 
                         $valido = true;                       
                     }   

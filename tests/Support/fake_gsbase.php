@@ -1,0 +1,77 @@
+<?php
+/**
+ * Servidor gsBase falso para los tests (solo protocolo: saludo, p_logon y acciones).
+ *
+ *   php fake_gsbase.php '<json escenario>'
+ *
+ * Escribe en stdout el puerto en el que escucha (127.0.0.1, puerto libre) y atiende
+ * conexiones hasta que lo matan. Escenario:
+ *   acceso_ejercicio  ejercicio que devuelve a_acceso_crm (puede ser '')
+ *   ejercicios        lista [[descripción, código], ...] que devuelve a_valida_usuario
+ *
+ * p_logon se rechaza si el ejercicio va vacío, como hace gsBase:
+ *   "No existe <gestora>,<app>,"
+ */
+
+$escenario = json_decode($argv[1] ?? '{}', true) ?: [];
+$server = stream_socket_server('tcp://127.0.0.1:0', $errno, $errstr);
+if (!$server) {
+    fwrite(STDERR, "No se pudo abrir el socket: $errstr\n");
+    exit(1);
+}
+$puerto = (int) substr(strrchr(stream_socket_get_name($server, false), ':'), 1);
+echo $puerto, "\n";
+flush();
+
+$sep = chr(2);
+$responder = function (string $comando) use ($escenario, $puerto, $sep): string {
+    [$orden, $argum] = array_pad(explode($sep, $comando, 2), 2, '');
+
+    if ($orden === 'p_logon') {
+        [$gestora, , , $app, $ejercicio] = array_pad(explode(',', $argum), 7, '');
+        return $ejercicio === '' ? "Error{$sep}No existe {$gestora},{$app}," : "Ok{$sep}";
+    }
+    if ($orden === 'a_acceso_crm|web_laravel') {
+        return json_encode([
+            'code' => 0, 'app' => 'ay_cer', 'url' => '127.0.0.1', 'puerto' => $puerto,
+            'ejercicio' => $escenario['acceso_ejercicio'] ?? 'eja',
+        ]) . $sep;
+    }
+    if ($orden === 'a_valida_usuario|ws-web') {
+        return json_encode(['code' => 0, 'ejercicios' => $escenario['ejercicios'] ?? [], 'accesos' => []]) . $sep;
+    }
+    if ($orden === 'a_select|ws-web') {
+        return json_encode(['P_IVA' => []]) . $sep;
+    }
+    return "{$sep}Orden desconocida en el gsBase falso: {$orden}";
+};
+
+$clientes = [];
+while (true) {
+    $lectura = array_merge([$server], $clientes);
+    $w = $e = null;
+    if (stream_select($lectura, $w, $e, null) === false) {
+        break;
+    }
+    foreach ($lectura as $s) {
+        if ($s === $server) {
+            $c = stream_socket_accept($server);
+            fwrite($c, 'gsBase falso' . chr(1) . chr(2));
+            $clientes[(int) $c] = $c;
+            continue;
+        }
+        $cabecera = fread($s, 6);
+        if ($cabecera === '' || $cabecera === false || feof($s)) {
+            fclose($s);
+            unset($clientes[(int) $s]);
+            continue;
+        }
+        $len = hexdec($cabecera);
+        $comando = '';
+        while (strlen($comando) < $len && !feof($s)) {
+            $comando .= fread($s, $len - strlen($comando));
+        }
+        $respuesta = $responder($comando);
+        fwrite($s, str_pad(dechex(strlen($respuesta)), 6, '0', STR_PAD_LEFT) . $respuesta);
+    }
+}

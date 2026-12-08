@@ -41,6 +41,9 @@ class ConexGsbase {
                 //$miconexion = miConexionGsbase::get_conexion_gsBase();
         $miconexion = miConexionGsbase::get_conexion_gsBase();		
         //dd($miconexion);
+        if ($miconexion === null) { // Falló el Connect o el Logon: el motivo queda en miConexionGsbase::$ultimoError
+            return "-1";
+        }
         $respu=0;
 		if ($respu != 0){
 			/*$nombre_archivo = config('app.log_app');
@@ -116,6 +119,9 @@ class ConexGsbase {
 				//$miconexion = miConexionGsbase::get_conexion_gsBase();
 		$miconexion = miConexionGsbase::get_conexion_gsBase();
 		//dd($miconexion);
+		if ($miconexion === null) { // Falló el Connect o el Logon: el motivo queda en miConexionGsbase::$ultimoError
+			return "-1";
+		}
 		$respu=0;
 		if ($respu != 0){
 			/*$nombre_archivo = config('app.log_app');

@@ -71,6 +71,23 @@ class miConexionGsbase {
 
 
     }
+    /** Último error de Connect/Logon (vacío si la conexión se abrió bien). */
+    public static $ultimoError = '';
+
+    /**
+     * Cierra la conexión y olvida los parámetros. En producción cada petición PHP
+     * empieza limpia; lo usan los tests, que hacen varios logins en el mismo proceso.
+     */
+    public static function reiniciar(): void
+    {
+        if (self::$miconexionGsbase0) {
+            self::$miconexionGsbase0->Disconnect();
+        }
+        self::$miconexionGsbase0 = null;
+        self::$ipgsbase = null;
+        self::$ultimoError = '';
+    }
+
     public static function get_conexion_gsBase() {
         // Vamos a considerar 4 usuarios a la vez en gsBase
        // self = new miConexionGsbase(); // Has probado ha usar self ? Debemos intentar no instanciar la clase con NEW 
@@ -94,10 +111,22 @@ class miConexionGsbase {
 
         
         if (is_null(self::$miconexionGsbase0)) {
-            self::$miconexionGsbase0 = new gsbSocket;
+            $conexion = new gsbSocket;
             // Abrimos una única conexión reutilizable por petición PHP para evitar agotar licencias de gsBase
-            $respu = self::$miconexionGsbase0->Connect(self::$ipgsbase, self::$puertogsbase);
-            $respu = self::$miconexionGsbase0->Logon(self::$gestgsbase, self::$usuariogsbase, self::$passgsbase, self::$apligsbase, self::$ejagsbase, "", "");
+            // Si falla el Connect o el Logon no la guardamos: devolvemos null y dejamos el error en $ultimoError
+            if ($conexion->Connect(self::$ipgsbase, self::$puertogsbase) != 0
+                || $conexion->Logon(self::$gestgsbase, self::$usuariogsbase, self::$passgsbase, self::$apligsbase, self::$ejagsbase, "", "") != 0) {
+                self::$ultimoError = (string) $conexion->GetLastErrorStr();
+                $conexion->Disconnect();
+
+                $nombre_archivo = config('app.log_app');
+                if ($nombre_archivo && $archivo = fopen($nombre_archivo, 'a+')) {
+                    fwrite($archivo, date("d m Y h:i:sa") . ' gsBase ' . self::$gestgsbase . '/' . self::$apligsbase . '/' . self::$ejagsbase . ': ' . self::$ultimoError . "\n");
+                }
+                return null;
+            }
+            self::$ultimoError = '';
+            self::$miconexionGsbase0 = $conexion;
             self::$miconexionGsBase0_count_jobs += 2;
             self::$miconexionGsBase0_time_jobs = date("Y-m-d H:i:s");
             return self::$miconexionGsbase0;
