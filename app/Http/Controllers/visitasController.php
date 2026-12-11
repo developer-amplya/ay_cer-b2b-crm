@@ -60,15 +60,16 @@ class visitasController extends Controller {
     }
 
     /**
-     * gsBase devolvió el registro grabado: un objeto sin "code" de error ni "msg_error".
-     * ws-web también avisa de errores con un objeto {"code": "1", "msg_error": "..."}.
+     * gsBase grabó: devuelve un objeto y, si trae "code", es 0. ws-web contesta
+     * {"code": "1", "msg_error": "..."} si falla y {"code": "0", "msg_error": "<aviso>"} si graba:
+     * msg_error sólo es un error cuando code no es 0.
      */
     private function esRegistroGrabado($res): bool {
         if (!is_object($res)) {
             return false;
         }
-        $code = (string) ($res->code ?? '0');
-        return ($code === '' || $code === '0') && trim((string) ($res->msg_error ?? '')) === '';
+        $code = trim((string) ($res->code ?? '0'));
+        return $code === '' || $code === '0';
     }
 
     /**
@@ -77,7 +78,7 @@ class visitasController extends Controller {
      */
     private function mensajeErrorGsbase($resRaw, string $porDefecto): string {
         $res = is_string($resRaw) ? json_decode($resRaw, true) : null;
-        if (is_array($res) && trim((string) ($res['msg_error'] ?? '')) !== '') { // {"code": "1", "msg_error": "..."}
+        if (is_array($res) && trim((string) ($res['msg_error'] ?? '')) !== '') { // {"code": "1", "msg_error": "..."} (sólo llega aquí si no grabó)
             return $porDefecto . ' gsBase: ' . trim((string) $res['msg_error']);
         }
         if ($resRaw === '-2' && ConexGsbase::$ultimoError !== '') {
@@ -210,8 +211,14 @@ class visitasController extends Controller {
         $res = json_decode($resRaw);
 
         if ($this->esRegistroGrabado($res)) {
-            $request->session()->put('accion', 'actualizar');
             $request->session()->flash('message', 'Visita / Acción Comercial registrada satisfactoriamente.');
+            if (trim((string) ($res->id ?? '')) === '') {
+                // ws-web no devuelve el registro (sólo code/msg_error): sin id no se puede seguir
+                // modificándolo, así que se deja el formulario listo para una visita nueva
+                $request->session()->put('accion', 'insertar');
+                return redirect(session()->get('ruta_origen'));
+            }
+            $request->session()->put('accion', 'actualizar');
             return redirect(session()->get('ruta_origen'))->withInput($this->formatearRespuestaVisitas($res));
         }
 
@@ -241,6 +248,10 @@ class visitasController extends Controller {
         if ($this->esRegistroGrabado($res)) {
             $request->session()->put('accion', 'actualizar');
             $request->session()->flash('message', 'Visita / Acción Comercial actualizada satisfactoriamente.');
+            if (trim((string) ($res->id ?? '')) === '') {
+                // ws-web no devuelve el registro: se mantiene lo que se envió (con su id)
+                return redirect(session()->get('ruta_origen'))->withInput();
+            }
             return redirect(session()->get('ruta_origen'))->withInput($this->formatearRespuestaVisitas($res));
         }
 

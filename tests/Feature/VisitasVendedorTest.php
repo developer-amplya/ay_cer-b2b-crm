@@ -101,4 +101,22 @@ class VisitasVendedorTest extends TestCase
           ->assertSessionMissing('error')
           ->assertSessionHas('message');
     }
+
+    /** Respuesta real de ws-web al grabar: code "0" y el aviso de éxito en msg_error, sin el registro. */
+    public function test_code_0_con_aviso_en_msg_error_es_grabado_y_deja_formulario_nuevo(): void
+    {
+        $this->arrancarGsbaseFalso([
+            'ejercicios' => self::UN_EJERCICIO, 'cod_vendedor' => '01',
+            'respuesta_insert' => ['code' => '0', 'msg_error' => 'Visita / Acción Comercial registrada satisfactoriamente!!'],
+        ]);
+        $this->loginGsbase();
+        $this->get('/visitas');
+
+        $this->post('/insertar_en_visitas', [
+            'VI_FEC' => '11/12/2026', 'VI_HORA' => '10:00', 'VI_TPAC' => '00', 'VI_EST' => 'P', 'VI_VD' => '01',
+        ])->assertRedirect('/visitas')
+          ->assertSessionMissing('error')
+          ->assertSessionHas('message')
+          ->assertSessionHas('accion', 'insertar');   // sin id no se puede pasar a modificar ese registro
+    }
 }
