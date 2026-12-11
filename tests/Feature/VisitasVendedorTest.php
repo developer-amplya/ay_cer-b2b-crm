@@ -69,4 +69,36 @@ class VisitasVendedorTest extends TestCase
                   && !str_contains($error, 'in module');   // sin la traza interna de gsBase
           });
     }
+
+    public function test_respuesta_con_code_de_error_no_se_da_por_grabada(): void
+    {
+        $this->arrancarGsbaseFalso([
+            'ejercicios' => self::UN_EJERCICIO, 'cod_vendedor' => '01',
+            'respuesta_insert' => ['code' => '1', 'msg_error' => 'raise: exception class must be a subclass of BaseException'],
+        ]);
+        $this->loginGsbase();
+        $this->get('/visitas');
+
+        $this->post('/insertar_en_visitas', [
+            'VI_FEC' => '11/12/2026', 'VI_HORA' => '10:00', 'VI_TPAC' => '00', 'VI_EST' => 'P', 'VI_VD' => '01',
+        ])->assertRedirect('/visitas')
+          ->assertSessionMissing('message')
+          ->assertSessionHas('error', fn ($e) => str_contains($e, 'exception class must be a subclass of BaseException'));
+    }
+
+    public function test_registro_grabado_con_code_0_si_se_da_por_grabado(): void
+    {
+        $this->arrancarGsbaseFalso([
+            'ejercicios' => self::UN_EJERCICIO, 'cod_vendedor' => '01',
+            'respuesta_insert' => ['code' => 0, 'id' => '00001', 'VI_FEC' => '11/12/2026', 'VI_VD' => '01'],
+        ]);
+        $this->loginGsbase();
+        $this->get('/visitas');
+
+        $this->post('/insertar_en_visitas', [
+            'VI_FEC' => '11/12/2026', 'VI_HORA' => '10:00', 'VI_TPAC' => '00', 'VI_EST' => 'P', 'VI_VD' => '01',
+        ])->assertRedirect('/visitas')
+          ->assertSessionMissing('error')
+          ->assertSessionHas('message');
+    }
 }

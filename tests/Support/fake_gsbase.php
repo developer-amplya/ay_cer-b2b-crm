@@ -11,6 +11,7 @@
  *   cod_vendedor      (opcional) cod_vendedor que devuelve a_valida_usuario
  *   vendedores        (opcional) {código: VD_DENO} para a_select de la tabla vendedores
  *   error_insert      (opcional) texto de error con el que responde a_insert|ws-web
+ *   respuesta_insert  (opcional) objeto que devuelve a_insert|ws-web (p. ej. {"code": "1", "msg_error": ...})
  *
  * p_logon se rechaza si el ejercicio va vacío, como hace gsBase:
  *   "No existe <gestora>,<app>,"
@@ -58,6 +59,9 @@ $responder = function (string $comando) use ($escenario, $puerto, $sep): string 
     }
     if ($orden === 'a_insert|ws-web' && isset($escenario['error_insert'])) {
         return $sep . $escenario['error_insert'];   // error de gsBase: va detrás del separador
+    }
+    if ($orden === 'a_insert|ws-web' && isset($escenario['respuesta_insert'])) {
+        return json_encode($escenario['respuesta_insert']) . $sep;   // respuesta sin error de separador
     }
     return "{$sep}Orden desconocida en el gsBase falso: {$orden}";
 };

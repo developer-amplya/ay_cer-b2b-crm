@@ -60,10 +60,26 @@ class visitasController extends Controller {
     }
 
     /**
+     * gsBase devolvió el registro grabado: un objeto sin "code" de error ni "msg_error".
+     * ws-web también avisa de errores con un objeto {"code": "1", "msg_error": "..."}.
+     */
+    private function esRegistroGrabado($res): bool {
+        if (!is_object($res)) {
+            return false;
+        }
+        $code = (string) ($res->code ?? '0');
+        return ($code === '' || $code === '0') && trim((string) ($res->msg_error ?? '')) === '';
+    }
+
+    /**
      * Texto de error para el usuario cuando gsBase no graba: su mensaje real (sin la traza
      * interna) en lugar del "-2" con el que request_gsBase avisa de que hubo error.
      */
     private function mensajeErrorGsbase($resRaw, string $porDefecto): string {
+        $res = is_string($resRaw) ? json_decode($resRaw, true) : null;
+        if (is_array($res) && trim((string) ($res['msg_error'] ?? '')) !== '') { // {"code": "1", "msg_error": "..."}
+            return $porDefecto . ' gsBase: ' . trim((string) $res['msg_error']);
+        }
         if ($resRaw === '-2' && ConexGsbase::$ultimoError !== '') {
             return $porDefecto . ' gsBase: ' . ConexGsbase::resumenError(ConexGsbase::$ultimoError);
         }
@@ -193,7 +209,7 @@ class visitasController extends Controller {
         $resRaw = $conexGsbase->request_gsBase('ws-web', 'a_insert', json_encode($datos), true);
         $res = json_decode($resRaw);
 
-        if (is_object($res)) {
+        if ($this->esRegistroGrabado($res)) {
             $request->session()->put('accion', 'actualizar');
             $request->session()->flash('message', 'Visita / Acción Comercial registrada satisfactoriamente.');
             return redirect(session()->get('ruta_origen'))->withInput($this->formatearRespuestaVisitas($res));
@@ -222,7 +238,7 @@ class visitasController extends Controller {
         $resRaw = $conexGsbase->request_gsBase('ws-web', 'a_update', json_encode($datos), true);
         $res = json_decode($resRaw);
 
-        if (is_object($res)) {
+        if ($this->esRegistroGrabado($res)) {
             $request->session()->put('accion', 'actualizar');
             $request->session()->flash('message', 'Visita / Acción Comercial actualizada satisfactoriamente.');
             return redirect(session()->get('ruta_origen'))->withInput($this->formatearRespuestaVisitas($res));
