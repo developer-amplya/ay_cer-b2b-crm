@@ -73,6 +73,14 @@ class visitasController extends Controller {
     }
 
     /**
+     * Mensaje de éxito: el que manda gsBase en msg_error cuando code es 0; si no manda ninguno, el nuestro.
+     */
+    private function mensajeExitoGsbase($res, string $porDefecto): string {
+        $msg = trim((string) ($res->msg_error ?? ''));
+        return $msg !== '' ? $msg : $porDefecto;
+    }
+
+    /**
      * Texto de error para el usuario cuando gsBase no graba: su mensaje real (sin la traza
      * interna) en lugar del "-2" con el que request_gsBase avisa de que hubo error.
      */
@@ -211,7 +219,7 @@ class visitasController extends Controller {
         $res = json_decode($resRaw);
 
         if ($this->esRegistroGrabado($res)) {
-            $request->session()->flash('message', 'Visita / Acción Comercial registrada satisfactoriamente.');
+            $request->session()->flash('message', $this->mensajeExitoGsbase($res, 'Visita / Acción Comercial registrada satisfactoriamente.'));
             if (trim((string) ($res->id ?? '')) === '') {
                 // ws-web no devuelve el registro (sólo code/msg_error): sin id no se puede seguir
                 // modificándolo, así que se deja el formulario listo para una visita nueva
@@ -247,7 +255,7 @@ class visitasController extends Controller {
 
         if ($this->esRegistroGrabado($res)) {
             $request->session()->put('accion', 'actualizar');
-            $request->session()->flash('message', 'Visita / Acción Comercial actualizada satisfactoriamente.');
+            $request->session()->flash('message', $this->mensajeExitoGsbase($res, 'Visita / Acción Comercial actualizada satisfactoriamente.'));
             if (trim((string) ($res->id ?? '')) === '') {
                 // ws-web no devuelve el registro: se mantiene lo que se envió (con su id)
                 return redirect(session()->get('ruta_origen'))->withInput();

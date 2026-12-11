@@ -116,7 +116,7 @@ class VisitasVendedorTest extends TestCase
             'VI_FEC' => '11/12/2026', 'VI_HORA' => '10:00', 'VI_TPAC' => '00', 'VI_EST' => 'P', 'VI_VD' => '01',
         ])->assertRedirect('/visitas')
           ->assertSessionMissing('error')
-          ->assertSessionHas('message')
+          ->assertSessionHas('message', 'Visita / Acción Comercial registrada satisfactoriamente!!')   // el texto de gsBase
           ->assertSessionHas('accion', 'insertar');   // sin id no se puede pasar a modificar ese registro
     }
 }
