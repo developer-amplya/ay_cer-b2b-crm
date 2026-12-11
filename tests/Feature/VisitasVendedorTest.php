@@ -86,20 +86,26 @@ class VisitasVendedorTest extends TestCase
           ->assertSessionHas('error', fn ($e) => str_contains($e, 'exception class must be a subclass of BaseException'));
     }
 
-    public function test_registro_grabado_con_code_0_si_se_da_por_grabado(): void
+    /** Con el id grabado, la pantalla vuelve cargando esa visita desde gsBase (obtenerUnRegistro). */
+    public function test_alta_con_id_vuelve_cargando_la_visita_creada(): void
     {
         $this->arrancarGsbaseFalso([
             'ejercicios' => self::UN_EJERCICIO, 'cod_vendedor' => '01',
-            'respuesta_insert' => ['code' => 0, 'id' => '00001', 'VI_FEC' => '11/12/2026', 'VI_VD' => '01'],
+            'respuesta_insert' => ['code' => '0', 'msg_error' => 'Visita / Acción Comercial registrada satisfactoriamente!!', 'id' => '00001'],
         ]);
         $this->loginGsbase();
         $this->get('/visitas');
 
         $this->post('/insertar_en_visitas', [
             'VI_FEC' => '11/12/2026', 'VI_HORA' => '10:00', 'VI_TPAC' => '00', 'VI_EST' => 'P', 'VI_VD' => '01',
-        ])->assertRedirect('/visitas')
+        ])->assertRedirect('/visitas?id=00001')
           ->assertSessionMissing('error')
-          ->assertSessionHas('message');
+          ->assertSessionHas('message', 'Visita / Acción Comercial registrada satisfactoriamente!!')
+          ->assertSessionHas('accion', 'actualizar');
+
+        $this->get('/visitas?id=00001')->assertOk()
+            ->assertSee('var idInicial = "00001";', false)
+            ->assertSee('sessionStorage.accion = "actualizar";', false);
     }
 
     /** Respuesta real de ws-web al grabar: code "0" y el aviso de éxito en msg_error, sin el registro. */

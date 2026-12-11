@@ -226,8 +226,10 @@ class visitasController extends Controller {
                 $request->session()->put('accion', 'insertar');
                 return redirect(session()->get('ruta_origen'));
             }
+            // Se vuelve cargando la visita creada desde gsBase (?id= → obtenerUnRegistro), en modo modificación
             $request->session()->put('accion', 'actualizar');
-            return redirect(session()->get('ruta_origen'))->withInput($this->formatearRespuestaVisitas($res));
+            $id = trim((string) $res->id);
+            return redirect(session()->get('ruta_origen') . '?id=' . urlencode($id))->withInput(['id' => $id]);
         }
 
         $request->session()->put('accion', 'insertar');
