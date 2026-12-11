@@ -1,4 +1,4 @@
-{{-- PoC Bootstrap 5: copia de layouts/menu.blade.php (rama poc/bootstrap-5) --}}
+{{-- Menú superior en Bootstrap 5 (sustituirá a layouts/menu al terminar la migración) --}}
 <div class="unified-topbar">
     <div class="container">
         <nav class="navbar navbar-expand-md navbar-light navbar-default unified-navbar">

@@ -1,8 +1,8 @@
-@extends('layouts.marco')
+@extends('layouts.marco_bs5')
 
 @section('content')
-@include('layouts.menu')
-@include('layouts.crm_menu')
+@include('layouts.bs5.menu')
+@include('layouts.bs5.crm_menu')
 
 <style>
     /* Estilos del sistema CRM unificado - Tema Corporativo Ámbar/Naranja */
@@ -12,7 +12,7 @@
         margin-top: 10px;
         margin-bottom: 15px;
     }
-    .page-title .glyphicon {
+    .page-title .bi {
         font-size: 16px;
         color: #94a3b8;
     }
@@ -47,10 +47,10 @@
         border-radius: 6px 6px 0 0;
         padding: 4px 4px 0 4px;
     }
-    #tabs.gs-tabs > li {
+    #tabs.gs-tabs > .nav-item {
         margin-bottom: -2px;
     }
-    #tabs.gs-tabs > li > a {
+    #tabs.gs-tabs .nav-link {
         border: 1px solid transparent;
         border-radius: 6px 6px 0 0;
         padding: 8px 16px;
@@ -61,13 +61,13 @@
         font-weight: 600;
         transition: all 0.15s ease-in-out;
     }
-    #tabs.gs-tabs > li > a:hover {
+    #tabs.gs-tabs .nav-link:hover {
         background: #fff7ed;
         border-color: #fed7aa #fed7aa transparent;
     }
-    #tabs.gs-tabs > li.active > a,
-    #tabs.gs-tabs > li.active > a:hover,
-    #tabs.gs-tabs > li.active > a:focus {
+    #tabs.gs-tabs .nav-link.active,
+    #tabs.gs-tabs .nav-link.active:hover,
+    #tabs.gs-tabs .nav-link.active:focus {
         color: #c2410c;
         background: #ffffff;
         border: 1px solid #fed7aa;
@@ -100,6 +100,12 @@
         padding: 5px 8px;
         font-size: 13px;
     }
+    #form-visitas .gs-field .form-select {          /* BS5: los select usan .form-select */
+        width: 100% !important;
+        height: 34px;
+        padding: 5px 2rem 5px 8px;
+        font-size: 13px;
+    }
     #form-visitas .gs-fk-group {
         display: flex;
         align-items: center;
@@ -114,6 +120,7 @@
     #form-visitas .gs-fk-group .gs-fk-deno {
         flex: 1 1 auto;
         width: auto !important;
+        min-width: 0;            /* sin esto el input no encoge y empuja los botones fuera de la columna */
     }
     #form-visitas .gs-fk-group .in-form-btn {
         flex: 0 0 auto;
@@ -187,7 +194,7 @@
     <!-- Encabezado de página -->
     <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; margin-bottom:10px;">
         <h2 class="page-title" style="margin:0;">
-            CRM <span class="glyphicon glyphicon-menu-right"></span> Registro Visitas / Acciones Comerciales
+            CRM <span class="bi bi-chevron-right"></span> Registro Visitas / Acciones Comerciales
             <span class="header-info-pill" id="lbl-cabecera-activa">
                 {{ old('id') ? ('Visita Nº ' . old('id') . ' — ' . old('VI_FEC', date('d/m/Y')) . ' · ' . (old('CL_DENO') ?: 'Sin asignar')) : 'Nueva Visita / Sin selección' }}
             </span>
@@ -198,64 +205,64 @@
     </div>
 
     <!-- Formulario de visitas -->
-    <form method="POST" class="form-horizontal" id="form-visitas" data-entidad="visitas" onsubmit="guardarFormVisitas()">
+    <form method="POST" class="" id="form-visitas" data-entidad="visitas" onsubmit="guardarFormVisitas()">
         {{ csrf_field() }}
 
         <!-- Barra de herramientas superior unificada (P3 en visitas.json) -->
         <div class="buttons-area clearfix">
             <!-- B6: Borrar -->
             <a id="teclado-borrar" class="borrar-visitas btn btn-custom btn-custom-red" onClick="javascript: return confirm('¿Desea eliminar esta visita / acción comercial?');" href="#">
-                <i class="glyphicon glyphicon-trash"></i> <u>B</u>orrar
+                <i class="bi bi-trash"></i> <u>B</u>orrar
             </a>
 
             <!-- B7: Listados (a_SEL_INFO) -->
-            <button type="button" id="btn-vi-listados" class="btn btn-custom btn-custom-blue" data-toggle="modal" data-target="#modal-listados-visitas" title="Listados de Visitas Comerciales">
-                <i class="glyphicon glyphicon-list-alt"></i> <u>L</u>istados
+            <button type="button" id="btn-vi-listados" class="btn btn-custom btn-custom-blue" data-bs-toggle="modal" data-bs-target="#modal-listados-visitas" title="Listados de Visitas Comerciales">
+                <i class="bi bi-card-list"></i> <u>L</u>istados
             </button>
 
             <!-- B8: Duplicar (a_DUPLICA) -->
             <button type="button" id="btn-vi-duplicar" class="btn btn-custom btn-custom-blue" title="Duplicar la visita actual">
-                <i class="glyphicon glyphicon-duplicate"></i> <u>D</u>uplicar
+                <i class="bi bi-copy"></i> <u>D</u>uplicar
             </button>
 
             <!-- B9: Mensajería (a_msjp) -->
-            <button type="button" id="btn-vi-mensajeria" class="btn btn-custom btn-custom-blue" data-toggle="modal" data-target="#modal-mensajeria-vi" title="Enviar a Mensajería Programada">
-                <i class="glyphicon glyphicon-envelope"></i> Mensajería
+            <button type="button" id="btn-vi-mensajeria" class="btn btn-custom btn-custom-blue" data-bs-toggle="modal" data-bs-target="#modal-mensajeria-vi" title="Enviar a Mensajería Programada">
+                <i class="bi bi-envelope"></i> Mensajería
             </button>
 
             <!-- B10: Ir a Clientes o Futuros Clientes (a_ver_vent) -->
             <button type="button" id="btn-vi-ir-ficha" class="btn btn-custom btn-custom-blue" title="Abrir ficha del Cliente o Lead en nueva ventana">
-                <i class="glyphicon glyphicon-user"></i> Ir a Ficha
+                <i class="bi bi-person"></i> Ir a Ficha
             </button>
 
             <!-- B14: Crear Evento Outlook / Calendario iCal (a_iCal) -->
             <button type="button" id="btn-vi-ical" class="btn btn-custom btn-custom-blue" title="Descargar recordatorio iCalendar (.ics) para Outlook o Google Calendar">
-                <i class="glyphicon glyphicon-calendar"></i> Evento iCal
+                <i class="bi bi-calendar3"></i> Evento iCal
             </button>
 
             <!-- BTS: Buscar (a_CREA_INFO) -->
-            <button type="button" id="teclado-buscar" class="buscar-btn btn btn-custom btn-custom-blue" title="Buscar Visitas" data-toggle="modal" data-target="#formulario-busqueda" data-backdrop="static" data-keyboard="false" data-entidad="visitas" data-campos-mostrar="id,VI_FEC,VI_HORA,VI_TIPC,VI_CCL,CL_DENO,VI_EST" data-campos-cabecera="Visita, Fecha, Hora, Tipo, Cód. Entidad, Nombre / Razón Social, Estado">
-                <i class="glyphicon glyphicon-search"></i> <u>B</u>uscar&nbsp;&nbsp;<i class="glyphicon glyphicon-new-window"></i>
+            <button type="button" id="teclado-buscar" class="buscar-btn btn btn-custom btn-custom-blue" title="Buscar Visitas" data-bs-toggle="modal" data-bs-target="#formulario-busqueda" data-bs-backdrop="static" data-bs-keyboard="false" data-entidad="visitas" data-campos-mostrar="id,VI_FEC,VI_HORA,VI_TIPC,VI_CCL,CL_DENO,VI_EST" data-campos-cabecera="Visita, Fecha, Hora, Tipo, Cód. Entidad, Nombre / Razón Social, Estado">
+                <i class="bi bi-search"></i> <u>B</u>uscar&nbsp;&nbsp;<i class="bi bi-box-arrow-up-right"></i>
             </button>
 
             <!-- B4: Nuevo (a_NUEVO) -->
             <button type="button" id="teclado-nuevo" class="nuevo-btn btn btn-custom btn-custom-blue" data-entidad="visitas">
-                <i class="glyphicon glyphicon-plus-sign"></i> <u>N</u>uevo
+                <i class="bi bi-plus-circle"></i> <u>N</u>uevo
             </button>
 
             <!-- B5: Guardar (a_GRABA) -->
             <button type="submit" id="teclado-guardar" onClick="javascript: return confirm('¿Desea guardar los datos de esta visita?');" class="guardar-btn btn btn-custom btn-custom-blue" data-entidad="visitas">
-                <i class="glyphicon glyphicon-save"></i> <u>G</u>uardar
+                <i class="bi bi-floppy"></i> <u>G</u>uardar
             </button>
 
             <!-- Ayuda -->
             <a class="btn btn-custom ayuda-formulario" target="_blank" href="/ayuda#line7_2" title="Ayuda del formulario">
-                <i class="glyphicon glyphicon-question-sign"></i> Ayuda
+                <i class="bi bi-question-circle"></i> Ayuda
             </a>
         </div>
 
-        @include('errors.errors')
-        @include('errors.errors-and-messages')
+        @include('errors.bs5.errors')
+        @include('errors.bs5.errors-and-messages')
 
         <div id="alert_visitas" class="alert" style="display:none;"></div>
 
@@ -264,9 +271,9 @@
              1. General (PN11) | 2. Gastos (PN13) | 3. Documentos (PN12)
              ===================================================================== -->
         <ul id="tabs" class="nav nav-tabs gs-tabs" data-tabs="tabs">
-            <li class="active"><a href="#tab1" data-toggle="tab"><i class="glyphicon glyphicon-th-list"></i> 1. General</a></li>
-            <li><a href="#tab2" data-toggle="tab"><i class="glyphicon glyphicon-usd"></i> 2. Gastos</a></li>
-            <li><a href="#tab3" data-toggle="tab"><i class="glyphicon glyphicon-folder-open"></i> 3. Documentos</a></li>
+            <li class="nav-item"><a class="nav-link active" href="#tab1" data-bs-toggle="tab"><i class="bi bi-list-ul"></i> 1. General</a></li>
+            <li class="nav-item"><a class="nav-link" href="#tab2" data-bs-toggle="tab"><i class="bi bi-cash-coin"></i> 2. Gastos</a></li>
+            <li class="nav-item"><a class="nav-link" href="#tab3" data-bs-toggle="tab"><i class="bi bi-folder2-open"></i> 3. Documentos</a></li>
         </ul>
 
         <div class="tab-content clearfix">
@@ -279,7 +286,7 @@
                 <!-- Bloque 1: Planificación, Acción y Estado -->
                 <div class="gs-cuadro-group">
                     <div class="gs-cuadro-title">
-                        <span><i class="glyphicon glyphicon-calendar"></i> Identificación y Estado de la Acción Comercial</span>
+                        <span><i class="bi bi-calendar3"></i> Identificación y Estado de la Acción Comercial</span>
                     </div>
 
                     <div class="row gs-row">
@@ -307,11 +314,11 @@
                             <div class="gs-fk-group">
                                 <input type="text" id="VI_TPAC" name="VI_TPAC" class="form-control gs-fk-code" value="{{ old('VI_TPAC') }}" readonly="readonly" required="required">
                                 <input type="text" id="AX_DENO" name="AX_DENO" class="form-control gs-fk-deno" value="{{ old('AX_DENO') }}" readonly="readonly" placeholder="Seleccione acción...">
-                                <button type="button" class="in-form-btn buscar-clave-ajena" data-toggle="modal" data-target="#formulario-busqueda" data-backdrop="static" data-keyboard="false" data-entidad="fcli_acs" data-campos-mostrar="id,AX_DENO" data-campos-cabecera="Código, Denominación" title="Buscar acción comercial">
-                                    <i class="glyphicon glyphicon-search"></i>
+                                <button type="button" class="in-form-btn buscar-clave-ajena" data-bs-toggle="modal" data-bs-target="#formulario-busqueda" data-bs-backdrop="static" data-bs-keyboard="false" data-entidad="fcli_acs" data-campos-mostrar="id,AX_DENO" data-campos-cabecera="Código, Denominación" title="Buscar acción comercial">
+                                    <i class="bi bi-search"></i>
                                 </button>
                                 <button type="button" class="in-form-btn btn-borrar-campo" title="Quitar acción" data-entidad="fcli_acs">
-                                    <i class="glyphicon glyphicon-minus-sign"></i>
+                                    <i class="bi bi-dash-circle"></i>
                                 </button>
                             </div>
                         </div>
@@ -319,7 +326,7 @@
                         <!-- Estado (VI_EST) -->
                         <div class="col-sm-2 gs-field">
                             <label for="VI_EST"><span class="asterisco" style="color:#ef4444;">*</span> Estado:</label>
-                            <select id="VI_EST" name="VI_EST" class="form-control" required="required" onchange="actualizarBadgeEstado(this.value)">
+                            <select id="VI_EST" name="VI_EST" class="form-select" required="required" onchange="actualizarBadgeEstado(this.value)">
                                 <option value="P" {{ (old('VI_EST', 'P') == 'P') ? 'selected' : '' }}>P - Pendiente</option>
                                 <option value="R" {{ (old('VI_EST') == 'R') ? 'selected' : '' }}>R - Resuelta</option>
                                 <option value="A" {{ (old('VI_EST') == 'A') ? 'selected' : '' }}>A - Archivada</option>
@@ -345,7 +352,7 @@
                         <!-- Grado de Interés (VI_INT) -->
                         <div class="col-sm-2 gs-field">
                             <label for="VI_INT">Grado de Interés:</label>
-                            <select id="VI_INT" name="VI_INT" class="form-control">
+                            <select id="VI_INT" name="VI_INT" class="form-select">
                                 <option value="1" {{ (old('VI_INT') == '1') ? 'selected' : '' }}>1 - Muy Bajo</option>
                                 <option value="2" {{ (old('VI_INT') == '2') ? 'selected' : '' }}>2 - Bajo</option>
                                 <option value="3" {{ (old('VI_INT', '3') == '3') ? 'selected' : '' }}>3 - Medio</option>
@@ -371,14 +378,14 @@
                 <!-- Bloque 2: Destinatario y Asignación Comercial -->
                 <div class="gs-cuadro-group">
                     <div class="gs-cuadro-title">
-                        <span><i class="glyphicon glyphicon-user"></i> Destinatario (Cliente / Futuro Cliente) y Comercial</span>
+                        <span><i class="bi bi-person"></i> Destinatario (Cliente / Futuro Cliente) y Comercial</span>
                     </div>
 
                     <div class="row gs-row">
                         <!-- Tipo Entidad (VI_TIPC) -->
                         <div class="col-sm-2 gs-field">
                             <label for="VI_TIPC">Tipo Destinatario:</label>
-                            <select id="VI_TIPC" name="VI_TIPC" class="form-control" onchange="cambiarTipoEntidadVisita(this.value)">
+                            <select id="VI_TIPC" name="VI_TIPC" class="form-select" onchange="cambiarTipoEntidadVisita(this.value)">
                                 <option value="C" {{ (old('VI_TIPC', 'C') == 'C') ? 'selected' : '' }}>C - Cliente</option>
                                 <option value="F" {{ (old('VI_TIPC') == 'F') ? 'selected' : '' }}>F - Futuro Cliente</option>
                             </select>
@@ -390,11 +397,11 @@
                             <div class="gs-fk-group">
                                 <input type="text" id="VI_CCL" name="VI_CCL" class="form-control gs-fk-code" value="{{ old('VI_CCL') }}" readonly="readonly">
                                 <input type="text" id="CL_DENO" name="CL_DENO" class="form-control gs-fk-deno" value="{{ old('CL_DENO') }}" readonly="readonly" placeholder="Seleccione destinatario...">
-                                <button type="button" id="btn-buscar-ccl" class="in-form-btn buscar-clave-ajena" data-toggle="modal" data-target="#formulario-busqueda" data-backdrop="static" data-keyboard="false" data-entidad="clientes" data-campos-mostrar="id,CL_DENO,CL_POB,CL_TEL,CL_EMA" data-campos-cabecera="Código, Razón Social, Población, Teléfono, Email" title="Buscar destinatario">
-                                    <i class="glyphicon glyphicon-search"></i>
+                                <button type="button" id="btn-buscar-ccl" class="in-form-btn buscar-clave-ajena" data-bs-toggle="modal" data-bs-target="#formulario-busqueda" data-bs-backdrop="static" data-bs-keyboard="false" data-entidad="clientes" data-campos-mostrar="id,CL_DENO,CL_POB,CL_TEL,CL_EMA" data-campos-cabecera="Código, Razón Social, Población, Teléfono, Email" title="Buscar destinatario">
+                                    <i class="bi bi-search"></i>
                                 </button>
                                 <button type="button" class="in-form-btn btn-borrar-campo" title="Quitar destinatario" id="btn-borrar-ccl" data-entidad="clientes">
-                                    <i class="glyphicon glyphicon-minus-sign"></i>
+                                    <i class="bi bi-dash-circle"></i>
                                 </button>
                             </div>
                         </div>
@@ -413,11 +420,11 @@
                             <div class="gs-fk-group">
                                 <input type="text" id="VI_VD" name="VI_VD" class="form-control gs-fk-code" value="{{ old('VI_VD') }}" readonly="readonly" required="required">
                                 <input type="text" id="VD_DENO" name="VD_DENO" class="form-control gs-fk-deno" value="{{ old('VD_DENO') }}" readonly="readonly" placeholder="Seleccione consultor...">
-                                <button type="button" class="in-form-btn buscar-clave-ajena" data-toggle="modal" data-target="#formulario-busqueda" data-backdrop="static" data-keyboard="false" data-entidad="vendedores" data-campos-mostrar="id,VD_DENO,VD_TEL" data-campos-cabecera="Código, Comercial, Teléfono" title="Buscar vendedor">
-                                    <i class="glyphicon glyphicon-search"></i>
+                                <button type="button" class="in-form-btn buscar-clave-ajena" data-bs-toggle="modal" data-bs-target="#formulario-busqueda" data-bs-backdrop="static" data-bs-keyboard="false" data-entidad="vendedores" data-campos-mostrar="id,VD_DENO,VD_TEL" data-campos-cabecera="Código, Comercial, Teléfono" title="Buscar vendedor">
+                                    <i class="bi bi-search"></i>
                                 </button>
                                 <button type="button" class="in-form-btn btn-borrar-campo" title="Quitar vendedor" data-entidad="vendedores">
-                                    <i class="glyphicon glyphicon-minus-sign"></i>
+                                    <i class="bi bi-dash-circle"></i>
                                 </button>
                             </div>
                         </div>
@@ -463,7 +470,7 @@
 
                 <!-- Bloque 4: DOCUMENTOS RELACIONADOS (Grids VI_FRAS y VI_DCOB según visitas.json) -->
                 <div class="gs-banner-section" style="margin-top:10px;">
-                    <i class="glyphicon glyphicon-link"></i> DOCUMENTOS RELACIONADOS
+                    <i class="bi bi-link-45deg"></i> DOCUMENTOS RELACIONADOS
                 </div>
 
                 <div class="row gs-row">
@@ -471,10 +478,10 @@
                     <div class="col-sm-6">
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
                             <label style="font-size:12px; font-weight:700; color:#1e293b; margin:0;">
-                                <i class="glyphicon glyphicon-file"></i> Facturas Emitidas (VI_FRAS)
+                                <i class="bi bi-file-earmark"></i> Facturas Emitidas (VI_FRAS)
                             </label>
-                            <button type="button" class="btn btn-xs btn-primary" onclick="abrirModalAddFraVi()" style="background:#ea580c; border-color:#c2410c;">
-                                <i class="glyphicon glyphicon-plus"></i> Añadir Fra.
+                            <button type="button" class="btn btn-sm btn-primary" onclick="abrirModalAddFraVi()" style="background:#ea580c; border-color:#c2410c;">
+                                <i class="bi bi-plus-lg"></i> Añadir Fra.
                             </button>
                         </div>
                         <div class="table-responsive" style="max-height:180px; overflow-y:auto; border:1px solid #cbd5e1; border-radius:4px;">
@@ -507,10 +514,10 @@
                     <div class="col-sm-6">
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
                             <label style="font-size:12px; font-weight:700; color:#1e293b; margin:0;">
-                                <i class="glyphicon glyphicon-credit-card"></i> Cartera de Cobros (VI_DCOB)
+                                <i class="bi bi-credit-card"></i> Cartera de Cobros (VI_DCOB)
                             </label>
-                            <button type="button" class="btn btn-xs btn-primary" onclick="abrirModalAddCobroVi()" style="background:#ea580c; border-color:#c2410c;">
-                                <i class="glyphicon glyphicon-plus"></i> Añadir Cobro
+                            <button type="button" class="btn btn-sm btn-primary" onclick="abrirModalAddCobroVi()" style="background:#ea580c; border-color:#c2410c;">
+                                <i class="bi bi-plus-lg"></i> Añadir Cobro
                             </button>
                         </div>
                         <div class="table-responsive" style="max-height:180px; overflow-y:auto; border:1px solid #cbd5e1; border-radius:4px;">
@@ -547,23 +554,23 @@
                  ================================================================= -->
             <div id="tab2" class="tab-pane gs-panel-body">
                 <div class="gs-banner-section">
-                    <i class="glyphicon glyphicon-usd"></i> GASTOS GENERADOS EN LA VISITA
+                    <i class="bi bi-cash-coin"></i> GASTOS GENERADOS EN LA VISITA
                 </div>
 
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:6px;">
                     <div>
                         <button type="button" class="btn btn-sm btn-primary" onclick="abrirModalAddGastoVi()" style="background:#ea580c; border-color:#c2410c;">
-                            <i class="glyphicon glyphicon-plus-sign"></i> Añadir Línea de Gasto
+                            <i class="bi bi-plus-circle"></i> Añadir Línea de Gasto
                         </button>
                     </div>
                     <div>
                         <!-- B11: Genera Registro de Gastos -->
-                        <button type="button" class="btn btn-sm btn-default" onclick="generarRegistroGastosVisita()" title="Genera un registro nuevo con los gastos relacionados en esta tabla">
-                            <i class="glyphicon glyphicon-plus"></i> Generar Registro de Gastos
+                        <button type="button" class="btn btn-sm btn-secondary" onclick="generarRegistroGastosVisita()" title="Genera un registro nuevo con los gastos relacionados en esta tabla">
+                            <i class="bi bi-plus-lg"></i> Generar Registro de Gastos
                         </button>
                         <!-- B12: Visualiza Registro de Gastos -->
-                        <button type="button" class="btn btn-sm btn-default" onclick="visualizarRegistroGastosVisita()" title="Abre la ventana de Gastos con el registro seleccionado">
-                            <i class="glyphicon glyphicon-eye-open"></i> Visualizar Registro
+                        <button type="button" class="btn btn-sm btn-secondary" onclick="visualizarRegistroGastosVisita()" title="Abre la ventana de Gastos con el registro seleccionado">
+                            <i class="bi bi-eye"></i> Visualizar Registro
                         </button>
                     </div>
                 </div>
@@ -600,7 +607,7 @@
                  ================================================================= -->
             <div id="tab3" class="tab-pane gs-panel-body">
                 <div class="gs-banner-section">
-                    <i class="glyphicon glyphicon-folder-open"></i> DOCUMENTOS RELACIONADOS
+                    <i class="bi bi-folder2-open"></i> DOCUMENTOS RELACIONADOS
                 </div>
 
                 <div class="row gs-row">
@@ -608,10 +615,10 @@
                     <div class="col-sm-7">
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
                             <label style="font-size:12.5px; font-weight:700; color:#1e293b; margin:0;">
-                                <i class="glyphicon glyphicon-list-alt"></i> Presupuestos Asociados (VI_PRE)
+                                <i class="bi bi-card-list"></i> Presupuestos Asociados (VI_PRE)
                             </label>
-                            <button type="button" class="btn btn-xs btn-primary" onclick="abrirModalAddPresuVi()" style="background:#ea580c; border-color:#c2410c;">
-                                <i class="glyphicon glyphicon-plus"></i> Vincular Presupuesto
+                            <button type="button" class="btn btn-sm btn-primary" onclick="abrirModalAddPresuVi()" style="background:#ea580c; border-color:#c2410c;">
+                                <i class="bi bi-plus-lg"></i> Vincular Presupuesto
                             </button>
                         </div>
                         <div class="table-responsive" style="max-height:240px; overflow-y:auto; border:1px solid #cbd5e1; border-radius:4px;">
@@ -636,10 +643,10 @@
                     <div class="col-sm-5">
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
                             <label style="font-size:12.5px; font-weight:700; color:#1e293b; margin:0;">
-                                <i class="glyphicon glyphicon-bullhorn"></i> Publicidad y Catálogos (VI_PUB)
+                                <i class="bi bi-megaphone"></i> Publicidad y Catálogos (VI_PUB)
                             </label>
-                            <button type="button" class="btn btn-xs btn-primary" onclick="abrirModalAddPubliVi()" style="background:#ea580c; border-color:#c2410c;">
-                                <i class="glyphicon glyphicon-plus"></i> Añadir Catálogo
+                            <button type="button" class="btn btn-sm btn-primary" onclick="abrirModalAddPubliVi()" style="background:#ea580c; border-color:#c2410c;">
+                                <i class="bi bi-plus-lg"></i> Añadir Catálogo
                             </button>
                         </div>
                         <div class="table-responsive" style="max-height:240px; overflow-y:auto; border:1px solid #cbd5e1; border-radius:4px;">
@@ -686,27 +693,27 @@
         <!-- Barra inferior de herramientas -->
         <div class="buttons-area clearfix" style="margin-top:15px;">
             <a class="borrar-visitas btn btn-custom btn-custom-red" onClick="javascript: return confirm('¿Desea eliminar esta visita / acción comercial?');" href="#">
-                <i class="glyphicon glyphicon-trash"></i> <u>B</u>orrar
+                <i class="bi bi-trash"></i> <u>B</u>orrar
             </a>
 
-            <button type="button" class="btn btn-custom btn-custom-blue" data-toggle="modal" data-target="#modal-listados-visitas">
-                <i class="glyphicon glyphicon-list-alt"></i> <u>L</u>istados
+            <button type="button" class="btn btn-custom btn-custom-blue" data-bs-toggle="modal" data-bs-target="#modal-listados-visitas">
+                <i class="bi bi-card-list"></i> <u>L</u>istados
             </button>
 
-            <button type="button" class="buscar-btn btn btn-custom btn-custom-blue" title="Buscar Visitas" data-toggle="modal" data-target="#formulario-busqueda" data-backdrop="static" data-keyboard="false" data-entidad="visitas" data-campos-mostrar="id,VI_FEC,VI_HORA,VI_TIPC,VI_CCL,CL_DENO,VI_EST" data-campos-cabecera="Visita, Fecha, Hora, Tipo, Cód. Entidad, Nombre / Razón Social, Estado">
-                <i class="glyphicon glyphicon-search"></i> <u>B</u>uscar
+            <button type="button" class="buscar-btn btn btn-custom btn-custom-blue" title="Buscar Visitas" data-bs-toggle="modal" data-bs-target="#formulario-busqueda" data-bs-backdrop="static" data-bs-keyboard="false" data-entidad="visitas" data-campos-mostrar="id,VI_FEC,VI_HORA,VI_TIPC,VI_CCL,CL_DENO,VI_EST" data-campos-cabecera="Visita, Fecha, Hora, Tipo, Cód. Entidad, Nombre / Razón Social, Estado">
+                <i class="bi bi-search"></i> <u>B</u>uscar
             </button>
 
             <button type="button" class="nuevo-btn btn btn-custom btn-custom-blue" data-entidad="visitas">
-                <i class="glyphicon glyphicon-plus-sign"></i> <u>N</u>uevo
+                <i class="bi bi-plus-circle"></i> <u>N</u>uevo
             </button>
 
             <button type="submit" onClick="javascript: return confirm('¿Desea guardar los datos de esta visita?');" class="guardar-btn btn btn-custom btn-custom-blue" data-entidad="visitas">
-                <i class="glyphicon glyphicon-save"></i> <u>G</u>uardar
+                <i class="bi bi-floppy"></i> <u>G</u>uardar
             </button>
 
             <a class="btn btn-custom ayuda-formulario" target="_blank" href="/ayuda#line7_2" title="Ayuda del formulario">
-                <i class="glyphicon glyphicon-question-sign"></i> Ayuda
+                <i class="bi bi-question-circle"></i> Ayuda
             </a>
         </div>
 
@@ -722,9 +729,9 @@
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header" style="background:#fff7ed; border-bottom:2px solid #ea580c;">
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="btn-close order-last" data-bs-dismiss="modal" aria-label="Close"></button>
                 <h4 class="modal-title" id="modalListadosVisitasTitle" style="color:#9a3412; font-weight:700;">
-                    <i class="glyphicon glyphicon-list-alt"></i> Listado de Visitas y Acciones Comerciales
+                    <i class="bi bi-card-list"></i> Listado de Visitas y Acciones Comerciales
                 </h4>
             </div>
             <div class="modal-body" style="padding:15px 20px;">
@@ -739,7 +746,7 @@
                     </div>
                     <div class="col-sm-3">
                         <label>Estado:</label>
-                        <select id="filtro-vi-estado" class="form-control">
+                        <select id="filtro-vi-estado" class="form-select">
                             <option value="todas">Todas</option>
                             <option value="P">Solo Pendientes</option>
                             <option value="R">Solo Resueltas</option>
@@ -748,7 +755,7 @@
                     </div>
                     <div class="col-sm-3">
                         <label>Destinatario:</label>
-                        <select id="filtro-vi-tipo-cli" class="form-control">
+                        <select id="filtro-vi-tipo-cli" class="form-select">
                             <option value="todos">Todos</option>
                             <option value="C">Solo Clientes</option>
                             <option value="F">Solo Futuros Clientes</option>
@@ -762,10 +769,10 @@
                     </div>
                     <div class="col-sm-6" style="padding-top:24px;">
                         <button type="button" class="btn btn-primary" id="btn-ejecutar-listado-vi" onclick="ejecutarListadoVisitas()" style="background:#ea580c; border-color:#c2410c;">
-                            <i class="glyphicon glyphicon-play"></i> Consultar Listado
+                            <i class="bi bi-play-fill"></i> Consultar Listado
                         </button>
-                        <button type="button" class="btn btn-default" id="btn-imprimir-listado-vi" onclick="window.print()" disabled="disabled">
-                            <i class="glyphicon glyphicon-print"></i> Imprimir
+                        <button type="button" class="btn btn-secondary" id="btn-imprimir-listado-vi" onclick="window.print()" disabled="disabled">
+                            <i class="bi bi-printer"></i> Imprimir
                         </button>
                     </div>
                 </div>
@@ -777,7 +784,7 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
             </div>
         </div>
     </div>
@@ -788,30 +795,30 @@
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header" style="background:#fff7ed; border-bottom:2px solid #ea580c;">
-                <button type="button" class="close" data-dismiss="modal">&times;</button>
-                <h4 class="modal-title" id="modalAddFraTitle" style="color:#9a3412; font-weight:700;"><i class="glyphicon glyphicon-file"></i> Relacionar Factura Emitida</h4>
+                <button type="button" class="btn-close order-last" data-bs-dismiss="modal"></button>
+                <h4 class="modal-title" id="modalAddFraTitle" style="color:#9a3412; font-weight:700;"><i class="bi bi-file-earmark"></i> Relacionar Factura Emitida</h4>
             </div>
             <div class="modal-body">
-                <div class="form-group">
+                <div class="mb-3">
                     <label>Nº Factura:</label>
                     <input type="text" id="add-fra-num" class="form-control" placeholder="Ej: 2026/0012">
                 </div>
-                <div class="form-group">
+                <div class="mb-3">
                     <label>Fecha Vencimiento:</label>
                     <input type="text" id="add-fra-vto" class="form-control calendario" value="{{ date('d/m/Y') }}">
                 </div>
-                <div class="form-group">
+                <div class="mb-3">
                     <label>Pendiente Cobro (€):</label>
                     <input type="number" step="0.01" id="add-fra-pte" class="form-control" value="0.00">
                 </div>
-                <div class="form-group">
+                <div class="mb-3">
                     <label>Total Factura (€):</label>
                     <input type="number" step="0.01" id="add-fra-tot" class="form-control" value="0.00">
                 </div>
                 <div id="contenedor-sugerencias-fras" style="margin-top:10px;"></div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
                 <button type="button" class="btn btn-primary" onclick="confirmarAddFraVi()" style="background:#ea580c; border-color:#c2410c;">Añadir Factura</button>
             </div>
         </div>
@@ -823,19 +830,19 @@
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header" style="background:#fff7ed; border-bottom:2px solid #ea580c;">
-                <button type="button" class="close" data-dismiss="modal">&times;</button>
-                <h4 class="modal-title" id="modalAddCobroTitle" style="color:#9a3412; font-weight:700;"><i class="glyphicon glyphicon-credit-card"></i> Relacionar Documento de Cobro</h4>
+                <button type="button" class="btn-close order-last" data-bs-dismiss="modal"></button>
+                <h4 class="modal-title" id="modalAddCobroTitle" style="color:#9a3412; font-weight:700;"><i class="bi bi-credit-card"></i> Relacionar Documento de Cobro</h4>
             </div>
             <div class="modal-body">
-                <div class="form-group">
+                <div class="mb-3">
                     <label>Documento / Referencia:</label>
                     <input type="text" id="add-cobro-doc" class="form-control" placeholder="Ej: 00142">
                 </div>
-                <div class="form-group">
+                <div class="mb-3">
                     <label>Fecha Vencimiento:</label>
                     <input type="text" id="add-cobro-vto" class="form-control calendario" value="{{ date('d/m/Y') }}">
                 </div>
-                <div class="form-group">
+                <div class="mb-3">
                     <label>Importe (€):</label>
                     <input type="number" step="0.01" id="add-cobro-imp" class="form-control" value="0.00">
                 </div>
@@ -851,7 +858,7 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
                 <button type="button" class="btn btn-primary" onclick="confirmarAddCobroVi()" style="background:#ea580c; border-color:#c2410c;">Añadir Cobro</button>
             </div>
         </div>
@@ -863,35 +870,35 @@
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header" style="background:#fff7ed; border-bottom:2px solid #ea580c;">
-                <button type="button" class="close" data-dismiss="modal">&times;</button>
-                <h4 class="modal-title" id="modalAddGastoTitle" style="color:#9a3412; font-weight:700;"><i class="glyphicon glyphicon-usd"></i> Añadir Gasto Generado en la Visita</h4>
+                <button type="button" class="btn-close order-last" data-bs-dismiss="modal"></button>
+                <h4 class="modal-title" id="modalAddGastoTitle" style="color:#9a3412; font-weight:700;"><i class="bi bi-cash-coin"></i> Añadir Gasto Generado en la Visita</h4>
             </div>
             <div class="modal-body">
-                <div class="form-group">
+                <div class="mb-3">
                     <label>Tipo de Gasto (gastosv):</label>
-                    <select id="add-gasto-tipo" class="form-control" onchange="seleccionarTipoGastoVi(this)">
+                    <select id="add-gasto-tipo" class="form-select" onchange="seleccionarTipoGastoVi(this)">
                         <option value="">Seleccione tipo de gasto...</option>
                     </select>
                 </div>
-                <div class="form-group">
+                <div class="mb-3">
                     <label>Denominación del Gasto:</label>
                     <input type="text" id="add-gasto-deno" class="form-control" placeholder="Kilometraje, parking, comidas...">
                 </div>
-                <div class="form-group">
+                <div class="mb-3">
                     <label>Acreedor / Proveedor:</label>
                     <input type="text" id="add-gasto-acreedor" class="form-control" placeholder="Restaurante, peaje, hotel...">
                 </div>
-                <div class="form-group">
+                <div class="mb-3">
                     <label>Observaciones:</label>
                     <input type="text" id="add-gasto-obs" class="form-control" placeholder="Detalle adicional del gasto...">
                 </div>
-                <div class="form-group">
+                <div class="mb-3">
                     <label>Importe (€):</label>
                     <input type="number" step="0.01" min="0" id="add-gasto-imp" class="form-control" value="0.00" style="text-align:right;">
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
                 <button type="button" class="btn btn-primary" onclick="confirmarAddGastoVi()" style="background:#ea580c; border-color:#c2410c;">Guardar Gasto</button>
             </div>
         </div>
@@ -903,30 +910,30 @@
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header" style="background:#fff7ed; border-bottom:2px solid #ea580c;">
-                <button type="button" class="close" data-dismiss="modal">&times;</button>
-                <h4 class="modal-title" id="modalAddPresuTitle" style="color:#9a3412; font-weight:700;"><i class="glyphicon glyphicon-list-alt"></i> Vincular Presupuesto</h4>
+                <button type="button" class="btn-close order-last" data-bs-dismiss="modal"></button>
+                <h4 class="modal-title" id="modalAddPresuTitle" style="color:#9a3412; font-weight:700;"><i class="bi bi-card-list"></i> Vincular Presupuesto</h4>
             </div>
             <div class="modal-body">
-                <div class="form-group">
+                <div class="mb-3">
                     <label>Cód. Presupuesto:</label>
                     <input type="text" id="add-pre-cod" class="form-control" placeholder="Cód. de presupuesto">
                 </div>
-                <div class="form-group">
+                <div class="mb-3">
                     <label>Fecha Presupuesto:</label>
                     <input type="text" id="add-pre-fec" class="form-control calendario" value="{{ date('d/m/Y') }}">
                 </div>
-                <div class="form-group">
+                <div class="mb-3">
                     <label>Fecha Vencimiento:</label>
                     <input type="text" id="add-pre-fvt" class="form-control calendario" value="{{ date('d/m/Y') }}">
                 </div>
-                <div class="form-group">
+                <div class="mb-3">
                     <label>Importe / Atención de:</label>
                     <input type="text" id="add-pre-tot" class="form-control" placeholder="Importe o persona">
                 </div>
                 <div id="contenedor-sugerencias-presu" style="margin-top:10px;"></div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
                 <button type="button" class="btn btn-primary" onclick="confirmarAddPresuVi()" style="background:#ea580c; border-color:#c2410c;">Vincular</button>
             </div>
         </div>
@@ -938,21 +945,21 @@
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header" style="background:#fff7ed; border-bottom:2px solid #ea580c;">
-                <button type="button" class="close" data-dismiss="modal">&times;</button>
-                <h4 class="modal-title" id="modalAddPubliTitle" style="color:#9a3412; font-weight:700;"><i class="glyphicon glyphicon-bullhorn"></i> Añadir Catálogo o Publicidad</h4>
+                <button type="button" class="btn-close order-last" data-bs-dismiss="modal"></button>
+                <h4 class="modal-title" id="modalAddPubliTitle" style="color:#9a3412; font-weight:700;"><i class="bi bi-megaphone"></i> Añadir Catálogo o Publicidad</h4>
             </div>
             <div class="modal-body">
-                <div class="form-group">
+                <div class="mb-3">
                     <label>Cód. Publicidad / Catálogo:</label>
                     <input type="text" id="add-pub-cod" class="form-control" placeholder="Ej: CAT-2026">
                 </div>
-                <div class="form-group">
+                <div class="mb-3">
                     <label>Descripción del Documento:</label>
                     <input type="text" id="add-pub-deno" class="form-control" placeholder="Catálogo general de productos 2026...">
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
                 <button type="button" class="btn btn-primary" onclick="confirmarAddPubliVi()" style="background:#ea580c; border-color:#c2410c;">Añadir</button>
             </div>
         </div>
@@ -964,26 +971,26 @@
     <div class="modal-dialog" role="document">
         <div class="modal-content">
             <div class="modal-header" style="background:#fff7ed; border-bottom:2px solid #ea580c;">
-                <button type="button" class="close" data-dismiss="modal">&times;</button>
-                <h4 class="modal-title" id="modalMensajeriaTitle" style="color:#9a3412; font-weight:700;"><i class="glyphicon glyphicon-envelope"></i> Enviar a Mensajería Programada</h4>
+                <button type="button" class="btn-close order-last" data-bs-dismiss="modal"></button>
+                <h4 class="modal-title" id="modalMensajeriaTitle" style="color:#9a3412; font-weight:700;"><i class="bi bi-envelope"></i> Enviar a Mensajería Programada</h4>
             </div>
             <div class="modal-body">
-                <div class="form-group">
+                <div class="mb-3">
                     <label>Destinatario (Email / Usuario):</label>
                     <input type="text" id="msg-vi-para" class="form-control" value="{{ Auth::user()->email ?? '' }}" placeholder="email@dominio.com">
                 </div>
-                <div class="form-group">
+                <div class="mb-3">
                     <label>Asunto:</label>
                     <input type="text" id="msg-vi-asunto" class="form-control" readonly="readonly" style="background:#f8fafc; font-weight:600;">
                 </div>
-                <div class="form-group">
+                <div class="mb-3">
                     <label>Cuerpo del Mensaje:</label>
                     <textarea id="msg-vi-cuerpo" class="form-control" rows="5"></textarea>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
-                <button type="button" class="btn btn-primary" onclick="enviarMensajeriaVisita()" style="background:#ea580c; border-color:#c2410c;"><i class="glyphicon glyphicon-send"></i> Enviar Notificación</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" onclick="enviarMensajeriaVisita()" style="background:#ea580c; border-color:#c2410c;"><i class="bi bi-send"></i> Enviar Notificación</button>
             </div>
         </div>
     </div>
@@ -1086,9 +1093,9 @@
                 var html = '<tr>' +
                     '<td><code>' + c0 + '</code></td>' +
                     '<td>' + c1 + '</td>' +
-                    '<td class="text-right">' + c2.toLocaleString('es-ES', {minimumFractionDigits:2}) + ' €</td>' +
-                    '<td class="text-right" style="font-weight:700;">' + c3.toLocaleString('es-ES', {minimumFractionDigits:2}) + ' €</td>' +
-                    '<td class="text-center"><button type="button" class="btn btn-xs btn-danger" onclick="quitarFraVi(' + idx + ')"><i class="glyphicon glyphicon-remove"></i></button></td>' +
+                    '<td class="text-end">' + c2.toLocaleString('es-ES', {minimumFractionDigits:2}) + ' €</td>' +
+                    '<td class="text-end" style="font-weight:700;">' + c3.toLocaleString('es-ES', {minimumFractionDigits:2}) + ' €</td>' +
+                    '<td class="text-center"><button type="button" class="btn btn-sm btn-danger" onclick="quitarFraVi(' + idx + ')"><i class="bi bi-x-lg"></i></button></td>' +
                     '</tr>';
                 $tbody.append(html);
             });
@@ -1114,10 +1121,10 @@
                 var html = '<tr>' +
                     '<td><code>' + c0 + '</code></td>' +
                     '<td>' + c1 + '</td>' +
-                    '<td class="text-right" style="font-weight:700;">' + c2.toLocaleString('es-ES', {minimumFractionDigits:2}) + ' €</td>' +
+                    '<td class="text-end" style="font-weight:700;">' + c2.toLocaleString('es-ES', {minimumFractionDigits:2}) + ' €</td>' +
                     '<td class="text-center">' + c3 + '</td>' +
                     '<td class="text-center">' + c4 + '</td>' +
-                    '<td class="text-center"><button type="button" class="btn btn-xs btn-danger" onclick="quitarCobroVi(' + idx + ')"><i class="glyphicon glyphicon-remove"></i></button></td>' +
+                    '<td class="text-center"><button type="button" class="btn btn-sm btn-danger" onclick="quitarCobroVi(' + idx + ')"><i class="bi bi-x-lg"></i></button></td>' +
                     '</tr>';
                 $tbody.append(html);
             });
@@ -1145,9 +1152,9 @@
                     '<td>' + c1 + '</td>' +
                     '<td>' + c2 + '</td>' +
                     '<td>' + c3 + '</td>' +
-                    '<td class="text-right" style="font-weight:700; color:#c2410c;">' + c4.toLocaleString('es-ES', {minimumFractionDigits:2}) + ' €</td>' +
+                    '<td class="text-end" style="font-weight:700; color:#c2410c;">' + c4.toLocaleString('es-ES', {minimumFractionDigits:2}) + ' €</td>' +
                     '<td class="text-center">' + (c5 ? '<span class="badge" style="background:#15803d;">' + c5 + '</span>' : '<span class="text-muted">-</span>') + '</td>' +
-                    '<td class="text-center"><button type="button" class="btn btn-xs btn-danger" onclick="quitarGastoVi(' + idx + ')"><i class="glyphicon glyphicon-trash"></i></button></td>' +
+                    '<td class="text-center"><button type="button" class="btn btn-sm btn-danger" onclick="quitarGastoVi(' + idx + ')"><i class="bi bi-trash"></i></button></td>' +
                     '</tr>';
                 $tbody.append(html);
             });
@@ -1170,8 +1177,8 @@
                     '<td><code>' + c0 + '</code></td>' +
                     '<td>' + c1 + '</td>' +
                     '<td>' + c2 + '</td>' +
-                    '<td class="text-right" style="font-weight:700;">' + c3 + '</td>' +
-                    '<td class="text-center"><button type="button" class="btn btn-xs btn-danger" onclick="quitarPresuVi(' + idx + ')"><i class="glyphicon glyphicon-remove"></i></button></td>' +
+                    '<td class="text-end" style="font-weight:700;">' + c3 + '</td>' +
+                    '<td class="text-center"><button type="button" class="btn btn-sm btn-danger" onclick="quitarPresuVi(' + idx + ')"><i class="bi bi-x-lg"></i></button></td>' +
                     '</tr>';
                 $tbody.append(html);
             });
@@ -1190,7 +1197,7 @@
                 var html = '<tr>' +
                     '<td><code>' + c0 + '</code></td>' +
                     '<td>' + c1 + '</td>' +
-                    '<td class="text-center"><button type="button" class="btn btn-xs btn-danger" onclick="quitarPubliVi(' + idx + ')"><i class="glyphicon glyphicon-remove"></i></button></td>' +
+                    '<td class="text-center"><button type="button" class="btn btn-sm btn-danger" onclick="quitarPubliVi(' + idx + ')"><i class="bi bi-x-lg"></i></button></td>' +
                     '</tr>';
                 $tbody.append(html);
             });
@@ -1219,7 +1226,7 @@
                 if (res && res.ok && res.facturas && res.facturas.length > 0) {
                     var html = '<div style="font-size:12px; font-weight:700; color:#c2410c; margin-bottom:5px;">Facturas del cliente:</div><div style="max-height:120px; overflow-y:auto;">';
                     res.facturas.forEach(function(f) {
-                        html += '<button type="button" class="btn btn-xs btn-default btn-block text-left" style="text-align:left; margin-bottom:3px;" onclick="cargarFraSugerida(\'' + f.id + '\',\'' + f.vto + '\',' + f.pendiente + ',' + f.total + ')"><strong>' + f.id + '</strong> · Vto: ' + f.vto + ' · Total: ' + f.total_fmt + '</button>';
+                        html += '<button type="button" class="btn btn-sm btn-secondary w-100 text-start" style="text-align:left; margin-bottom:3px;" onclick="cargarFraSugerida(\'' + f.id + '\',\'' + f.vto + '\',' + f.pendiente + ',' + f.total + ')"><strong>' + f.id + '</strong> · Vto: ' + f.vto + ' · Total: ' + f.total_fmt + '</button>';
                     });
                     html += '</div>';
                     $sug.html(html);
@@ -1335,7 +1342,7 @@
                 if (res && res.ok && res.presupuestos && res.presupuestos.length > 0) {
                     var html = '<div style="font-size:12px; font-weight:700; color:#c2410c; margin-bottom:5px;">Presupuestos existentes:</div><div style="max-height:120px; overflow-y:auto;">';
                     res.presupuestos.forEach(function(p) {
-                        html += '<button type="button" class="btn btn-xs btn-default btn-block text-left" style="text-align:left; margin-bottom:3px;" onclick="cargarPresuSugerido(\'' + p.id + '\',\'' + p.fecha + '\',\'' + p.vto + '\',\'' + p.total_fmt + '\')"><strong>' + p.id + '</strong> · Fec: ' + p.fecha + ' · ' + p.total_fmt + '</button>';
+                        html += '<button type="button" class="btn btn-sm btn-secondary w-100 text-start" style="text-align:left; margin-bottom:3px;" onclick="cargarPresuSugerido(\'' + p.id + '\',\'' + p.fecha + '\',\'' + p.vto + '\',\'' + p.total_fmt + '\')"><strong>' + p.id + '</strong> · Fec: ' + p.fecha + ' · ' + p.total_fmt + '</button>';
                     });
                     html += '</div>';
                     $sug.html(html);
@@ -1406,8 +1413,8 @@
     // LISTADOS DE VISITAS
     // =========================================================================
     function ejecutarListadoVisitas() {
-        var $btn = $('#btn-ejecutar-listado-vi').prop('disabled', true).html('<i class="glyphicon glyphicon-refresh"></i> Consultando...');
-        var $res = $('#resultado-listado-vi').html('<div class="text-center text-muted" style="padding:20px;"><i class="glyphicon glyphicon-refresh"></i> Cargando visitas...</div>');
+        var $btn = $('#btn-ejecutar-listado-vi').prop('disabled', true).html('<i class="bi bi-arrow-clockwise"></i> Consultando...');
+        var $res = $('#resultado-listado-vi').html('<div class="text-center text-muted" style="padding:20px;"><i class="bi bi-arrow-clockwise"></i> Cargando visitas...</div>');
 
         $.post('/visitas/listado', {
             _token: $('meta[name="csrf-token"]').attr('content'),
@@ -1417,7 +1424,7 @@
             tipo_cliente: $('#filtro-vi-tipo-cli').val(),
             vendedor: $('#filtro-vi-ven').val()
         }, function (res) {
-            $btn.prop('disabled', false).html('<i class="glyphicon glyphicon-play"></i> Consultar Listado');
+            $btn.prop('disabled', false).html('<i class="bi bi-play-fill"></i> Consultar Listado');
             if (!res || !res.ok) {
                 $res.html('<div class="alert alert-danger">Error al generar listado.</div>');
                 return;
@@ -1441,15 +1448,15 @@
                         '<td>' + r.accion + '</td>' +
                         '<td>' + r.comercial + '</td>' +
                         '<td>' + r.estado + '</td>' +
-                        '<td class="text-right">' + r.duracion + '</td>' +
-                        '<td class="text-right">' + r.kms + '</td>' +
+                        '<td class="text-end">' + r.duracion + '</td>' +
+                        '<td class="text-end">' + r.kms + '</td>' +
                         '</tr>';
                 });
             }
             html += '</tbody></table>';
             $res.html(html);
         }).fail(function () {
-            $btn.prop('disabled', false).html('<i class="glyphicon glyphicon-play"></i> Consultar Listado');
+            $btn.prop('disabled', false).html('<i class="bi bi-play-fill"></i> Consultar Listado');
             $res.html('<div class="alert alert-danger">Error en el servidor al consultar el listado.</div>');
         });
     }
@@ -1639,6 +1646,6 @@
     });
 </script>
 
-@include('layouts.formulario_busqueda')
+@include('layouts.bs5.formulario_busqueda')
 
 @endsection

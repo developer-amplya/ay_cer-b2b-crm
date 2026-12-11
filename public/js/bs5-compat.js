@@ -1,5 +1,5 @@
 /*
- * PoC Bootstrap 5 (rama poc/bootstrap-5): compatibilidad con el JS compartido que sigue escrito para BS3.
+ * Bootstrap 5: compatibilidad con el JS compartido que sigue escrito para BS3 (se quita en la tarea 6 de la migración).
  * Se carga después de jQuery y de bootstrap.bundle, y antes de scripts.js.
  */
 $(function () {
@@ -16,7 +16,7 @@ $(function () {
 
     // En BS3 $(x).modal() sin argumentos abre el modal; en BS5 solo crea la instancia
     var bs5Modal = $.fn.modal;
-    if (!bs5Modal) { console.error('PoC BS5: $.fn.modal no está definido (¿jQuery cargado antes que Bootstrap?)'); return; }
+    if (!bs5Modal) { console.error('bs5-compat: $.fn.modal no está definido (¿jQuery cargado antes que Bootstrap?)'); return; }
     $.fn.modal = function (config) {
         return bs5Modal.call(this, arguments.length === 0 ? 'show' : config, arguments[1]);
     };

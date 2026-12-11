@@ -64,7 +64,8 @@ function obtenerTodosRegistros(entidad, campos_a_mostrar, callback, argumentos, 
                     //console.log(evt.lengthComputable); // false
                     if (evt.lengthComputable) {
                         var percentComplete = evt.loaded / evt.total;
-                        progressElem.html(Math.round(percentComplete * 100) + "%");
+                        // No hay elemento de progreso en las vistas (progressElem nunca existió): solo se registra
+                        console.log('Cargando datos: ' + Math.round(percentComplete * 100) + '%');
                         //callback(data.registros, campos_a_mostrar);
                     } else {
                         console.log('Cargando Listener');

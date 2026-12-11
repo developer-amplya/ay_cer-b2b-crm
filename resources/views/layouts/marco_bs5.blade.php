@@ -1,4 +1,4 @@
-{{-- PoC Bootstrap 5: copia de layouts/marco.blade.php (rama poc/bootstrap-5) --}}
+{{-- Layout Bootstrap 5 (migración: docs/superpowers/plans/2026-12-11-migracion-bootstrap-5.md). Sustituirá a layouts/marco al terminar. --}}
 <!DOCTYPE html>
 <html lang="es">
     <head>
@@ -16,19 +16,19 @@
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
         <!-- CSS And JavaScript -->
-        <!-- Bootstrap 5.3 + Bootstrap Icons (CDN, solo para la PoC) -->
+        <!-- Bootstrap 5.3 + Bootstrap Icons (CDN hasta la tarea 6 de la migración, que los deja en local) -->
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"/>
         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
         <link rel="stylesheet" type="text/css" href="{{asset('css/jquery.dataTables.min.css')}}"/><!-- CSS de los Datatables -->
         <link rel="stylesheet" type="text/css" href="{{asset('css/bootstrap-datepicker.css')}}"/><!-- CSS de los Datepickers -->
         <link rel="stylesheet" type="text/css" href="{{asset('css/custom.css')}}?v=2.4"/>
-        <link rel="stylesheet" type="text/css" href="{{asset('css/poc_bs5/poc_bs5.css')}}"/>
+        <link rel="stylesheet" type="text/css" href="{{asset('css/bs5-compat.css')}}"/>
 
         <link rel="shortcut icon" href="{{asset('images/favicon.ico')}}" type="image/x-icon">
 
         <script src="{{asset('js/jquery-3.1.1.min.js')}}"></script>
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-        <script src="{{asset('js/poc_bs5/poc_bs5.js')}}"></script>
+        <script src="{{asset('js/bs5-compat.js')}}"></script>
         <script src="{{asset('js/functions.js')}}"></script>
         <script src="{{asset('js/jquery.dataTables.min.js')}}"></script>
         <script src="{{asset('js/datatables_sum.js')}}"></script>

@@ -1,4 +1,4 @@
-/* PoC Bootstrap 5 (rama poc/bootstrap-5) — compatibilidad y paridad visual con la interfaz BS3 del CRM */
+/* Bootstrap 5 — compatibilidad y paridad visual con la interfaz BS3 del CRM (el puente de Glyphicons se quita en la tarea 6) */
 
 /* 1. Puente Glyphicons: el JS compartido (functions.js, datagrids.js) aún genera iconos glyphicon.
       Extraído de Bootstrap 3.3.7 (MIT); fuentes en public/fonts/. Las vistas migradas usan Bootstrap Icons. */

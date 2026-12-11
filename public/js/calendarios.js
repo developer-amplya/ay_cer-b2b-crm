@@ -1,7 +1,8 @@
 $(document).ready(function () {
 
     //Inicializamos y configuramos todos los calendarios
-    $('.calendario input').datepicker({
+    // La clase .calendario va en el propio <input> en todas las vistas; se mantiene también '.calendario input'
+    $('input.calendario, .calendario input').datepicker({
         format: "dd/mm/yyyy",
         weekStart: 1, //Para que empieze lunes
         clearBtn: true, //Botón borrar fecha

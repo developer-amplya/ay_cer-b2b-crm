@@ -1,4 +1,4 @@
-{{-- PoC Bootstrap 5: copia de layouts/crm_menu.blade.php (rama poc/bootstrap-5) --}}
+{{-- Submenú CRM en Bootstrap 5 (sustituirá a layouts/crm_menu al terminar la migración) --}}
 <div class="unified-subbar">
     <div class="container">
         <nav class="navbar navbar-expand navbar-default" id="submenu">
@@ -17,7 +17,7 @@
 <script>
     $(document).ready(function () {
         var current_href = this.location.pathname.substr(1);
-        $('title').append(' | ' + capitalizeFirstLetter(current_href) + ' (PoC BS5)');
+        $('title').append(' | ' + capitalizeFirstLetter(current_href));
     });
 
     function capitalizeFirstLetter(string) { return string.charAt(0).toUpperCase() + string.slice(1); }

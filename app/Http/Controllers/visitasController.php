@@ -19,20 +19,12 @@ class visitasController extends Controller {
     }
 
     /**
-     * PoC Bootstrap 5 (rama poc/bootstrap-5): con /poc-bs5/on se pinta la copia migrada
-     * (resources/views/poc_bs5/visitas.blade.php); con /poc-bs5/off, la original.
-     */
-    private function vistaVisitas(): string {
-        return session('poc_bs5') ? 'poc_bs5.visitas' : 'layouts.visitas';
-    }
-
-    /**
      * Muestra la vista principal de Visitas.
      */
     public function index(Request $request) {
         $request->session()->put('ruta_origen', '/visitas');
         $valor_inicial = $request->input('id', '');
-        return view($this->vistaVisitas(), compact('valor_inicial'));
+        return view('layouts.visitas', compact('valor_inicial'));
     }
 
     /**
@@ -43,7 +35,7 @@ class visitasController extends Controller {
         $request->session()->put('accion', 'inicio');
         $valor_inicial = $request->input('id', '');
 
-        return view($this->vistaVisitas(), compact('valor_inicial'));
+        return view('layouts.visitas', compact('valor_inicial'));
     }
 
     /**
