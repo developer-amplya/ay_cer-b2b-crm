@@ -20,13 +20,13 @@ class Bootstrap5VistasTest extends TestCase
     {
         return [
             'Visitas' => ['/visitas'],
+            'Futuros Clientes' => ['/fclientes'],
         ];
     }
 
     public static function rutasBs3(): array
     {
         return [
-            'Futuros Clientes' => ['/fclientes'],
             'Inicio' => ['/inicio'],
             'Menú CRM' => ['/crm'],
         ];

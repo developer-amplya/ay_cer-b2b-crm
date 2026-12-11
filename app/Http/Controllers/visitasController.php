@@ -6,8 +6,11 @@ use Illuminate\Http\Request;
 use App\Http\Requests\visitasRequest;
 use App\Auth\ConexGsbase;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\Concerns\RespuestaGsbase;
 
 class visitasController extends Controller {
+
+    use RespuestaGsbase;
 
     /**
      * Create a new controller instance.
@@ -57,42 +60,6 @@ class visitasController extends Controller {
         $r = json_decode($conexGsbase->request_gsBase('ws-web', 'a_select', $q, true), true);
         $reg = isset($r['id']) ? $r : ($r[0] ?? null);
         return ['VI_VD' => $vd, 'VD_DENO' => (string) ($reg['VD_DENO'] ?? '')];
-    }
-
-    /**
-     * gsBase grabó: devuelve un objeto y, si trae "code", es 0. ws-web contesta
-     * {"code": "1", "msg_error": "..."} si falla y {"code": "0", "msg_error": "<aviso>"} si graba:
-     * msg_error sólo es un error cuando code no es 0.
-     */
-    private function esRegistroGrabado($res): bool {
-        if (!is_object($res)) {
-            return false;
-        }
-        $code = trim((string) ($res->code ?? '0'));
-        return $code === '' || $code === '0';
-    }
-
-    /**
-     * Mensaje de éxito: el que manda gsBase en msg_error cuando code es 0; si no manda ninguno, el nuestro.
-     */
-    private function mensajeExitoGsbase($res, string $porDefecto): string {
-        $msg = trim((string) ($res->msg_error ?? ''));
-        return $msg !== '' ? $msg : $porDefecto;
-    }
-
-    /**
-     * Texto de error para el usuario cuando gsBase no graba: su mensaje real (sin la traza
-     * interna) en lugar del "-2" con el que request_gsBase avisa de que hubo error.
-     */
-    private function mensajeErrorGsbase($resRaw, string $porDefecto): string {
-        $res = is_string($resRaw) ? json_decode($resRaw, true) : null;
-        if (is_array($res) && trim((string) ($res['msg_error'] ?? '')) !== '') { // {"code": "1", "msg_error": "..."} (sólo llega aquí si no grabó)
-            return $porDefecto . ' gsBase: ' . trim((string) $res['msg_error']);
-        }
-        if ($resRaw === '-2' && ConexGsbase::$ultimoError !== '') {
-            return $porDefecto . ' gsBase: ' . ConexGsbase::resumenError(ConexGsbase::$ultimoError);
-        }
-        return is_string($resRaw) && $resRaw !== '' && $resRaw !== '-2' ? $resRaw : $porDefecto;
     }
 
     /**

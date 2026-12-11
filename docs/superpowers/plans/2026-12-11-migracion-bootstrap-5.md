@@ -46,7 +46,7 @@
 - [ ] **Step 1: Test** `test_pantalla_en_bootstrap_5(string $ruta)` con data provider `['/visitas']`: `assertOk`, ve `bootstrap@5.3.3`, no carga el `css/bootstrap.min.css` local, sin `data-toggle=`, `data-dismiss=`, `btn-default`, `form-group`, `class="close"`, `glyphicon `. Y `test_pantallas_bs3_siguen_en_bs3` con `['/fclientes', '/inicio', '/crm']` (ve `css/bootstrap.min.css`).
 - [ ] **Step 2:** Ejecutar `vendor/bin/phpunit tests/Feature/Bootstrap5VistasTest.php` → FAIL (`/visitas` aún BS3 sin interruptor).
 - [ ] **Step 3:** Mover los ficheros de la PoC a su sitio definitivo (git mv), actualizar `@extends/@include`, quitar interruptor y `vistaVisitas()`.
-- [ ] **Step 4:** Tests → PASS; suite completa → PASS.
+- [x] **Step 4:** Tests → PASS; suite completa → PASS.
 - [ ] **Step 5:** Chromium: `/visitas` (consola, modales, pestañas, búsqueda, móvil) igual que en la PoC.
 - [ ] **Step 6:** Validación del usuario en :8003 (`/visitas`). Commit + push.
 
@@ -54,10 +54,10 @@
 
 **Files:** Modify `resources/views/layouts/fclientes.blade.php` (1916 líneas, 28 modales, 10 fechas, pestañas). Test: añadir `/fclientes` al data provider y quitarlo de las BS3.
 
-- [ ] **Step 1:** Mover `/fclientes` al data provider BS5 → FAIL.
-- [ ] **Step 2:** `tools/bs3to5.py` sobre la vista + ajustes a mano (pestañas, CSS de pestañas/`li.active`, `.glyphicon` en `<style>`, `form-select` con altura del formulario). `@extends('layouts.marco_bs5')` y parciales `bs5`.
-- [ ] **Step 3:** Tests → PASS.
-- [ ] **Step 4:** Chromium: modales (documentación, presupuestos, visitas CRM, importar xlsx), pestañas, fechas, búsqueda, consola.
+- [x] **Step 1:** Mover `/fclientes` al data provider BS5 → FAIL.
+- [x] **Step 2:** `tools/bs3to5.py` sobre la vista + ajustes a mano (pestañas, CSS de pestañas/`li.active`, `.glyphicon` en `<style>`, `form-select` con altura del formulario). `@extends('layouts.marco_bs5')` y parciales `bs5`.
+- [x] **Step 3:** Tests → PASS.
+- [x] **Step 4:** Chromium: modales (documentación, presupuestos, visitas CRM, importar xlsx), pestañas, fechas, búsqueda, consola.
 - [ ] **Step 5:** Validación del usuario (alta, modificación, documentos, listados, importar). Commit + push.
 
 ### Task 3: Ventana de selección de Visitas (`/clave_ajena/visitas`)
@@ -90,7 +90,7 @@ Test: `/inicio`, `/crm`, `/login` (sin sesión), `/aviso_legal`, `/politica_cook
 
 - [ ] **Step 1:** Test sin CDN y sin `bs5-compat` → FAIL.
 - [ ] **Step 2:** Corregir el JS compartido y `custom.css`; renombrar layouts; Bootstrap en local; borrar BS3 y el puente.
-- [ ] **Step 3:** Tests → PASS; suite completa → PASS.
+- [x] **Step 3:** Tests → PASS; suite completa → PASS.
 - [ ] **Step 4:** Chromium en todas las pantallas (Review Focus 1–5, incluido imprimir/PDF/Excel).
 - [ ] **Step 5:** Validación del usuario de todo el CRM. Merge a `main` + push.
 

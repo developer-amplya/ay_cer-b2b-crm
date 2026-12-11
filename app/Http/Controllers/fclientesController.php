@@ -8,8 +8,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use SimpleXMLElement;
 use ZipArchive;
+use App\Http\Controllers\Concerns\RespuestaGsbase;
 
 class fclientesController extends Controller {
+
+    use RespuestaGsbase;
 
     public function __construct() {
         $this->middleware('auth');
@@ -223,14 +226,25 @@ class fclientesController extends Controller {
         $resRaw = $conexGsbase->request_gsBase('ws-web', 'a_insert', json_encode($datos), true);
         $res = json_decode($resRaw);
 
-        if (is_object($res)) {
+        if ($this->esRegistroGrabado($res)) {
+            $request->session()->flash('message', $this->mensajeExitoGsbase($res, 'Lead guardado satisfactoriamente.'));
+            if ($this->respuestaTraeRegistro($res)) {
+                $request->session()->put('accion', 'actualizar');
+                return redirect(session()->get('ruta_origen'))->withInput($this->formatearRespuestaFCliente($res));
+            }
+            $id = trim((string) ($res->id ?? ''));
+            if ($id === '') {
+                // ws-web no devuelve ni el registro ni su id: no se puede seguir modificándolo
+                $request->session()->put('accion', 'insertar');
+                return redirect(session()->get('ruta_origen'));
+            }
+            // Sólo devuelve el id: se queda en pantalla lo enviado, ya con su código, en modo modificación
             $request->session()->put('accion', 'actualizar');
-            $request->session()->flash('message', 'Lead guardado satisfactoriamente.');
-            return redirect(session()->get('ruta_origen'))->withInput($this->formatearRespuestaFCliente($res));
+            return redirect(session()->get('ruta_origen'))->withInput(['id' => $id] + $request->except('_token'));
         }
 
         $request->session()->put('accion', 'insertar');
-        $errorMsg = is_string($resRaw) && !empty($resRaw) ? $resRaw : 'Hubo un problema al guardar el lead.';
+        $errorMsg = $this->mensajeErrorGsbase($resRaw, 'Hubo un problema al guardar el lead.');
         $request->session()->flash('error', $errorMsg);
         return redirect(session()->get('ruta_origen'))->withInput();
     }
@@ -252,14 +266,17 @@ class fclientesController extends Controller {
         $resRaw = $conexGsbase->request_gsBase('ws-web', 'a_update', json_encode($datos), true);
         $res = json_decode($resRaw);
 
-        if (is_object($res)) {
+        if ($this->esRegistroGrabado($res)) {
             $request->session()->put('accion', 'actualizar');
-            $request->session()->flash('message', 'Lead actualizado satisfactoriamente.');
+            $request->session()->flash('message', $this->mensajeExitoGsbase($res, 'Lead actualizado satisfactoriamente.'));
+            if (!$this->respuestaTraeRegistro($res)) {
+                return redirect(session()->get('ruta_origen'))->withInput(); // se mantiene lo enviado (con su id)
+            }
             return redirect(session()->get('ruta_origen'))->withInput($this->formatearRespuestaFCliente($res));
         }
 
         $request->session()->put('accion', 'actualizar');
-        $errorMsg = is_string($resRaw) && !empty($resRaw) ? $resRaw : 'Hubo un problema al actualizar el registro.';
+        $errorMsg = $this->mensajeErrorGsbase($resRaw, 'Hubo un problema al actualizar el registro.');
         $request->session()->flash('error', $errorMsg);
         return redirect(session()->get('ruta_origen'))->withInput();
     }
@@ -279,10 +296,10 @@ class fclientesController extends Controller {
         $resRaw = $conexGsbase->request_gsBase('ws-web', 'a_delete', $payload, true);
         $res = json_decode($resRaw);
 
-        if (is_object($res) || (is_string($resRaw) && stripos($resRaw, 'ok') !== false)) {
-            $request->session()->flash('message', 'Lead eliminado satisfactoriamente.');
+        if ($this->esRegistroGrabado($res) || (!is_object($res) && is_string($resRaw) && stripos($resRaw, 'ok') !== false)) {
+            $request->session()->flash('message', $this->mensajeExitoGsbase($res, 'Lead eliminado satisfactoriamente.'));
         } else {
-            $request->session()->flash('error', 'No se pudo eliminar el lead. ' . $resRaw);
+            $request->session()->flash('error', $this->mensajeErrorGsbase($resRaw, 'No se pudo eliminar el lead.'));
         }
         return redirect(session()->get('ruta_origen', '/fclientes'));
     }

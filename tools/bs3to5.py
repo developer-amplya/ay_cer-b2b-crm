@@ -16,6 +16,8 @@ GLYPH = {
     'info-sign': 'info-circle', 'filter': 'funnel', 'eye-open': 'eye', 'equalizer': 'sliders',
     'duplicate': 'copy', 'sort': 'arrow-down-up', 'ok': 'check-lg', 'pencil': 'pencil',
     'download-alt': 'download', 'upload': 'upload', 'time': 'clock', 'warning-sign': 'exclamation-triangle',
+    'align-justify': 'justify', 'check': 'check-square', 'cloud-upload': 'cloud-upload', 'globe': 'globe',
+    'ok-sign': 'check-circle-fill', 'record': 'record-circle', 'transfer': 'arrow-left-right',
 }
 TOKENS = {
     'form-group': 'mb-3', 'control-label': 'form-label', 'input-group-addon': 'input-group-text',
