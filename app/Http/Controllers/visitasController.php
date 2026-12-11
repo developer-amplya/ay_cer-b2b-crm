@@ -24,7 +24,8 @@ class visitasController extends Controller {
     public function index(Request $request) {
         $request->session()->put('ruta_origen', '/visitas');
         $valor_inicial = $request->input('id', '');
-        return view('layouts.visitas', compact('valor_inicial'));
+        $captador = $this->captadorPorDefecto();
+        return view('layouts.visitas', compact('valor_inicial', 'captador'));
     }
 
     /**
@@ -34,8 +35,39 @@ class visitasController extends Controller {
         $request->session()->put('ruta_origen', '/visitas');
         $request->session()->put('accion', 'inicio');
         $valor_inicial = $request->input('id', '');
+        $captador = $this->captadorPorDefecto();
 
-        return view('layouts.visitas', compact('valor_inicial'));
+        return view('layouts.visitas', compact('valor_inicial', 'captador'));
+    }
+
+    /**
+     * Captador por defecto de una visita nueva: el vendedor del usuario (cod_vendedor de
+     * a_valida_usuario) cuando son dos dígitos. El administrador ('XX') o un usuario sin
+     * vendedor lo eligen a mano.
+     *
+     * @return array{VI_VD: string, VD_DENO: string}
+     */
+    private function captadorPorDefecto(): array {
+        $vd = (string) (Auth::user()->cod_vendedor ?? '');
+        if (!preg_match('/^\d{2}$/', $vd)) {
+            return ['VI_VD' => '', 'VD_DENO' => ''];
+        }
+        $conexGsbase = new ConexGsbase();
+        $q = json_encode(['tabla' => 'vendedores', 'campos' => '0 VD_DENO', 'preguntas' => [['0', '=', $vd]]]);
+        $r = json_decode($conexGsbase->request_gsBase('ws-web', 'a_select', $q, true), true);
+        $reg = isset($r['id']) ? $r : ($r[0] ?? null);
+        return ['VI_VD' => $vd, 'VD_DENO' => (string) ($reg['VD_DENO'] ?? '')];
+    }
+
+    /**
+     * Texto de error para el usuario cuando gsBase no graba: su mensaje real (sin la traza
+     * interna) en lugar del "-2" con el que request_gsBase avisa de que hubo error.
+     */
+    private function mensajeErrorGsbase($resRaw, string $porDefecto): string {
+        if ($resRaw === '-2' && ConexGsbase::$ultimoError !== '') {
+            return $porDefecto . ' gsBase: ' . ConexGsbase::resumenError(ConexGsbase::$ultimoError);
+        }
+        return is_string($resRaw) && $resRaw !== '' && $resRaw !== '-2' ? $resRaw : $porDefecto;
     }
 
     /**
@@ -168,7 +200,7 @@ class visitasController extends Controller {
         }
 
         $request->session()->put('accion', 'insertar');
-        $errorMsg = is_string($resRaw) && !empty($resRaw) ? $resRaw : 'Hubo un problema al guardar la visita. Inténtelo otra vez.';
+        $errorMsg = $this->mensajeErrorGsbase($resRaw, 'Hubo un problema al guardar la visita.');
         $request->session()->flash('error', $errorMsg);
         return redirect(session()->get('ruta_origen'))->withInput();
     }
@@ -197,7 +229,7 @@ class visitasController extends Controller {
         }
 
         $request->session()->put('accion', 'actualizar');
-        $errorMsg = is_string($resRaw) && !empty($resRaw) ? $resRaw : 'Hubo un problema al actualizar la visita. Inténtelo otra vez.';
+        $errorMsg = $this->mensajeErrorGsbase($resRaw, 'Hubo un problema al actualizar la visita.');
         $request->session()->flash('error', $errorMsg);
         return redirect(session()->get('ruta_origen'))->withInput();
     }
@@ -221,7 +253,7 @@ class visitasController extends Controller {
             $request->session()->flash('message', 'Visita eliminada satisfactoriamente.');
         } else {
             $request->session()->put('accion', 'actualizar');
-            $request->session()->flash('error', 'Hubo un problema al eliminar la visita. ' . $resRaw);
+            $request->session()->flash('error', $this->mensajeErrorGsbase($resRaw, 'Hubo un problema al eliminar la visita.'));
         }
         return redirect(session()->get('ruta_origen'));
     }

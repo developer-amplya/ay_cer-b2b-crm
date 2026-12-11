@@ -8,6 +8,9 @@
  * conexiones hasta que lo matan. Escenario:
  *   acceso_ejercicio  ejercicio que devuelve a_acceso_crm (puede ser '')
  *   ejercicios        lista [[descripción, código], ...] que devuelve a_valida_usuario
+ *   cod_vendedor      (opcional) cod_vendedor que devuelve a_valida_usuario
+ *   vendedores        (opcional) {código: VD_DENO} para a_select de la tabla vendedores
+ *   error_insert      (opcional) texto de error con el que responde a_insert|ws-web
  *
  * p_logon se rechaza si el ejercicio va vacío, como hace gsBase:
  *   "No existe <gestora>,<app>,"
@@ -38,10 +41,23 @@ $responder = function (string $comando) use ($escenario, $puerto, $sep): string 
         ]) . $sep;
     }
     if ($orden === 'a_valida_usuario|ws-web') {
-        return json_encode(['code' => 0, 'ejercicios' => $escenario['ejercicios'] ?? [], 'accesos' => []]) . $sep;
+        $res = ['code' => 0, 'ejercicios' => $escenario['ejercicios'] ?? [], 'accesos' => []];
+        if (array_key_exists('cod_vendedor', $escenario)) {
+            $res['cod_vendedor'] = $escenario['cod_vendedor'];
+        }
+        return json_encode($res) . $sep;
     }
     if ($orden === 'a_select|ws-web') {
+        $q = json_decode($argum, true) ?: [];
+        if (($q['tabla'] ?? '') === 'vendedores') {
+            $id = $q['preguntas'][0][2] ?? '';
+            $deno = $escenario['vendedores'][$id] ?? null;
+            return ($deno === null ? '[]' : json_encode(['0' => $id, 'id' => $id, 'VD_DENO' => $deno])) . $sep;
+        }
         return json_encode(['P_IVA' => []]) . $sep;
+    }
+    if ($orden === 'a_insert|ws-web' && isset($escenario['error_insert'])) {
+        return $sep . $escenario['error_insert'];   // error de gsBase: va detrás del separador
     }
     return "{$sep}Orden desconocida en el gsBase falso: {$orden}";
 };

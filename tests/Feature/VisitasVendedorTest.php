@@ -1,0 +1,72 @@
+<?php
+
+namespace Tests\Feature;
+
+use Tests\Support\GsbaseFalso;
+use Tests\TestCase;
+
+/**
+ * cod_vendedor de a_valida_usuario: captador por defecto en una visita nueva,
+ * y el error real de gsBase (no "-2") cuando falla la grabación.
+ */
+class VisitasVendedorTest extends TestCase
+{
+    use GsbaseFalso;
+
+    private const UN_EJERCICIO = [['Ejercicio A', 'EJA']];
+
+    protected function tearDown(): void
+    {
+        $this->pararGsbaseFalso();
+        parent::tearDown();
+    }
+
+    public function test_el_login_guarda_el_cod_vendedor(): void
+    {
+        $this->arrancarGsbaseFalso(['ejercicios' => self::UN_EJERCICIO, 'cod_vendedor' => '01']);
+
+        $this->loginGsbase();
+
+        $this->assertAuthenticated();
+        $this->assertSame('01', auth()->user()->cod_vendedor);
+    }
+
+    public function test_visita_nueva_lleva_el_vendedor_como_captador(): void
+    {
+        $this->arrancarGsbaseFalso(['ejercicios' => self::UN_EJERCICIO, 'cod_vendedor' => '01', 'vendedores' => ['01' => 'COMERCIAL']]);
+        $this->loginGsbase();
+
+        $this->get('/visitas')->assertOk()
+            ->assertSee('id="VI_VD" name="VI_VD" class="form-control gs-fk-code" value="01"', false)
+            ->assertSee('value="COMERCIAL"', false);
+    }
+
+    public function test_el_administrador_no_lleva_captador_por_defecto(): void
+    {
+        $this->arrancarGsbaseFalso(['ejercicios' => self::UN_EJERCICIO, 'cod_vendedor' => 'XX']);
+        $this->loginGsbase();
+
+        $this->get('/visitas')->assertOk()
+            ->assertSee('id="VI_VD" name="VI_VD" class="form-control gs-fk-code" value=""', false);
+    }
+
+    public function test_si_gsbase_falla_al_grabar_se_muestra_su_error_y_no_menos_2(): void
+    {
+        $this->arrancarGsbaseFalso([
+            'ejercicios' => self::UN_EJERCICIO, 'cod_vendedor' => '01',
+            'error_insert' => "Error: a_insert|ws-web\n(('tilepeak', 'ay_cer', 'eja', 'delegaciones'),)\n in module gsServer_ps -> Accion -> line: 4328",
+        ]);
+        $this->loginGsbase();
+        $this->get('/visitas'); // fija ruta_origen
+
+        $this->post('/insertar_en_visitas', [
+            'VI_FEC' => '11/12/2026', 'VI_HORA' => '10:00', 'VI_TPAC' => '00', 'VI_EST' => 'P', 'VI_VD' => '01',
+        ])->assertRedirect('/visitas')
+          ->assertSessionHas('error', function ($error) {
+              return $error !== '-2'
+                  && str_contains($error, 'a_insert|ws-web')
+                  && str_contains($error, 'delegaciones')
+                  && !str_contains($error, 'in module');   // sin la traza interna de gsBase
+          });
+    }
+}

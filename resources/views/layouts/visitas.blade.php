@@ -418,8 +418,8 @@
                         <div class="col-sm-6 gs-field">
                             <label for="VD_DENO"><span class="asterisco" style="color:#ef4444;">*</span> Captador / Comercial Asignado:</label>
                             <div class="gs-fk-group">
-                                <input type="text" id="VI_VD" name="VI_VD" class="form-control gs-fk-code" value="{{ old('VI_VD') }}" readonly="readonly" required="required">
-                                <input type="text" id="VD_DENO" name="VD_DENO" class="form-control gs-fk-deno" value="{{ old('VD_DENO') }}" readonly="readonly" placeholder="Seleccione consultor...">
+                                <input type="text" id="VI_VD" name="VI_VD" class="form-control gs-fk-code" value="{{ old('VI_VD', $captador['VI_VD'] ?? '') }}" readonly="readonly" required="required">
+                                <input type="text" id="VD_DENO" name="VD_DENO" class="form-control gs-fk-deno" value="{{ old('VD_DENO', $captador['VD_DENO'] ?? '') }}" readonly="readonly" placeholder="Seleccione consultor...">
                                 <button type="button" class="in-form-btn buscar-clave-ajena" data-bs-toggle="modal" data-bs-target="#formulario-busqueda" data-bs-backdrop="static" data-bs-keyboard="false" data-entidad="vendedores" data-campos-mostrar="id,VD_DENO,VD_TEL" data-campos-cabecera="Código, Comercial, Teléfono" title="Buscar vendedor">
                                     <i class="bi bi-search"></i>
                                 </button>

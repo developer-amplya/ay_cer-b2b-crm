@@ -99,6 +99,8 @@ class GsbaseUserProvider implements UserProvider {
                         session()->forget('error');
                         $ejercicios = $res['ejercicios'];
                         $_SESSION['ls_ejercicios'] = $ejercicios;
+                        //Vendedor del usuario: 'XX' administrador, dos dígitos vendedor
+                        $_SESSION['cod_vendedor'] = strtoupper(trim((string) ($res['cod_vendedor'] ?? '')));
                             
                         //Si sólo hay un ejercicio lo dejamos en sesión
                         //Conectará directamente en ese ejercicio
@@ -238,6 +240,8 @@ class GsbaseUserProvider implements UserProvider {
 
                         $ejercicios = $res['ejercicios'];
                         $_SESSION['ls_ejercicios'] = $ejercicios;
+                        //Vendedor del usuario: 'XX' administrador, dos dígitos vendedor
+                        $_SESSION['cod_vendedor'] = strtoupper(trim((string) ($res['cod_vendedor'] ?? '')));
                                                                             
                         //Si sólo hay un ejercicio lo dejamos en sesión; si hay más de uno,
                         //'' y el usuario lo seleccionará después
@@ -274,6 +278,7 @@ class GsbaseUserProvider implements UserProvider {
             'puerto' =>  strtolower((string) ($_SESSION['puerto'] ?? '')), //El puerto al que se conecta el usuario
             'ejercicio' => strtolower((string) ($_SESSION['ejercicio'] ?? '')), //El ejercicio al que se conecta el usuario
             'lista_ejercicios' => $_SESSION['ls_ejercicios'] ?? [], //La lista de ejercicios a los que se puede conectar
+            'cod_vendedor' => $_SESSION['cod_vendedor'] ?? '', //Vendedor de a_valida_usuario: 'XX' administrador, dos dígitos vendedor
             'role' => 'crm',
             'accesos' => ['sectores'], // son los accesos que no tiene permitidos
         );

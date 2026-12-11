@@ -26,8 +26,28 @@ class ConexGsbase {
 //		 $this->ejagsbase='test';
 //	}
 	
+	/** Error de gsBase de la última llamada a request_gsBase que devolvió "-2" (vacío si no hubo). */
+	public static $ultimoError = '';
+
+	/**
+	 * Primera parte del error de gsBase, sin la traza interna ("in module ... -> line ..."),
+	 * para mostrarla al usuario. Ej.: "Error: a_insert|ws-web (('tilepeak', 'ay_cer', 'eja', 'delegaciones'),)".
+	 */
+	public static function resumenError(string $error): string {
+		$lineas = [];
+		foreach (preg_split('/\R/', trim($error)) as $linea) {
+			$linea = trim($linea);
+			if ($linea === '' || str_starts_with($linea, 'in module') || str_contains($linea, ' -> ')) {
+				break;
+			}
+			$lineas[] = $linea;
+		}
+		return implode(' ', $lineas);
+	}
+
 	//Array indica si lo que recuperamos de gsbase es un array. 
 	function request_gsBase($ventana,$accion,$argumentos,$array=FALSE){
+		self::$ultimoError = '';
 		
 		// Creación del objeto Conexión
                 //Ximo - $miconexion = new gsbSocket;
@@ -96,6 +116,8 @@ class ConexGsbase {
 		}
 		*/
 		if ($respu=="") {
+			// gsBase deja el motivo detrás del separador; rgsb lo guarda en LastErrorMsg (en ISO-8859-1)
+			self::$ultimoError = mb_convert_encoding((string) $miconexion->GetLastErrorStr(), 'UTF-8', 'ISO-8859-1');
 			return "-2";
 		}
 		return $respu;
