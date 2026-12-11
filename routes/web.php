@@ -65,6 +65,12 @@ Route::middleware(['auth', 'check.role:admin', 'check.ejercicio'])->group(functi
     /** Menú CRM */
     Route::get('/crm', [crmController::class, 'index']);
 
+    /** PoC Bootstrap 5 (rama poc/bootstrap-5): activa/desactiva la versión BS5 de Visitas */
+    Route::get('/poc-bs5/{estado}', function (string $estado) {
+        session(['poc_bs5' => $estado === 'on']);
+        return redirect('/visitas');
+    })->whereIn('estado', ['on', 'off']);
+
     /** Visitas */
     Route::get('/visitas', [visitasController::class, 'index']);
     Route::post('/visitas', [visitasController::class, 'visitas_consulta']);

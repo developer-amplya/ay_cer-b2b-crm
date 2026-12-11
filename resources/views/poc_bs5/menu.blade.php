@@ -1,0 +1,64 @@
+{{-- PoC Bootstrap 5: copia de layouts/menu.blade.php (rama poc/bootstrap-5) --}}
+<div class="unified-topbar">
+    <div class="container">
+        <nav class="navbar navbar-expand-md navbar-light navbar-default unified-navbar">
+            <div class="container-fluid">
+
+                <a class="navbar-brand unified-brand" href="{{ url('/inicio') }}" title="Ir a Inicio">
+                    <img src="{{ asset('images/logo-1.png') }}" alt="Logo Amplya">
+                </a>
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#main-menu" aria-controls="main-menu" aria-expanded="false" aria-label="Mostrar menú">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="main-menu">
+                    <ul class="navbar-nav navbar-left me-auto">
+                        @if (!in_array('crm',auth()->user()->accesos))
+                            <li class="nav-item"><a class="nav-link" href="crm">CRM</a></li>
+                        @endif
+                    </ul>
+
+                    <ul class="navbar-nav unified-nav-right align-items-md-center">
+                        <li class="nav-item">
+                            <a class="nav-link enlace-tooltip nav-icon-only" href="{{ url('/mapa_web') }}" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Mapa Web (nueva ventana)">
+                                <i class="bi bi-sliders"></i><span class="d-inline d-md-none"> Mapa Web</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link enlace-tooltip nav-icon-only" href="{{ url('/ayuda') }}" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Ayuda (nueva ventana)">
+                                <i class="bi bi-info-circle"></i><span class="d-inline d-md-none"> Ayuda</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            @if (count(Auth::user()->lista_ejercicios) > 1)
+                                <a class="nav-link enlace-tooltip nav-badge-pill" href="{{ url('/cambio_bd') }}" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Cambiar ejercicio ({{ strtoupper(Auth::user()->gestora) }})">
+                                    <i class="bi bi-card-list"></i>
+                                    <span>{{ !empty(Auth::user()->gestora) ? strtoupper(Auth::user()->gestora).' · ' : '' }}{{ strtoupper(Auth::user()->ejercicio) }}</span>
+                                </a>
+                            @else
+                                <a class="nav-link nav-badge-pill" href="#">
+                                    <i class="bi bi-briefcase"></i>
+                                    <span>{{ !empty(Auth::user()->gestora) ? strtoupper(Auth::user()->gestora).' · ' : '' }}{{ strtoupper(Auth::user()->ejercicio) }}</span>
+                                </a>
+                            @endif
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-user-pill" href="#">
+                                <i class="bi bi-person"></i>
+                                <span>{{ Auth::user()->nombre }}</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link nav-logout-btn" href="{{ url('/logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();" title="Cerrar sesión">
+                                <i class="bi bi-box-arrow-right"></i> <span>Salir</span>
+                            </a>
+                        </li>
+                    </ul>
+                    <form id="logout-form" action="{{ url('/logout') }}" method="POST" style="display: none;">
+                        {{ csrf_field() }}
+                    </form>
+                </div>
+            </div>
+        </nav>
+    </div>
+</div>
