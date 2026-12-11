@@ -96,7 +96,7 @@ Route::middleware(['auth', 'check.role:admin', 'check.ejercicio'])->group(functi
     Route::post('/fclientes/lineas_presupuesto/{id}', [fclientesController::class, 'obtenerLineasPresupuesto']);
     Route::post('/fclientes/archivar_visita', [fclientesController::class, 'archivarVisita']);
     Route::post('/fclientes/traspasar/{id}', [fclientesController::class, 'traspasarACliente']);
-    Route::post('/fclientes/duplicar/{id}', [fclientesController::class, 'duplicarFCliente']);
+    // Duplicar (fclientesController::duplicarFCliente) queda fuera de esta versión
     Route::post('/fclientes/listado', [fclientesController::class, 'generarListadoFClientes']);
     Route::get('/fclientes/plantilla_xlsx', [fclientesController::class, 'descargarPlantillaXlsx']);
     Route::post('/fclientes/importar_xlsx', [fclientesController::class, 'importarXlsx']);

@@ -13,8 +13,18 @@ trait GsbaseFalso
     /** @var resource|null */
     private $procesoGsbase = null;
 
+    /** Fichero donde el gsBase falso anota las órdenes recibidas. */
+    private ?string $logPeticionesGsbase = null;
+
+    protected function ficheroPeticionesGsbase(): string
+    {
+        return (string) $this->logPeticionesGsbase;
+    }
+
     protected function arrancarGsbaseFalso(array $escenario): void
     {
+        $this->logPeticionesGsbase = tempnam(sys_get_temp_dir(), 'gsbase_');
+        $escenario['log_peticiones'] = $this->logPeticionesGsbase;
         $this->procesoGsbase = proc_open(
             [PHP_BINARY, base_path('tests/Support/fake_gsbase.php'), json_encode($escenario)],
             [1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
@@ -41,6 +51,10 @@ trait GsbaseFalso
         if (is_resource($this->procesoGsbase)) {
             proc_terminate($this->procesoGsbase);
             proc_close($this->procesoGsbase);
+        }
+        if ($this->logPeticionesGsbase !== null) {
+            @unlink($this->logPeticionesGsbase);
+            $this->logPeticionesGsbase = null;
         }
         miConexionGsbase::reiniciar();
         $_SESSION = [];

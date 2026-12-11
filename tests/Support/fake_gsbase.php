@@ -12,6 +12,8 @@
  *   vendedores        (opcional) {código: VD_DENO} para a_select de la tabla vendedores
  *   error_insert      (opcional) texto de error con el que responde a_insert|ws-web
  *   respuesta_insert  (opcional) objeto que devuelve a_insert|ws-web (p. ej. {"code": "1", "msg_error": ...})
+ *   selects           (opcional) {tabla: respuesta} para a_select|ws-web de otras tablas
+ *   log_peticiones    (opcional) fichero donde se anota cada orden recibida (una por línea)
  *
  * p_logon se rechaza si el ejercicio va vacío, como hace gsBase:
  *   "No existe <gestora>,<app>,"
@@ -29,6 +31,9 @@ flush();
 
 $sep = chr(2);
 $responder = function (string $comando) use ($escenario, $puerto, $sep): string {
+    if (!empty($escenario['log_peticiones'])) {
+        file_put_contents($escenario['log_peticiones'], str_replace("\n", ' ', $comando) . "\n", FILE_APPEND);
+    }
     [$orden, $argum] = array_pad(explode($sep, $comando, 2), 2, '');
 
     if ($orden === 'p_logon') {
@@ -54,6 +59,9 @@ $responder = function (string $comando) use ($escenario, $puerto, $sep): string 
             $id = $q['preguntas'][0][2] ?? '';
             $deno = $escenario['vendedores'][$id] ?? null;
             return ($deno === null ? '[]' : json_encode(['0' => $id, 'id' => $id, 'VD_DENO' => $deno])) . $sep;
+        }
+        if (isset($escenario['selects'][$q['tabla'] ?? ''])) {
+            return json_encode($escenario['selects'][$q['tabla']]) . $sep;
         }
         return json_encode(['P_IVA' => []]) . $sep;
     }

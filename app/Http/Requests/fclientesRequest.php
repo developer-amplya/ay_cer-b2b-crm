@@ -38,7 +38,7 @@ class fclientesRequest extends FormRequest {
             'FC_TIPO'   => 'nullable|string|max:10',
             'FC_WEB'    => 'nullable|string|max:150',
             'FC_EMA'    => 'nullable|string|max:100',
-            'FC_CPA'    => 'nullable|string|max:100', // Contacto principal
+            'FC_CPA'    => 'required|string|max:100', // Contacto principal (obligatorio)
 
             // Clasificación y Comercial
             'FC_VEN'    => 'nullable|string|max:10',  // Comercial / Consultor
@@ -47,12 +47,17 @@ class fclientesRequest extends FormRequest {
             'FC_ZONA'   => 'nullable|string|max:10',  // Zona
             'FC_CCL'    => 'nullable|string|max:10',  // Cliente definitivo
             'FC_AEX'    => 'nullable',                // Cerrada con éxito (0/1)
-            'FC_AFR'    => 'nullable',                // Éxito pospuesto (0/1)
+            'FC_AFR'    => ['nullable', function ($attribute, $value, $fail) { // Éxito pospuesto (0/1)
+                if ($this->marcado('FC_AFR') && $this->marcado('FC_AEX')) {
+                    $fail('Elige solo una: "Cerrada con éxito" o "Éxito pospuesto".');
+                }
+            }],
 
             // Próxima Acción Comercial
-            'FC_FPA'    => 'nullable|string|max:15',  // Fecha próxima acción
+            // Sin cerrar con éxito (también con el éxito pospuesto) el lead necesita próxima acción
+            'FC_FPA'    => [$this->proximaAccionObligatoria(), 'string', 'max:15'],  // Fecha próxima acción
             'FC_HPA'    => 'nullable|string|max:10',  // Hora próxima acción
-            'FC_PTP'    => 'nullable|string|max:10',  // Tipo de acción comercial
+            'FC_PTP'    => [$this->proximaAccionObligatoria(), 'string', 'max:10'],  // Tipo de acción comercial
             'FC_PDS'    => 'nullable|string',         // Observaciones del consultor
 
             // Condiciones comerciales y bancarias (+Datos)
@@ -97,7 +102,20 @@ class fclientesRequest extends FormRequest {
      */
     public function messages() {
         return [
-            'FC_DENO.required' => 'La denominación del Lead (Futuro Cliente) es obligatoria.',
+            'FC_DENO.required' => 'Ponle un nombre al lead: la denominación es obligatoria.',
+            'FC_CPA.required'  => 'Falta el contacto principal: dinos con quién hablamos.',
+            'FC_FPA.required'  => 'Ponle fecha a la próxima acción: un lead sin cerrar con éxito siempre tiene que tener una.',
+            'FC_PTP.required'  => 'Elige el tipo de la próxima acción: un lead sin cerrar con éxito siempre tiene que tener una.',
         ];
+    }
+
+    /** Checkbox marcado (llega "1", 1, true u "on"). */
+    private function marcado(string $campo): bool {
+        return in_array($this->input($campo), ['1', 1, true, 'on'], true);
+    }
+
+    /** 'required' salvo que el lead esté cerrado con éxito; si lo está, 'nullable'. */
+    private function proximaAccionObligatoria(): string {
+        return $this->marcado('FC_AEX') ? 'nullable' : 'required';
     }
 }

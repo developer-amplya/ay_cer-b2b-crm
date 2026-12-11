@@ -14,7 +14,7 @@ class FClientesGrabarTest extends TestCase
     use GsbaseFalso;
 
     private const UN_EJERCICIO = [['Ejercicio A', 'EJA']];
-    private const LEAD = ['FC_DENO' => 'Lead de prueba'];
+    private const LEAD = ['FC_DENO' => 'Lead de prueba', 'FC_CPA' => 'Ana', 'FC_FPA' => '15/12/2026', 'FC_PTP' => '00'];
 
     protected function tearDown(): void
     {
@@ -57,8 +57,21 @@ class FClientesGrabarTest extends TestCase
     public function test_respuesta_con_el_registro_completo_lo_vuelca_como_antes(): void
     {
         $this->grabar(['respuesta_insert' => ['id' => '00008', 'FC_DENO' => 'Lead de prueba', 'FC_TEL' => '600000000']])
-            ->assertSessionHas('message', 'Lead guardado satisfactoriamente.')
+            ->assertSessionHas('message', '¡Listo! Lead guardado.')
             ->assertSessionHasInput('id', '00008')
             ->assertSessionHasInput('FC_TEL', '600000000');
+    }
+
+    public function test_error_al_guardar_documento_muestra_el_de_gsbase_y_no_menos_2(): void
+    {
+        $this->arrancarGsbaseFalso(['ejercicios' => self::UN_EJERCICIO,
+            'error_insert' => "Error: a_insert|ws-web\n(\"'int' object has no attribute '__getitem__'\",)\n in module gsServer_ps -> insert -> line: 526"]);
+        $this->loginGsbase();
+
+        $res = $this->post('/fclientes/guardar_documento', ['id_fcli' => '00009', 'du_deno' => 'Oferta'])->assertStatus(500);
+        $msg = (string) $res->json('msg');
+        $this->assertStringContainsString('a_insert|ws-web', $msg);
+        $this->assertStringNotContainsString('-2', $msg);
+        $this->assertStringNotContainsString('in module', $msg);
     }
 }

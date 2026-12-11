@@ -221,18 +221,13 @@
             <!-- Barra de herramientas superior unificada (P3 en fclientes.json) -->
             <div class="buttons-area clearfix">
                 <!-- B6: Borrar -->
-                <a id="teclado-borrar" class="borrar-fclientes btn btn-custom btn-custom-red" onClick="javascript: return confirm('¿Desea eliminar este futuro cliente?');" href="#">
+                <a id="teclado-borrar" class="borrar-fclientes btn btn-custom btn-custom-red" onClick="javascript: return confirm('¿Seguro que quieres borrar este futuro cliente?');" href="#">
                     <i class="bi bi-trash"></i> <u>B</u>orrar
                 </a>
 
                 <!-- BTL: Listados -->
                 <button type="button" id="btn-fc-listados" class="btn btn-custom btn-custom-blue" data-bs-toggle="modal" data-bs-target="#modal-listados-fclientes" title="Listados de Futuros Clientes">
                     <i class="bi bi-card-list"></i> <u>L</u>istados
-                </button>
-
-                <!-- BTD: Duplicar -->
-                <button type="button" id="btn-fc-duplicar" class="btn btn-custom btn-custom-blue" title="Duplicar el Futuro Cliente actual">
-                    <i class="bi bi-copy"></i> <u>D</u>uplicar
                 </button>
 
                 <!-- BTIE: Conectar con Web -->
@@ -256,7 +251,7 @@
                 </button>
 
                 <!-- B5: Guardar -->
-                <button type="submit" id="teclado-guardar" onClick="javascript: return confirm('¿Desea guardar este registro?');" class="guardar-btn btn btn-custom btn-custom-blue" data-entidad="fclientes">
+                <button type="submit" id="teclado-guardar" onClick="javascript: return confirm('¿Guardamos los cambios?');" class="guardar-btn btn btn-custom btn-custom-blue" data-entidad="fclientes">
                     <i class="bi bi-floppy"></i> <u>G</u>uardar
                 </button>
 
@@ -285,14 +280,14 @@
                         <input type="text" id="FC_DENO" name="FC_DENO" maxlength="100" class="form-control" value="{{ old('FC_DENO') }}" required="required">
                     </div>
                     <div class="col-sm-3 gs-field">
-                        <label for="FC_CPA">Contacto Principal:</label>
-                        <input type="text" id="FC_CPA" name="FC_CPA" maxlength="100" class="form-control" value="{{ old('FC_CPA') }}">
+                        <label for="FC_CPA"><span class="text-danger">*</span> Contacto Principal:</label>
+                        <input type="text" id="FC_CPA" name="FC_CPA" maxlength="100" class="form-control" value="{{ old('FC_CPA') }}" required="required">
                     </div>
                     <div class="col-sm-3 gs-field">
                         <label for="FC_VEN">Consultor Comercial:</label>
                         <div class="gs-fk-group">
                             <input type="text" id="FC_VEN" name="FC_VEN" class="form-control gs-fk-code" value="{{ old('FC_VEN') }}" readonly="readonly">
-                            <input type="text" id="VD_DENO" name="VD_DENO" class="form-control gs-fk-deno" value="{{ old('VD_DENO') }}" readonly="readonly" placeholder="Seleccione consultor...">
+                            <input type="text" id="VD_DENO" name="VD_DENO" class="form-control gs-fk-deno" value="{{ old('VD_DENO') }}" readonly="readonly" placeholder="Elige consultor...">
                             <button type="button" aria-labelledby="FC_VEN" class="in-form-btn buscar-clave-ajena btn btn-secondary" title="Buscar Consultor" data-bs-toggle="modal" data-bs-target="#formulario-busqueda" data-bs-backdrop="static" data-bs-keyboard="false" data-entidad="vendedores" data-campos-mostrar="id,VD_DENO,VD_TEL,VD_EMA" data-campos-cabecera="Código, Nombre, Teléfono, E-mail">
                                 <i class="bi bi-search"></i>
                             </button>
@@ -330,10 +325,10 @@
                         <div class="gs-fk-group">
                             <input type="text" id="FC_SAC" name="FC_SAC" class="form-control gs-fk-code" value="{{ old('FC_SAC') }}" readonly="readonly">
                             <input type="text" id="SC_DENO" name="SC_DENO" class="form-control gs-fk-deno" value="{{ old('SC_DENO') }}" readonly="readonly" placeholder="Sector...">
-                            <button type="button" aria-labelledby="FC_SAC" class="in-form-btn buscar-clave-ajena btn btn-secondary" title="Buscar Sector" data-bs-toggle="modal" data-bs-target="#formulario-busqueda" data-bs-backdrop="static" data-bs-keyboard="false" data-entidad="sectores" data-campos-mostrar="id,SC_DENO" data-campos-cabecera="Código, Nombre Sector">
+                            <button type="button" aria-labelledby="FC_SAC" class="in-form-btn buscar-clave-ajena btn btn-secondary" title="Buscar Sector" data-bs-toggle="modal" data-bs-target="#formulario-busqueda" data-bs-backdrop="static" data-bs-keyboard="false" data-entidad="sectores" data-entidad-e="actividad-cli" data-campos-mostrar="id,SC_DENO" data-campos-cabecera="Código, Nombre Sector">
                                 <i class="bi bi-search"></i>
                             </button>
-                            <button type="button" aria-labelledby="FC_SAC" class="in-form-btn btn-borrar-campo btn btn-secondary" title="Quitar sector" data-entidad="sectores">
+                            <button type="button" aria-labelledby="FC_SAC" class="in-form-btn btn-borrar-campo btn btn-secondary" title="Quitar sector" data-entidad="actividad-cli">
                                 <i class="bi bi-dash-circle"></i>
                             </button>
                         </div>
@@ -343,10 +338,10 @@
                         <div class="gs-fk-group">
                             <input type="text" id="FC_SSA" name="FC_SSA" class="form-control gs-fk-code" value="{{ old('FC_SSA') }}" readonly="readonly">
                             <input type="text" id="SSA_DENO" name="SSA_DENO" class="form-control gs-fk-deno" value="{{ old('SSA_DENO') }}" readonly="readonly" placeholder="Subsector...">
-                            <button type="button" aria-labelledby="FC_SSA" class="in-form-btn buscar-clave-ajena btn btn-secondary" title="Buscar Subsector" data-bs-toggle="modal" data-bs-target="#formulario-busqueda" data-bs-backdrop="static" data-bs-keyboard="false" data-entidad="sectores" data-campos-mostrar="id,SC_DENO" data-campos-cabecera="Código, Nombre Subsector">
+                            <button type="button" aria-labelledby="FC_SSA" class="in-form-btn buscar-clave-ajena btn btn-secondary" title="Buscar Subsector" data-bs-toggle="modal" data-bs-target="#formulario-busqueda" data-bs-backdrop="static" data-bs-keyboard="false" data-entidad="sectores" data-entidad-e="sactividad-cli" data-campos-mostrar="id,SC_DENO" data-campos-cabecera="Código, Nombre Subsector">
                                 <i class="bi bi-search"></i>
                             </button>
-                            <button type="button" aria-labelledby="FC_SSA" class="in-form-btn btn-borrar-campo btn btn-secondary" title="Quitar subsector" data-entidad="sectores">
+                            <button type="button" aria-labelledby="FC_SSA" class="in-form-btn btn-borrar-campo btn btn-secondary" title="Quitar subsector" data-entidad="sactividad-cli">
                                 <i class="bi bi-dash-circle"></i>
                             </button>
                         </div>
@@ -396,7 +391,7 @@
                     </div>
                     <div class="row gs-row">
                         <div class="col-sm-2 gs-field">
-                            <label for="FC_FPA">Fecha:</label>
+                            <label for="FC_FPA"><span class="text-danger marca-proxima">*</span> Fecha:</label>
                             <input type="text" id="FC_FPA" name="FC_FPA" class="form-control calendario" value="{{ old('FC_FPA') }}" placeholder="dd/mm/aaaa">
                         </div>
                         <div class="col-sm-2 gs-field">
@@ -404,7 +399,7 @@
                             <input type="time" id="FC_HPA" name="FC_HPA" class="form-control" value="{{ old('FC_HPA') }}">
                         </div>
                         <div class="col-sm-4 gs-field">
-                            <label for="FC_PTP">Tipo de Acción:</label>
+                            <label for="FC_PTP"><span class="text-danger marca-proxima">*</span> Tipo de Acción:</label>
                             <div class="gs-fk-group">
                                 <input type="text" id="FC_PTP" name="FC_PTP" class="form-control gs-fk-code" value="{{ old('FC_PTP') }}" readonly="readonly">
                                 <input type="text" id="AX_DENO" name="AX_DENO" class="form-control gs-fk-deno" value="{{ old('AX_DENO') }}" readonly="readonly" placeholder="Tipo acción...">
@@ -714,7 +709,7 @@
                             <tbody id="tbody-presupuestos-fcli">
                                 <tr>
                                     <td colspan="6" class="text-center text-muted" style="padding:20px;">
-                                        Seleccione o guarde un Futuro Cliente para consultar sus presupuestos emitidos.
+                                        Elige o guarda un futuro cliente para ver sus presupuestos.
                                     </td>
                                 </tr>
                             </tbody>
@@ -775,7 +770,7 @@
                             <tbody id="tbody-dfclientes">
                                 <tr>
                                     <td colspan="5" class="text-center text-muted" style="padding:20px;">
-                                        Seleccione o guarde un Futuro Cliente para ver su documentación adjunta.
+                                        Elige o guarda un futuro cliente para ver sus documentos.
                                     </td>
                                 </tr>
                             </tbody>
@@ -799,8 +794,8 @@
         <input type="hidden" data-entidad="vendedores" data-campos="" data-campos-boleanos="" data-campos-select="" data-campos-grid="" data-campos-textarea="" data-campos-ajenas="id|FC_VEN,VD_DENO|VD_DENO">
         <input type="hidden" data-entidad="paises" data-campos="" data-campos-boleanos="" data-campos-select="" data-campos-grid="" data-campos-textarea="" data-campos-ajenas="id|FC_CDPA,PA_PAIS|PS_PAIS">
         <input type="hidden" data-entidad="postal" data-campos="" data-campos-boleanos="" data-campos-select="" data-campos-grid="" data-campos-textarea="" data-campos-ajenas="id|FC_CDP,PO_POB|FC_POB,PO_PRV|FC_PROV,PO_PAIS|FC_CDPA">
-        <input type="hidden" data-entidad="actividad-cli" data-campos="" data-campos-boleanos="" data-campos-select="" data-campos-grid="" data-campos-textarea="" data-campos-ajenas="id|FC_SAC,ATC_DENO|SC_DENO">
-        <input type="hidden" data-entidad="sactividad-cli" data-campos="" data-campos-boleanos="" data-campos-select="" data-campos-grid="" data-campos-textarea="" data-campos-ajenas="id|FC_SSA,ATSC_DENO|SSA_DENO">
+        <input type="hidden" data-entidad="actividad-cli" data-campos="" data-campos-boleanos="" data-campos-select="" data-campos-grid="" data-campos-textarea="" data-campos-ajenas="id|FC_SAC,SC_DENO|SC_DENO">
+        <input type="hidden" data-entidad="sactividad-cli" data-campos="" data-campos-boleanos="" data-campos-select="" data-campos-grid="" data-campos-textarea="" data-campos-ajenas="id|FC_SSA,SC_DENO|SSA_DENO">
         <input type="hidden" data-entidad="act-visitas" data-campos="" data-campos-boleanos="" data-campos-select="" data-campos-grid="" data-campos-textarea="" data-campos-ajenas="id|FC_PTP,AX_DENO|AX_DENO">
         <input type="hidden" data-entidad="tarifas" data-campos="" data-campos-boleanos="" data-campos-select="" data-campos-grid="" data-campos-textarea="" data-campos-ajenas="id|FC_TARI,TP_DENO|TP_DENO">
         <input type="hidden" data-entidad="fpago" data-campos="" data-campos-boleanos="" data-campos-select="" data-campos-grid="" data-campos-textarea="" data-campos-ajenas="id|FC_FPAG,FP_DENO|FP_DENO">
@@ -947,7 +942,7 @@
                     </div>
                     <div class="mb-3">
                         <label for="fc-doc-autor">Autor:</label>
-                        <input type="text" id="fc-doc-autor" name="du_au" class="form-control" value="{{ Auth::user()->name ?? 'Usuario' }}">
+                        <input type="text" id="fc-doc-autor" name="du_au" class="form-control" value="{{ Auth::user()->nombre ?? Auth::user()->name }}" readonly="readonly" style="background:#f8fafc;">
                     </div>
                 </form>
             </div>
@@ -1045,6 +1040,20 @@
             window._escribirDatosPatchFC = true;
         }
 
+        // Cerrada con éxito y Éxito pospuesto son excluyentes; sin cerrar con éxito,
+        // la próxima acción (fecha y tipo) es obligatoria (también lo valida el servidor)
+        function actualizarCierreLead() {
+            $('.marca-proxima').toggle(!$('#FC_AEX').prop('checked'));
+        }
+        $('#FC_AEX, #FC_AFR').on('change', function () {
+            if (this.checked) {
+                $(this.id === 'FC_AEX' ? '#FC_AFR' : '#FC_AEX').prop('checked', false);
+            }
+            actualizarCierreLead();
+        });
+        $(document).on('registro:cargado', actualizarCierreLead);
+        actualizarCierreLead();
+
         // 2. Evento disparado al cargar o seleccionar un registro
         $(document).on('registro:cargado', function (e, registro, entidad) {
             if (entidad !== 'fclientes' || !registro) return;
@@ -1072,9 +1081,11 @@
             if (typeof registro.FC_VEN !== 'undefined') $('#FC_VEN').val(registro.FC_VEN);
             if (typeof registro.VD_DENO !== 'undefined') $('#VD_DENO').val(registro.VD_DENO);
             if (typeof registro.FC_SAC !== 'undefined') $('#FC_SAC').val(registro.FC_SAC);
-            if (typeof registro.SC_DENO !== 'undefined') $('#SC_DENO').val(registro.SC_DENO);
+            // gsBase devuelve la descripción de cada clave ajena como <CAMPO>_DENO; SC_DENO viene
+            // pisado por la del subsector (misma tabla sectores), así que no se usa
+            if (typeof registro.FC_SAC_DENO !== 'undefined') $('#SC_DENO').val(registro.FC_SAC_DENO);
             if (typeof registro.FC_SSA !== 'undefined') $('#FC_SSA').val(registro.FC_SSA);
-            if (typeof registro.SSA_DENO !== 'undefined') $('#SSA_DENO').val(registro.SSA_DENO);
+            if (typeof registro.FC_SSA_DENO !== 'undefined') $('#SSA_DENO').val(registro.FC_SSA_DENO);
             if (typeof registro.FC_ZONA !== 'undefined') $('#FC_ZONA').val(registro.FC_ZONA);
             if (typeof registro.FC_CCL !== 'undefined') $('#FC_CCL').val(registro.FC_CCL);
             if (typeof registro.FC_FCR !== 'undefined') $('#FC_FCR').val(registro.FC_FCR);
@@ -1199,34 +1210,11 @@
             }
         });
 
-        // 4. Botón BTD: Duplicar lead
-        $('#btn-fc-duplicar').on('click', function () {
-            var idFcli = $.trim($('#id').val());
-            if (!idFcli || idFcli === '.') {
-                alert('Seleccione un Futuro Cliente antes de duplicar.');
-                return;
-            }
-            if (!confirm('¿Desea duplicar este lead con un nuevo código?')) return;
-
-            $.post('/fclientes/duplicar/' + idFcli, {
-                _token: $('meta[name="csrf-token"]').attr('content')
-            }, function (res) {
-                if (res && res.ok) {
-                    alert(res.msg);
-                    window.location.reload();
-                } else {
-                    alert('Error: ' + (res.msg || 'No se pudo duplicar.'));
-                }
-            }).fail(function (xhr) {
-                alert('Error al duplicar: ' + (xhr.responseJSON ? xhr.responseJSON.msg : xhr.statusText));
-            });
-        });
-
         // 5. Botón BTIE: Abrir web del lead
         $('#btn-fc-web').on('click', function () {
             var url = $.trim($('#FC_WEB').val());
             if (!url) {
-                alert('El lead no tiene asignada ninguna dirección web.');
+                alert('Este lead no tiene web.');
                 return;
             }
             if (!/^https?:\/\//i.test(url)) {
@@ -1239,12 +1227,12 @@
         $('#btn-fc-traspasar').on('click', function () {
             var idFcli = $.trim($('#id').val());
             if (!idFcli || idFcli === '.') {
-                alert('Seleccione un Futuro Cliente antes de traspasarlo.');
+                alert('Primero elige o guarda un futuro cliente para poder traspasarlo.');
                 return;
             }
             var ccl = $.trim($('#FC_CCL').val());
             if (ccl && ccl !== '0') {
-                alert('Este lead ya está traspasado al Cliente Nº ' + ccl);
+                alert('Este lead ya está traspasado: es el cliente nº ' + ccl + '.');
                 return;
             }
             $('#lbl-traspaso-codigo').text(idFcli);
@@ -1272,11 +1260,11 @@
                 $('#badge-estado-traspaso').html('<span class="badge bg-success" style="font-size:12px;"><i class="bi bi-check-square"></i> Traspasado a Cliente Nº ' + res.cliente_id + '</span>');
                 $('#btn-fc-traspasar').prop('disabled', true);
             } else {
-                alert('Error al traspasar: ' + (res.msg || 'Desconocido'));
+                alert('No se ha podido traspasar: ' + (res.msg || 'error desconocido'));
             }
         }).fail(function (xhr) {
             $('#btn-confirmar-traspaso').prop('disabled', false).html('<i class="bi bi-check-lg"></i> Confirmar Traspaso');
-            alert('Error en el servidor: ' + (xhr.responseJSON ? xhr.responseJSON.msg : xhr.statusText));
+            alert('Algo ha fallado en el servidor: ' + (xhr.responseJSON ? xhr.responseJSON.msg : xhr.statusText));
         });
     }
 
@@ -1357,7 +1345,7 @@
     function guardarContactoFClienteModal() {
         var nom = $.trim($('#modal-fc-car-nom').val());
         if (!nom) {
-            alert('El nombre del contacto es obligatorio.');
+            alert('Ponle nombre al contacto.');
             return;
         }
         contactosFC.push({
@@ -1373,7 +1361,7 @@
     }
 
     function eliminarContactoFC(idx) {
-        if (!confirm('¿Desea eliminar este contacto?')) return;
+        if (!confirm('¿Seguro que quieres borrar este contacto?')) return;
         contactosFC.splice(idx, 1);
         renderizarContactosFC();
     }
@@ -1567,7 +1555,7 @@
     function archivarAccionComercialLead() {
         var idFcli = $.trim($('#id').val());
         if (!idFcli || idFcli === '.') {
-            alert('Guarde o seleccione un Futuro Cliente antes de archivar su acción.');
+            alert('Primero elige o guarda un futuro cliente para poder archivar su acción.');
             return;
         }
         var fecha = $.trim($('#FC_FPA').val());
@@ -1576,11 +1564,11 @@
         var obs = $.trim($('#FC_PDS').val());
 
         if (!fecha || !tipo) {
-            alert('Debe indicar al menos la Fecha y el Tipo de Acción para poder archivar.');
+            alert('Para archivar, pon al menos la fecha y el tipo de acción.');
             return;
         }
 
-        if (!confirm('¿Desea archivar la acción comercial actual e incluirla en el histórico?')) return;
+        if (!confirm('¿Archivamos esta acción en el histórico?')) return;
 
         $.post('/fclientes/archivar_visita', {
             _token: $('meta[name="csrf-token"]').attr('content'),
@@ -1593,7 +1581,7 @@
             resuelta: 'R'
         }, function (res) {
             if (res && res.ok) {
-                alert('Acción archivada correctamente.');
+                alert('Hecho, acción archivada. Ahora pon la próxima acción y guarda: el lead no puede quedarse sin ella.');
                 $('#FC_FPA').val('');
                 $('#FC_HPA').val('');
                 $('#FC_PTP').val('');
@@ -1601,10 +1589,10 @@
                 $('#FC_PDS').val('');
                 cargarVisitasCrmFCliente(idFcli);
             } else {
-                alert('Error al archivar: ' + (res.msg || 'Desconocido'));
+                alert('No se ha podido archivar: ' + (res.msg || 'error desconocido'));
             }
         }).fail(function (xhr) {
-            alert('Error en la comunicación con el servidor al archivar la acción.');
+            alert('No hemos podido hablar con el servidor para archivar la acción. Prueba otra vez.');
         });
     }
 
@@ -1678,7 +1666,7 @@
     function cargarDocumentacionFCliente(idFcli) {
         var $tbody = $('#tbody-dfclientes');
         if (!idFcli || idFcli === '.') {
-            $tbody.html('<tr><td colspan="5" class="text-center text-muted" style="padding:15px;">Seleccione o guarde un Futuro Cliente para ver su documentación adjunta.</td></tr>');
+            $tbody.html('<tr><td colspan="5" class="text-center text-muted" style="padding:15px;">Elige o guarda un futuro cliente para ver sus documentos.</td></tr>');
             return;
         }
 
@@ -1740,7 +1728,7 @@
     function abrirModalSubirDocumentoFC() {
         var idFcli = $.trim($('#id').val());
         if (!idFcli || idFcli === '.') {
-            alert('Guarde o seleccione un Futuro Cliente antes de adjuntar documentación.');
+            alert('Primero elige o guarda un futuro cliente para poder adjuntarle documentos.');
             return;
         }
         $('#form-subir-doc-fc')[0].reset();
@@ -1751,7 +1739,7 @@
         var idFcli = $.trim($('#id').val());
         var archivo = $('#fc-doc-archivo')[0].files[0];
         if (!archivo) {
-            alert('Seleccione un archivo.');
+            alert('Elige el archivo que quieres subir.');
             return;
         }
 
@@ -1774,31 +1762,31 @@
                 $('#btn-guardar-doc-fc').prop('disabled', false).html('<i class="bi bi-floppy"></i> Guardar en Servidor');
                 $('#modal-subir-documento-fc').modal('hide');
                 if (res && res.ok) {
-                    alert('Documento guardado con éxito.');
+                    alert(res.msg || '¡Listo! Documento guardado.');
                     cargarDocumentacionFCliente(idFcli);
                 } else {
-                    alert('Error: ' + (res.msg || 'No se pudo guardar'));
+                    alert(res.msg || 'No hemos podido guardar el documento.');
                 }
             },
             error: function (xhr) {
                 $('#btn-guardar-doc-fc').prop('disabled', false).html('<i class="bi bi-floppy"></i> Guardar en Servidor');
-                alert('Error al subir: ' + xhr.statusText);
+                alert((xhr.responseJSON && xhr.responseJSON.msg) || ('No hemos podido subir el documento: ' + xhr.statusText));
             }
         });
     }
 
     function borrarDocumentoFC(idDoc) {
-        if (!confirm('¿Desea eliminar este documento de la base de datos?')) return;
+        if (!confirm('¿Seguro que quieres borrar este documento?')) return;
         var idFcli = $.trim($('#id').val());
         $.post('/fclientes/borrar_documento', {
             _token: $('meta[name="csrf-token"]').attr('content'),
             id_doc: idDoc
         }, function (res) {
             if (res && res.ok) {
-                alert('Documento eliminado.');
+                alert('Documento borrado.');
                 cargarDocumentacionFCliente(idFcli);
             } else {
-                alert('Error al eliminar: ' + (res.msg || 'Desconocido'));
+                alert('No se ha podido borrar: ' + (res.msg || 'error desconocido'));
             }
         });
     }
@@ -1846,7 +1834,7 @@
             $('#resultado-listado-fc-wrapper').html(html);
         }).fail(function () {
             $('#btn-ejecutar-listado-fc').prop('disabled', false).html('<i class="bi bi-play-fill"></i> Generar Listado');
-            alert('Error al generar el listado.');
+            alert('No hemos podido generar el listado. Prueba otra vez.');
         });
     }
 
@@ -1888,7 +1876,7 @@
             camposMostrar = 'id,PR_DENO';
             cabeceras = 'Código, Denominación Proveedor';
         } else if (tipo === 'N' || !tipo) {
-            alert('Seleccione primero el Tipo de Origen (Cliente, Futuro Cliente o Proveedor).');
+            alert('Primero elige el tipo de origen: cliente, futuro cliente o proveedor.');
             return;
         }
 

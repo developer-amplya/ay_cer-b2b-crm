@@ -213,6 +213,10 @@ class fclientesController extends Controller {
                 }
             }
         }
+        // Descripciones de sector/subsector: gsBase las da como FC_SAC_DENO / FC_SSA_DENO
+        // (SC_DENO viene pisado por la del subsector, misma tabla sectores)
+        if (isset($res['FC_SAC_DENO'])) $res['SC_DENO'] = $res['FC_SAC_DENO'];
+        if (isset($res['FC_SSA_DENO'])) $res['SSA_DENO'] = $res['FC_SSA_DENO'];
         return $res;
     }
 
@@ -227,7 +231,7 @@ class fclientesController extends Controller {
         $res = json_decode($resRaw);
 
         if ($this->esRegistroGrabado($res)) {
-            $request->session()->flash('message', $this->mensajeExitoGsbase($res, 'Lead guardado satisfactoriamente.'));
+            $request->session()->flash('message', $this->mensajeExitoGsbase($res, '¡Listo! Lead guardado.'));
             if ($this->respuestaTraeRegistro($res)) {
                 $request->session()->put('accion', 'actualizar');
                 return redirect(session()->get('ruta_origen'))->withInput($this->formatearRespuestaFCliente($res));
@@ -244,7 +248,7 @@ class fclientesController extends Controller {
         }
 
         $request->session()->put('accion', 'insertar');
-        $errorMsg = $this->mensajeErrorGsbase($resRaw, 'Hubo un problema al guardar el lead.');
+        $errorMsg = $this->mensajeErrorGsbase($resRaw, 'No hemos podido guardar el lead.');
         $request->session()->flash('error', $errorMsg);
         return redirect(session()->get('ruta_origen'))->withInput();
     }
@@ -255,7 +259,7 @@ class fclientesController extends Controller {
     public function actualizarFClientes(fclientesRequest $request) {
         $id = trim((string)$request->input('id', ''));
         if ($id === '') {
-            $request->session()->flash('error', 'No se ha proporcionado el ID del registro.');
+            $request->session()->flash('error', 'No sabemos qué lead quieres actualizar: falta su código.');
             return redirect(session()->get('ruta_origen'));
         }
 
@@ -268,7 +272,7 @@ class fclientesController extends Controller {
 
         if ($this->esRegistroGrabado($res)) {
             $request->session()->put('accion', 'actualizar');
-            $request->session()->flash('message', $this->mensajeExitoGsbase($res, 'Lead actualizado satisfactoriamente.'));
+            $request->session()->flash('message', $this->mensajeExitoGsbase($res, '¡Listo! Lead actualizado.'));
             if (!$this->respuestaTraeRegistro($res)) {
                 return redirect(session()->get('ruta_origen'))->withInput(); // se mantiene lo enviado (con su id)
             }
@@ -276,7 +280,7 @@ class fclientesController extends Controller {
         }
 
         $request->session()->put('accion', 'actualizar');
-        $errorMsg = $this->mensajeErrorGsbase($resRaw, 'Hubo un problema al actualizar el registro.');
+        $errorMsg = $this->mensajeErrorGsbase($resRaw, 'No hemos podido actualizar el lead.');
         $request->session()->flash('error', $errorMsg);
         return redirect(session()->get('ruta_origen'))->withInput();
     }
@@ -287,7 +291,7 @@ class fclientesController extends Controller {
     public function borrarFClientes(Request $request, $id) {
         $id = trim((string)$id);
         if ($id === '') {
-            $request->session()->flash('error', 'Código de registro no válido.');
+            $request->session()->flash('error', 'Ese código de lead no es válido.');
             return redirect(session()->get('ruta_origen', '/fclientes'));
         }
 
@@ -297,9 +301,9 @@ class fclientesController extends Controller {
         $res = json_decode($resRaw);
 
         if ($this->esRegistroGrabado($res) || (!is_object($res) && is_string($resRaw) && stripos($resRaw, 'ok') !== false)) {
-            $request->session()->flash('message', $this->mensajeExitoGsbase($res, 'Lead eliminado satisfactoriamente.'));
+            $request->session()->flash('message', $this->mensajeExitoGsbase($res, 'Lead borrado.'));
         } else {
-            $request->session()->flash('error', $this->mensajeErrorGsbase($resRaw, 'No se pudo eliminar el lead.'));
+            $request->session()->flash('error', $this->mensajeErrorGsbase($resRaw, 'No hemos podido borrar el lead.'));
         }
         return redirect(session()->get('ruta_origen', '/fclientes'));
     }
@@ -310,7 +314,7 @@ class fclientesController extends Controller {
     public function duplicarFCliente(Request $request, $id) {
         $id = trim((string)$id);
         if ($id === '') {
-            return response()->json(['ok' => false, 'msg' => 'Seleccione un lead para duplicar.'], 400);
+            return response()->json(['ok' => false, 'msg' => 'Elige un lead para duplicar.'], 400);
         }
 
         $conexGsbase = new ConexGsbase();
@@ -352,7 +356,7 @@ class fclientesController extends Controller {
     public function traspasarACliente(Request $request, $id) {
         $id = trim((string)$id);
         if ($id === '') {
-            return response()->json(['ok' => false, 'msg' => 'Código de lead no proporcionado.'], 400);
+            return response()->json(['ok' => false, 'msg' => 'Falta el código del lead.'], 400);
         }
 
         $conexGsbase = new ConexGsbase();
@@ -367,7 +371,7 @@ class fclientesController extends Controller {
         $resLead = json_decode($resLeadRaw, true);
 
         if (!is_array($resLead) || count($resLead) === 0) {
-            return response()->json(['ok' => false, 'msg' => 'No se encontró el futuro cliente en el servidor.'], 404);
+            return response()->json(['ok' => false, 'msg' => 'No encontramos ese futuro cliente en gsBase.'], 404);
         }
 
         $lead = $resLead[0];
@@ -375,7 +379,7 @@ class fclientesController extends Controller {
         if ($cclExistente !== '' && $cclExistente !== '0') {
             return response()->json([
                 'ok'  => false,
-                'msg' => 'Este lead ya fue traspasado al Cliente Nº ' . $cclExistente . '.'
+                'msg' => 'Este lead ya está traspasado: es el cliente nº ' . $cclExistente . '.'
             ], 400);
         }
 
@@ -393,7 +397,7 @@ class fclientesController extends Controller {
                 $nomRep = $resCif[0]['CL_DENO'] ?? $resCif[0]['id'];
                 return response()->json([
                     'ok'  => false,
-                    'msg' => 'No se puede traspasar este lead porque su CIF ya está asignado al cliente ' . $resCif[0]['id'] . ' (' . $nomRep . ').'
+                    'msg' => 'No podemos traspasar este lead: su CIF ya lo tiene el cliente ' . $resCif[0]['id'] . ' (' . $nomRep . ').'
                 ], 400);
             }
         }
@@ -433,7 +437,7 @@ class fclientesController extends Controller {
         $insCli = json_decode($insCliRaw);
 
         if (!is_object($insCli) || empty($insCli->id)) {
-            return response()->json(['ok' => false, 'msg' => 'Error al dar de alta el cliente en gsBase: ' . $insCliRaw], 500);
+            return response()->json(['ok' => false, 'msg' => 'No hemos podido dar de alta el cliente en gsBase: ' . $insCliRaw], 500);
         }
 
         $nuevoCodCliente = $insCli->id;
@@ -451,7 +455,7 @@ class fclientesController extends Controller {
         return response()->json([
             'ok'         => true,
             'cliente_id' => $nuevoCodCliente,
-            'msg'        => 'Futuro Cliente traspasado con éxito al Cliente Nº ' . $nuevoCodCliente
+            'msg'        => '¡Hecho! Ahora es el cliente nº ' . $nuevoCodCliente
         ]);
     }
 
@@ -777,11 +781,11 @@ class fclientesController extends Controller {
         $idDoc     = trim((string)$request->input('id_doc', ''));
         $idFcli    = trim((string)$request->input('id_fcli', ''));
         $denoDoc   = trim((string)$request->input('du_deno', ''));
-        $autor     = trim((string)$request->input('du_au', Auth::user()->name ?? 'Usuario'));
+        $autor     = (string) (Auth::user()->nombre ?? Auth::user()->name); // siempre el usuario: no se puede cambiar
         $fecha     = trim((string)$request->input('du_fec', date('d/m/Y')));
 
         if ($idFcli === '') {
-            return response()->json(['ok' => false, 'msg' => 'Código de lead no especificado.'], 400);
+            return response()->json(['ok' => false, 'msg' => 'Falta el código del lead.'], 400);
         }
 
         $contenidoB64 = '';
@@ -823,10 +827,10 @@ class fclientesController extends Controller {
         }
 
         $res = json_decode($resRaw);
-        if (is_object($res) || (is_string($resRaw) && stripos($resRaw, 'ok') !== false)) {
-            return response()->json(['ok' => true, 'msg' => 'Documento guardado con éxito.']);
+        if ($this->esRegistroGrabado($res) || (!is_object($res) && is_string($resRaw) && stripos($resRaw, 'ok') !== false)) {
+            return response()->json(['ok' => true, 'msg' => $this->mensajeExitoGsbase($res, '¡Listo! Documento guardado.')]);
         }
-        return response()->json(['ok' => false, 'msg' => 'Error al guardar el documento: ' . $resRaw], 500);
+        return response()->json(['ok' => false, 'msg' => $this->mensajeErrorGsbase($resRaw, 'No hemos podido guardar el documento.')], 500);
     }
 
     /**
@@ -835,14 +839,14 @@ class fclientesController extends Controller {
     public function borrarDocumento(Request $request) {
         $idDoc = trim((string)$request->input('id_doc', ''));
         if ($idDoc === '') {
-            return response()->json(['ok' => false, 'msg' => 'ID de documento no especificado.'], 400);
+            return response()->json(['ok' => false, 'msg' => 'Falta el código del documento.'], 400);
         }
 
         $conexGsbase = new ConexGsbase();
         $payload = json_encode(['tabla' => 'dfclientes', 'ID' => $idDoc]);
         $resRaw = $conexGsbase->request_gsBase('ws-web', 'a_delete', $payload, true);
 
-        return response()->json(['ok' => true, 'msg' => 'Documento eliminado correctamente.']);
+        return response()->json(['ok' => true, 'msg' => 'Documento borrado.']);
     }
 
     /**
@@ -1014,7 +1018,7 @@ class fclientesController extends Controller {
     public function archivarVisita(Request $request) {
         $id = trim((string)$request->input('id', ''));
         if ($id === '') {
-            return response()->json(['ok' => false, 'msg' => 'Código de lead no especificado.'], 400);
+            return response()->json(['ok' => false, 'msg' => 'Falta el código del lead.'], 400);
         }
 
         $fecha      = trim((string)$request->input('fecha', date('d/m/Y')));
@@ -1084,15 +1088,16 @@ class fclientesController extends Controller {
                 'tabla'   => 'fclientes',
                 'ID'      => $id,
                 'FC_TRES' => $tres,
-                'FC_FPA'  => $proxFecha,
-                'FC_HPA'  => $proxHora,
-                'FC_PTP'  => $proxTipo,
-                'FC_PDS'  => $proxObs
             ];
+            // La próxima acción sólo se cambia si llega una nueva: un lead nunca se queda
+            // sin próxima acción en gsBase (la nueva se pone en el formulario y se guarda)
+            if ($proxFecha !== '' && $proxTipo !== '') {
+                $upd += ['FC_FPA' => $proxFecha, 'FC_HPA' => $proxHora, 'FC_PTP' => $proxTipo, 'FC_PDS' => $proxObs];
+            }
             $conexGsbase->request_gsBase('ws-web', 'a_update', json_encode($upd), true);
         }
 
-        return response()->json(['ok' => true, 'msg' => 'Acción comercial archivada correctamente.']);
+        return response()->json(['ok' => true, 'msg' => 'Acción archivada.']);
     }
 
     /**
@@ -1273,12 +1278,12 @@ class fclientesController extends Controller {
 
         if ($modo === 'preview') {
             if (!$request->hasFile('archivo_xlsx')) {
-                return response()->json(['ok' => false, 'msg' => 'Debe seleccionar un archivo .xlsx.'], 400);
+                return response()->json(['ok' => false, 'msg' => 'Elige un archivo .xlsx.'], 400);
             }
             $filas = $this->parsearXlsxNativo($request->file('archivo_xlsx')->getRealPath(), $numCols);
 
             if (count($filas) <= 1) {
-                return response()->json(['ok' => false, 'msg' => 'El archivo no contiene filas de datos para importar.'], 400);
+                return response()->json(['ok' => false, 'msg' => 'El archivo no tiene filas que importar.'], 400);
             }
 
             $preview = [];
@@ -1305,7 +1310,7 @@ class fclientesController extends Controller {
 
         // Modo ejecución de importación
         if (!$request->hasFile('archivo_xlsx')) {
-            return response()->json(['ok' => false, 'msg' => 'No se recibió el archivo para procesar.'], 400);
+            return response()->json(['ok' => false, 'msg' => 'No nos ha llegado el archivo. Prueba a subirlo otra vez.'], 400);
         }
         $filas = $this->parsearXlsxNativo($request->file('archivo_xlsx')->getRealPath(), $numCols);
         $conexGsbase = new ConexGsbase();

@@ -186,7 +186,7 @@ class visitasController extends Controller {
         $res = json_decode($resRaw);
 
         if ($this->esRegistroGrabado($res)) {
-            $request->session()->flash('message', $this->mensajeExitoGsbase($res, 'Visita / Acción Comercial registrada satisfactoriamente.'));
+            $request->session()->flash('message', $this->mensajeExitoGsbase($res, '¡Listo! Visita guardada.'));
             if (trim((string) ($res->id ?? '')) === '') {
                 // ws-web no devuelve el registro (sólo code/msg_error): sin id no se puede seguir
                 // modificándolo, así que se deja el formulario listo para una visita nueva
@@ -200,7 +200,7 @@ class visitasController extends Controller {
         }
 
         $request->session()->put('accion', 'insertar');
-        $errorMsg = $this->mensajeErrorGsbase($resRaw, 'Hubo un problema al guardar la visita.');
+        $errorMsg = $this->mensajeErrorGsbase($resRaw, 'No hemos podido guardar la visita.');
         $request->session()->flash('error', $errorMsg);
         return redirect(session()->get('ruta_origen'))->withInput();
     }
@@ -211,7 +211,7 @@ class visitasController extends Controller {
     public function actualizarVisitas(visitasRequest $request) {
         $id = trim((string)$request->input('id', ''));
         if ($id === '') {
-            $request->session()->flash('error', 'No se ha proporcionado el ID del registro.');
+            $request->session()->flash('error', 'No sabemos qué visita quieres actualizar: falta su código.');
             return redirect(session()->get('ruta_origen'));
         }
 
@@ -224,7 +224,7 @@ class visitasController extends Controller {
 
         if ($this->esRegistroGrabado($res)) {
             $request->session()->put('accion', 'actualizar');
-            $request->session()->flash('message', $this->mensajeExitoGsbase($res, 'Visita / Acción Comercial actualizada satisfactoriamente.'));
+            $request->session()->flash('message', $this->mensajeExitoGsbase($res, '¡Listo! Visita actualizada.'));
             if (trim((string) ($res->id ?? '')) === '') {
                 // ws-web no devuelve el registro: se mantiene lo que se envió (con su id)
                 return redirect(session()->get('ruta_origen'))->withInput();
@@ -233,7 +233,7 @@ class visitasController extends Controller {
         }
 
         $request->session()->put('accion', 'actualizar');
-        $errorMsg = $this->mensajeErrorGsbase($resRaw, 'Hubo un problema al actualizar la visita.');
+        $errorMsg = $this->mensajeErrorGsbase($resRaw, 'No hemos podido actualizar la visita.');
         $request->session()->flash('error', $errorMsg);
         return redirect(session()->get('ruta_origen'))->withInput();
     }
@@ -244,7 +244,7 @@ class visitasController extends Controller {
     public function borrarVisitas(Request $request, $id) {
         $id = trim((string)$id);
         if ($id === '') {
-            $request->session()->flash('error', 'No se ha proporcionado el ID del registro. Imposible realizar el borrado.');
+            $request->session()->flash('error', 'No sabemos qué visita quieres borrar: falta su código.');
             return redirect(session()->get('ruta_origen'));
         }
 
@@ -254,10 +254,10 @@ class visitasController extends Controller {
 
         if (stripos((string)$resRaw, 'ok') !== false) {
             $request->session()->put('accion', 'insertar');
-            $request->session()->flash('message', 'Visita eliminada satisfactoriamente.');
+            $request->session()->flash('message', 'Visita borrada.');
         } else {
             $request->session()->put('accion', 'actualizar');
-            $request->session()->flash('error', $this->mensajeErrorGsbase($resRaw, 'Hubo un problema al eliminar la visita.'));
+            $request->session()->flash('error', $this->mensajeErrorGsbase($resRaw, 'No hemos podido borrar la visita.'));
         }
         return redirect(session()->get('ruta_origen'));
     }
@@ -276,7 +276,7 @@ class visitasController extends Controller {
     public function duplicarVisita(Request $request, $id) {
         $id = trim((string)$id);
         if ($id === '' || $id === '.') {
-            return response()->json(['ok' => false, 'msg' => 'ID de visita no especificado.'], 400);
+            return response()->json(['ok' => false, 'msg' => 'Falta el código de la visita.'], 400);
         }
 
         $conexGsbase = new ConexGsbase();
@@ -290,7 +290,7 @@ class visitasController extends Controller {
         $reg = isset($res['id']) ? $res : ($res[0] ?? null);
 
         if (!$reg) {
-            return response()->json(['ok' => false, 'msg' => 'No se encontró la visita origen a duplicar.'], 404);
+            return response()->json(['ok' => false, 'msg' => 'No encontramos la visita que quieres duplicar.'], 404);
         }
 
         unset($reg['id'], $reg['0']);
@@ -306,10 +306,10 @@ class visitasController extends Controller {
             return response()->json([
                 'ok'  => true,
                 'id'  => $ins->id,
-                'msg' => 'Visita duplicada con éxito Nº ' . $ins->id
+                'msg' => '¡Hecho! Visita duplicada con el nº ' . $ins->id
             ]);
         }
-        return response()->json(['ok' => false, 'msg' => 'Error al duplicar en gsBase: ' . $insRaw], 500);
+        return response()->json(['ok' => false, 'msg' => 'No hemos podido duplicarla en gsBase: ' . $insRaw], 500);
     }
 
     /**

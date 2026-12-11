@@ -211,7 +211,7 @@
         <!-- Barra de herramientas superior unificada (P3 en visitas.json) -->
         <div class="buttons-area clearfix">
             <!-- B6: Borrar -->
-            <a id="teclado-borrar" class="borrar-visitas btn btn-custom btn-custom-red" onClick="javascript: return confirm('¿Desea eliminar esta visita / acción comercial?');" href="#">
+            <a id="teclado-borrar" class="borrar-visitas btn btn-custom btn-custom-red" onClick="javascript: return confirm('¿Seguro que quieres borrar esta visita?');" href="#">
                 <i class="bi bi-trash"></i> <u>B</u>orrar
             </a>
 
@@ -251,7 +251,7 @@
             </button>
 
             <!-- B5: Guardar (a_GRABA) -->
-            <button type="submit" id="teclado-guardar" onClick="javascript: return confirm('¿Desea guardar los datos de esta visita?');" class="guardar-btn btn btn-custom btn-custom-blue" data-entidad="visitas">
+            <button type="submit" id="teclado-guardar" onClick="javascript: return confirm('¿Guardamos la visita?');" class="guardar-btn btn btn-custom btn-custom-blue" data-entidad="visitas">
                 <i class="bi bi-floppy"></i> <u>G</u>uardar
             </button>
 
@@ -313,7 +313,7 @@
                             <label for="AX_DENO"><span class="asterisco" style="color:#ef4444;">*</span> Acción Comercial:</label>
                             <div class="gs-fk-group">
                                 <input type="text" id="VI_TPAC" name="VI_TPAC" class="form-control gs-fk-code" value="{{ old('VI_TPAC') }}" readonly="readonly" required="required">
-                                <input type="text" id="AX_DENO" name="AX_DENO" class="form-control gs-fk-deno" value="{{ old('AX_DENO') }}" readonly="readonly" placeholder="Seleccione acción...">
+                                <input type="text" id="AX_DENO" name="AX_DENO" class="form-control gs-fk-deno" value="{{ old('AX_DENO') }}" readonly="readonly" placeholder="Elige acción...">
                                 <button type="button" class="in-form-btn buscar-clave-ajena" data-bs-toggle="modal" data-bs-target="#formulario-busqueda" data-bs-backdrop="static" data-bs-keyboard="false" data-entidad="fcli_acs" data-campos-mostrar="id,AX_DENO" data-campos-cabecera="Código, Denominación" title="Buscar acción comercial">
                                     <i class="bi bi-search"></i>
                                 </button>
@@ -396,7 +396,7 @@
                             <label for="CL_DENO" id="lbl-nombre-entidad">Cliente / Lead:</label>
                             <div class="gs-fk-group">
                                 <input type="text" id="VI_CCL" name="VI_CCL" class="form-control gs-fk-code" value="{{ old('VI_CCL') }}" readonly="readonly">
-                                <input type="text" id="CL_DENO" name="CL_DENO" class="form-control gs-fk-deno" value="{{ old('CL_DENO') }}" readonly="readonly" placeholder="Seleccione destinatario...">
+                                <input type="text" id="CL_DENO" name="CL_DENO" class="form-control gs-fk-deno" value="{{ old('CL_DENO') }}" readonly="readonly" placeholder="Elige destinatario...">
                                 <button type="button" id="btn-buscar-ccl" class="in-form-btn buscar-clave-ajena" data-bs-toggle="modal" data-bs-target="#formulario-busqueda" data-bs-backdrop="static" data-bs-keyboard="false" data-entidad="clientes" data-campos-mostrar="id,CL_DENO,CL_POB,CL_TEL,CL_EMA" data-campos-cabecera="Código, Razón Social, Población, Teléfono, Email" title="Buscar destinatario">
                                     <i class="bi bi-search"></i>
                                 </button>
@@ -419,7 +419,7 @@
                             <label for="VD_DENO"><span class="asterisco" style="color:#ef4444;">*</span> Captador / Comercial Asignado:</label>
                             <div class="gs-fk-group">
                                 <input type="text" id="VI_VD" name="VI_VD" class="form-control gs-fk-code" value="{{ old('VI_VD', $captador['VI_VD'] ?? '') }}" readonly="readonly" required="required">
-                                <input type="text" id="VD_DENO" name="VD_DENO" class="form-control gs-fk-deno" value="{{ old('VD_DENO', $captador['VD_DENO'] ?? '') }}" readonly="readonly" placeholder="Seleccione consultor...">
+                                <input type="text" id="VD_DENO" name="VD_DENO" class="form-control gs-fk-deno" value="{{ old('VD_DENO', $captador['VD_DENO'] ?? '') }}" readonly="readonly" placeholder="Elige consultor...">
                                 <button type="button" class="in-form-btn buscar-clave-ajena" data-bs-toggle="modal" data-bs-target="#formulario-busqueda" data-bs-backdrop="static" data-bs-keyboard="false" data-entidad="vendedores" data-campos-mostrar="id,VD_DENO,VD_TEL" data-campos-cabecera="Código, Comercial, Teléfono" title="Buscar vendedor">
                                     <i class="bi bi-search"></i>
                                 </button>
@@ -692,7 +692,7 @@
 
         <!-- Barra inferior de herramientas -->
         <div class="buttons-area clearfix" style="margin-top:15px;">
-            <a class="borrar-visitas btn btn-custom btn-custom-red" onClick="javascript: return confirm('¿Desea eliminar esta visita / acción comercial?');" href="#">
+            <a class="borrar-visitas btn btn-custom btn-custom-red" onClick="javascript: return confirm('¿Seguro que quieres borrar esta visita?');" href="#">
                 <i class="bi bi-trash"></i> <u>B</u>orrar
             </a>
 
@@ -708,7 +708,7 @@
                 <i class="bi bi-plus-circle"></i> <u>N</u>uevo
             </button>
 
-            <button type="submit" onClick="javascript: return confirm('¿Desea guardar los datos de esta visita?');" class="guardar-btn btn btn-custom btn-custom-blue" data-entidad="visitas">
+            <button type="submit" onClick="javascript: return confirm('¿Guardamos la visita?');" class="guardar-btn btn btn-custom btn-custom-blue" data-entidad="visitas">
                 <i class="bi bi-floppy"></i> <u>G</u>uardar
             </button>
 
@@ -779,7 +779,7 @@
 
                 <div id="resultado-listado-vi" style="margin-top:15px; max-height:350px; overflow-y:auto;">
                     <div class="text-muted text-center" style="padding:30px;">
-                        Seleccione los filtros y pulse <strong>Consultar Listado</strong> para ver los registros.
+                        Elige los filtros y pulsa <strong>Consultar Listado</strong> para ver los registros.
                     </div>
                 </div>
             </div>
@@ -877,7 +877,7 @@
                 <div class="mb-3">
                     <label>Tipo de Gasto (gastosv):</label>
                     <select id="add-gasto-tipo" class="form-select" onchange="seleccionarTipoGastoVi(this)">
-                        <option value="">Seleccione tipo de gasto...</option>
+                        <option value="">Elige tipo de gasto...</option>
                     </select>
                 </div>
                 <div class="mb-3">
@@ -1034,14 +1034,14 @@
             $btn.attr('data-campos-mostrar', 'id,FC_DENO,FC_POB,FC_TEL,FC_EMA');
             $btn.attr('data-campos-cabecera', 'Código, Lead, Población, Teléfono, Email');
             $btnBorrar.attr('data-entidad', 'fclientes');
-            $('#CL_DENO').attr('placeholder', 'Seleccione lead...');
+            $('#CL_DENO').attr('placeholder', 'Elige lead...');
         } else {
             $lbl.html('Cliente Definitivo:');
             $btn.attr('data-entidad', 'clientes');
             $btn.attr('data-campos-mostrar', 'id,CL_DENO,CL_POB,CL_TEL,CL_EMA');
             $btn.attr('data-campos-cabecera', 'Código, Razón Social, Población, Teléfono, Email');
             $btnBorrar.attr('data-entidad', 'clientes');
-            $('#CL_DENO').attr('placeholder', 'Seleccione cliente...');
+            $('#CL_DENO').attr('placeholder', 'Elige cliente...');
         }
     }
 
@@ -1245,7 +1245,7 @@
 
     function confirmarAddFraVi() {
         var n = $.trim($('#add-fra-num').val());
-        if (!n) { alert('Indique el número de factura.'); return; }
+        if (!n) { alert('Falta el número de factura.'); return; }
         gridFrasData.push({
             c0: n,
             c1: $('#add-fra-vto').val(),
@@ -1267,7 +1267,7 @@
 
     function confirmarAddCobroVi() {
         var d = $.trim($('#add-cobro-doc').val());
-        if (!d) { alert('Indique la referencia del documento.'); return; }
+        if (!d) { alert('Falta la referencia del documento.'); return; }
         gridDcobData.push({
             c0: d,
             c1: $('#add-cobro-vto').val(),
@@ -1300,7 +1300,7 @@
     }
 
     function poblarSelectTiposGasto() {
-        var $sel = $('#add-gasto-tipo').empty().append('<option value="">Seleccione tipo...</option>');
+        var $sel = $('#add-gasto-tipo').empty().append('<option value="">Elige tipo...</option>');
         catalogoTiposGasto.forEach(function(t) {
             $sel.append('<option value="' + t.id + '" data-deno="' + (t.deno || '') + '">' + t.id + ' - ' + (t.deno || '') + '</option>');
         });
@@ -1315,7 +1315,7 @@
         var t = $.trim($('#add-gasto-tipo').val());
         var d = $.trim($('#add-gasto-deno').val());
         var imp = parseFloat($('#add-gasto-imp').val()) || 0;
-        if (!t && !d) { alert('Indique el tipo o la denominación del gasto.'); return; }
+        if (!t && !d) { alert('Pon el tipo o la descripción del gasto.'); return; }
         gridGtosData.push({
             c0: t,
             c1: d,
@@ -1361,7 +1361,7 @@
 
     function confirmarAddPresuVi() {
         var cod = $.trim($('#add-pre-cod').val());
-        if (!cod) { alert('Indique el código de presupuesto.'); return; }
+        if (!cod) { alert('Falta el código del presupuesto.'); return; }
         gridPreData.push({
             c0: cod,
             c1: $('#add-pre-fec').val(),
@@ -1381,7 +1381,7 @@
     function confirmarAddPubliVi() {
         var cod = $.trim($('#add-pub-cod').val());
         var deno = $.trim($('#add-pub-deno').val());
-        if (!cod && !deno) { alert('Indique la descripción o código del catálogo.'); return; }
+        if (!cod && !deno) { alert('Pon la descripción o el código del catálogo.'); return; }
         gridPubData.push({ c0: cod, c1: deno });
         renderGridPub();
         $('#modal-add-publi-vi').modal('hide');
@@ -1389,14 +1389,14 @@
 
     function generarRegistroGastosVisita() {
         if (gridGtosData.length === 0) {
-            alert('No hay líneas de gastos registradas para generar un registro.');
+            alert('No hay líneas de gastos con las que generar el registro.');
             return;
         }
-        alert('Se generará el registro en la tabla de Gastos agrupando ' + gridGtosData.length + ' líneas.');
+        alert('Vamos a generar el registro de gastos juntando ' + gridGtosData.length + ' líneas.');
     }
 
     function visualizarRegistroGastosVisita() {
-        alert('Seleccione una línea de gasto que posea Nº de Registro para abrir su ficha.');
+        alert('Elige una línea de gasto que tenga nº de registro para abrir su ficha.');
     }
 
     function guardarFormVisitas() {
@@ -1474,7 +1474,7 @@
     }
 
     function enviarMensajeriaVisita() {
-        alert('Mensaje enviado a la cola de mensajería comercial.');
+        alert('Mensaje enviado.');
         $('#modal-mensajeria-vi').modal('hide');
     }
 
@@ -1544,7 +1544,7 @@
             var ccl = $.trim($('#VI_CCL').val());
             var tipc = $('#VI_TIPC').val();
             if (!ccl || ccl === '.') {
-                alert('No hay un Cliente o Futuro Cliente asignado a esta visita.');
+                alert('Esta visita no tiene cliente ni futuro cliente asignado.');
                 return;
             }
             if (tipc === 'F') {
@@ -1552,7 +1552,7 @@
             } else {
                 // ay_CRM: la ventana de Clientes no forma parte de este proyecto
                 // (ver README: recuperar módulos desde la etiqueta base-ay-obras-nuvol).
-                alert('La ficha de Clientes no está disponible en ay_CRM.\nCliente: ' + ccl);
+                alert('La ficha de clientes aún no está disponible aquí.\nCliente: ' + ccl);
             }
         });
 
@@ -1560,10 +1560,10 @@
         $('#btn-vi-duplicar').on('click', function () {
             var idVi = $.trim($('#id').val());
             if (!idVi || idVi === '.') {
-                alert('Seleccione o guarde una visita antes de duplicar.');
+                alert('Primero elige o guarda una visita para poder duplicarla.');
                 return;
             }
-            if (!confirm('¿Desea duplicar esta acción comercial con un nuevo código?')) return;
+            if (!confirm('¿Duplicamos esta visita con un código nuevo?')) return;
             $.post('/visitas/duplicar/' + idVi, {
                 _token: $('meta[name="csrf-token"]').attr('content')
             }, function (res) {
@@ -1571,10 +1571,10 @@
                     alert(res.msg);
                     window.location.href = '/visitas?id=' + encodeURIComponent(res.id);
                 } else {
-                    alert('Error al duplicar: ' + (res.msg || 'Desconocido'));
+                    alert('No se ha podido duplicar: ' + (res.msg || 'error desconocido'));
                 }
             }).fail(function () {
-                alert('Error al comunicarse con el servidor para duplicar la visita.');
+                alert('No hemos podido hablar con el servidor para duplicar la visita. Prueba otra vez.');
             });
         });
 
@@ -1582,7 +1582,7 @@
         $('#btn-vi-ical').on('click', function () {
             var idVi = $.trim($('#id').val());
             if (!idVi || idVi === '.') {
-                alert('Guarde o seleccione una visita antes de exportar a calendario.');
+                alert('Primero elige o guarda una visita para pasarla al calendario.');
                 return;
             }
             window.location.href = '/visitas/ical/' + encodeURIComponent(idVi);
