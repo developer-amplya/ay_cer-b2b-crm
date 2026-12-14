@@ -205,7 +205,7 @@
     </div>
 
     <!-- Formulario de visitas -->
-    <form method="POST" class="" id="form-visitas" data-entidad="visitas" onsubmit="guardarFormVisitas()">
+    <form method="POST" action="/{{ $accionInicial ?? 'insertar' }}_en_visitas" id="form-visitas" data-entidad="visitas" onsubmit="guardarFormVisitas()">
         {{ csrf_field() }}
 
         <!-- Barra de herramientas superior unificada (P3 en visitas.json) -->
@@ -1491,16 +1491,8 @@
 
         sessionStorage.entidad = 'visitas';
 
-        if (typeof sessionStorage.accion === 'undefined') {
-            sessionStorage.accion = 'insertar';
-        }
-
-        <?php
-        if (session()->get('accion')) {
-            echo 'sessionStorage.accion = "' . session()->get('accion') . '";';
-            session()->forget('accion');
-        }
-        ?>
+        // Alta o modificación lo decide el servidor (AbrirFichaPorId), no lo que quedó de otra pantalla
+        sessionStorage.accion = @json($accionInicial ?? 'insertar');
 
         // Cargar grids iniciales desde old() si existen
         gridFrasData = parsearArrayGrid($('#VI_FRAS').val());
@@ -1526,7 +1518,7 @@
         }
 
         // Si viene un ID inicial para cargar directamente
-        var idInicial = "{{ $valor_inicial ?? '' }}";
+        var idInicial = @json($valor_inicial ?? '');
         if (idInicial) {
             obtenerUnRegistro(idInicial, 'visitas');
         }

@@ -8,11 +8,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use SimpleXMLElement;
 use ZipArchive;
+use App\Http\Controllers\Concerns\AbrirFichaPorId;
 use App\Http\Controllers\Concerns\RespuestaGsbase;
 
 class fclientesController extends Controller {
 
-    use RespuestaGsbase;
+    use RespuestaGsbase, AbrirFichaPorId;
 
     public function __construct() {
         $this->middleware('auth');
@@ -23,7 +24,9 @@ class fclientesController extends Controller {
      */
     public function index(Request $request) {
         $request->session()->put('ruta_origen', '/fclientes');
-        return view('layouts.fclientes');
+        $valor_inicial = $this->idDeLaPeticion($request);
+        $accionInicial = $this->accionInicial($request, $valor_inicial);
+        return view('layouts.fclientes', compact('valor_inicial', 'accionInicial'));
     }
 
     /**

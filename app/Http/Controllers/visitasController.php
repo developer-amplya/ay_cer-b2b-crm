@@ -6,11 +6,12 @@ use Illuminate\Http\Request;
 use App\Http\Requests\visitasRequest;
 use App\Auth\ConexGsbase;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\Concerns\AbrirFichaPorId;
 use App\Http\Controllers\Concerns\RespuestaGsbase;
 
 class visitasController extends Controller {
 
-    use RespuestaGsbase;
+    use RespuestaGsbase, AbrirFichaPorId;
 
     /**
      * Create a new controller instance.
@@ -26,9 +27,10 @@ class visitasController extends Controller {
      */
     public function index(Request $request) {
         $request->session()->put('ruta_origen', '/visitas');
-        $valor_inicial = $request->input('id', '');
+        $valor_inicial = $this->idDeLaPeticion($request);
+        $accionInicial = $this->accionInicial($request, $valor_inicial);
         $captador = $this->captadorPorDefecto();
-        return view('layouts.visitas', compact('valor_inicial', 'captador'));
+        return view('layouts.visitas', compact('valor_inicial', 'accionInicial', 'captador'));
     }
 
     /**
@@ -36,11 +38,11 @@ class visitasController extends Controller {
      */
     public function visitas_consulta(Request $request) {
         $request->session()->put('ruta_origen', '/visitas');
-        $request->session()->put('accion', 'inicio');
-        $valor_inicial = $request->input('id', '');
+        $valor_inicial = $this->idDeLaPeticion($request);
+        $accionInicial = $this->accionInicial($request, $valor_inicial);
         $captador = $this->captadorPorDefecto();
 
-        return view('layouts.visitas', compact('valor_inicial', 'captador'));
+        return view('layouts.visitas', compact('valor_inicial', 'accionInicial', 'captador'));
     }
 
     /**
@@ -267,7 +269,10 @@ class visitasController extends Controller {
      */
     public function fkVisitas(Request $request) {
         $request->session()->put('ruta_origen', '/clave_ajena/visitas');
-        return view('layouts.fk_visitas');
+        $valor_inicial = $this->idDeLaPeticion($request);
+        $accionInicial = $this->accionInicial($request, $valor_inicial);
+        $captador = $this->captadorPorDefecto();
+        return view('layouts.fk_visitas', compact('valor_inicial', 'accionInicial', 'captador'));
     }
 
     /**

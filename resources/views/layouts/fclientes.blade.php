@@ -202,7 +202,7 @@
     </div>
 
     <!-- Formulario de fclientes -->
-    <form method="POST" class="" id="form-fclientes" data-entidad="fclientes" onsubmit="guardarForm()">
+    <form method="POST" action="/{{ $accionInicial ?? 'insertar' }}_en_fclientes" id="form-fclientes" data-entidad="fclientes" onsubmit="guardarForm()">
         {{ csrf_field() }}
 
         <!-- =====================================================================
@@ -446,11 +446,12 @@
                                     <th style="width:70px; text-align:right;">Dietas</th>
                                     <th>Contacto / Observaciones</th>
                                     <th style="width:80px; text-align:center;">Estado</th>
+                                    <th style="width:44px;"></th>
                                 </tr>
                             </thead>
                             <tbody id="tbody-fc-acciones">
                                 <tr>
-                                    <td colspan="9" class="text-center text-muted" style="padding:15px;">
+                                    <td colspan="10" class="text-center text-muted" style="padding:15px;">
                                         Sin acciones comerciales registradas para este lead.
                                     </td>
                                 </tr>
@@ -1022,6 +1023,24 @@
     $(document).ready(function () {
         sessionStorage.entidad = 'fclientes';
 
+        // Alta o modificación lo decide el servidor (AbrirFichaPorId), no lo que quedó de otra pantalla
+        sessionStorage.accion = @json($accionInicial ?? 'insertar');
+
+        // Futuro cliente pedido por su código (p. ej. al volver de una de sus visitas)
+        var idInicial = @json($valor_inicial ?? '');
+        if (idInicial) {
+            obtenerUnRegistro(idInicial, 'fclientes');
+        }
+
+        // Abrir una visita del lead en la ventana de Visitas; su "Volver" regresa a este lead
+        $(document).on('click', '.btn-abrir-visita', function () {
+            var idFcli = $.trim($('#id').val());
+            if (idFcli && idFcli !== '.') {
+                sessionStorage.volver_visitas = '/fclientes?id=' + encodeURIComponent(idFcli);
+            }
+            window.location.assign('/clave_ajena/visitas?id=' + encodeURIComponent($(this).data('id')));
+        });
+
         // 1. Monkey-patch protector de escribirDatos para asegurar trigger 'registro:cargado'
         if (typeof window.escribirDatos === 'function' && !window._escribirDatosPatchFC) {
             var originalEscribirDatos = window.escribirDatos;
@@ -1521,7 +1540,7 @@
         });
 
         if (filtradas.length === 0) {
-            $tbody.html('<tr><td colspan="9" class="text-center text-muted" style="padding:15px;">Sin acciones registradas con el filtro seleccionado.</td></tr>');
+            $tbody.html('<tr><td colspan="10" class="text-center text-muted" style="padding:15px;">Sin acciones registradas con el filtro seleccionado.</td></tr>');
             return;
         }
 
@@ -1547,6 +1566,10 @@
                 '<td class="text-end">' + (a.dietas || '0') + '</td>' +
                 '<td>' + obsDisplay + '</td>' +
                 '<td class="text-center">' + badge + '</td>' +
+                '<td class="text-center">' + (a.id
+                    ? '<button type="button" class="btn btn-sm btn-outline-secondary btn-abrir-visita" data-id="' + $('<div>').text(a.id).html() + '" title="Abrir esta visita">' +
+                      '<i class="bi bi-box-arrow-up-right"></i></button>'
+                    : '') + '</td>' +
                 '</tr>';
             $tbody.append(html);
         });

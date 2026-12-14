@@ -66,7 +66,7 @@
 
 - [x] **Step 1:** Data provider → FAIL. **Step 2:** conversión + ajustes. **Step 3:** Tests → PASS.
 - [ ] **Step 4:** Chromium (hecho: carga sin errores, pestañas, búsqueda y selección de vendedor) + validación del usuario. Commit + push.
-- Hallazgo: ninguna pantalla abre ya esta ventana (la tabla de acciones de Futuros Clientes no enlaza a la visita y `tabla_fc_vis` de datagrids.js no existe) y la ventana no lee `registro_clave_ajena`, así que no cargaría la visita. Pendiente de decisión del usuario.
+- Decidido por el usuario (2026-12-14): se mantiene la ventana y se abre desde las acciones de Futuros Clientes (botón por visita; "Volver" regresa al lead). Para ello: `?id=` en `/clave_ajena/visitas`, `/visitas` y `/fclientes`, alta/modificación decidida en el servidor (`Concerns/AbrirFichaPorId`) y "Nuevo" sin la consulta. Arregla además que un lead nuevo se enviaba a `POST /fclientes` (ruta inexistente).
 
 ### Task 4: Inicio, menú CRM, login, ejercicio y páginas de error/legales
 

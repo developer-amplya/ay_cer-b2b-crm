@@ -34,7 +34,8 @@ $(document).ready(function () {
         sessionStorage.removeItem('registro_activo');
         sessionStorage.removeItem('id_registro_activo');
         sessionStorage.removeItem('registro_clave_ajena');
-        location.reload(true);
+        // sin la consulta: con ?id= se volvería a cargar la misma ficha
+        window.location.assign(window.location.pathname);
     });
 
     ////////////////////////////////////////////////////////////////////////////

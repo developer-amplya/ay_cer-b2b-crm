@@ -169,7 +169,7 @@
     </div>
 
     <!-- Formulario de visitas -->
-    <form method="POST" id="form-visitas" data-entidad="visitas" onsubmit="guardarForm()">
+    <form method="POST" action="/{{ $accionInicial ?? 'insertar' }}_en_visitas" id="form-visitas" data-entidad="visitas" onsubmit="guardarForm()">
         {{ csrf_field() }}
 
         <!-- Barra de herramientas superior -->
@@ -195,7 +195,7 @@
             </button>
 
             <!-- Volver -->
-            <a class="btn btn-custom btn-custom-blue btn-volver">
+            <a href="#" class="btn btn-custom btn-custom-blue btn-volver-visitas" title="Volver a donde estabas">
                 <i class="bi bi-arrow-left"></i> <u>V</u>olver
             </a>
         </div>
@@ -326,8 +326,8 @@
                         <div class="col-sm-6 gs-field">
                             <label for="VD_DENO"><span class="asterisco" style="color:#ef4444;">*</span> Comercial / Consultor Asignado:</label>
                             <div class="gs-fk-group">
-                                <input type="text" id="VI_VD" name="VI_VD" class="form-control gs-fk-code" value="{{ old('VI_VD') }}" readonly="readonly" required="required">
-                                <input type="text" id="VD_DENO" name="VD_DENO" class="form-control gs-fk-deno" value="{{ old('VD_DENO') }}" readonly="readonly" placeholder="Elige el comercial...">
+                                <input type="text" id="VI_VD" name="VI_VD" class="form-control gs-fk-code" value="{{ old('VI_VD', $captador['VI_VD'] ?? '') }}" readonly="readonly" required="required">
+                                <input type="text" id="VD_DENO" name="VD_DENO" class="form-control gs-fk-deno" value="{{ old('VD_DENO', $captador['VD_DENO'] ?? '') }}" readonly="readonly" placeholder="Elige el comercial...">
                                 <button type="button" class="in-form-btn buscar-clave-ajena" data-bs-toggle="modal" data-bs-target="#formulario-busqueda" data-bs-backdrop="static" data-bs-keyboard="false" data-entidad="vendedores" data-campos-mostrar="id,VD_DENO,VD_TEL" data-campos-cabecera="Código, Comercial, Teléfono" title="Buscar vendedor">
                                     <i class="bi bi-search"></i>
                                 </button>
@@ -438,7 +438,7 @@
                 <i class="bi bi-floppy"></i> <u>G</u>uardar
             </button>
 
-            <a class="btn btn-custom btn-custom-blue btn-volver">
+            <a href="#" class="btn btn-custom btn-custom-blue btn-volver-visitas" title="Volver a donde estabas">
                 <i class="bi bi-arrow-left"></i> <u>V</u>olver
             </a>
         </div>
@@ -494,30 +494,10 @@
     }
 
     $(document).ready(function () {
-        var rutas_origen = [];
-        try {
-            rutas_origen = JSON.parse(sessionStorage.rutas_origen || '[]');
-        } catch (e) { rutas_origen = []; }
-
-        var ruta_actual = window.location.href;
-        var ruta_anterior = rutas_origen[rutas_origen.length - 1];
-        if (ruta_actual !== ruta_anterior) {
-            rutas_origen.push(ruta_actual);
-            sessionStorage.rutas_origen = JSON.stringify(rutas_origen);
-        }
-
         sessionStorage.entidad = 'visitas';
 
-        if (typeof sessionStorage.accion === 'undefined') {
-            sessionStorage.accion = 'insertar';
-        }
-
-        <?php
-        if (session()->get('accion')) {
-            echo 'sessionStorage.accion = "' . session()->get('accion') . '";';
-            session()->forget('accion');
-        }
-        ?>
+        // Alta o modificación lo decide el servidor (AbrirFichaPorId), no lo que quedó de otra pantalla
+        sessionStorage.accion = @json($accionInicial ?? 'insertar');
 
         if (sessionStorage.registro_activo && sessionStorage.origen === 'visitas') {
             var datos = JSON.parse(sessionStorage.registro_activo);
@@ -527,6 +507,27 @@
         }
 
         $('#form-visitas').attr('action', '/' + sessionStorage.accion + '_en_visitas');
+
+        // Visita pedida por su código (p. ej. desde las acciones de un futuro cliente)
+        var idInicial = @json($valor_inicial ?? '');
+        if (idInicial) {
+            obtenerUnRegistro(idInicial, 'visitas');
+        }
+
+        // Volver: al futuro cliente desde el que se abrió la visita (aunque se haya grabado
+        // entretanto); si no se abrió desde uno, a la página anterior
+        $('.btn-volver-visitas').on('click', function (e) {
+            e.preventDefault();
+            var volver = sessionStorage.volver_visitas || '';
+            if (volver.charAt(0) === '/' && volver.charAt(1) !== '/') {
+                sessionStorage.removeItem('volver_visitas');
+                window.location.assign(volver);
+            } else if (window.history.length > 1) {
+                window.history.back();
+            } else {
+                window.location.assign('/visitas');
+            }
+        });
 
         if (sessionStorage.accion === 'actualizar') {
             var idOld = "{{ old('id') }}";
