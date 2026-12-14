@@ -94,13 +94,16 @@ class AbrirFichaPorIdTest extends TestCase
             ->assertSee("sessionStorage.volver_visitas = '/fclientes?id='", false);
     }
 
-    public function test_la_ventana_de_visitas_vuelve_al_lead(): void
+    public function test_la_ventana_de_visitas_es_la_misma_pantalla_de_visitas_y_vuelve_al_lead(): void
     {
         $this->login();
 
         $this->get('/clave_ajena/visitas')->assertOk()
-            ->assertSee('btn-volver-visitas', false)
+            ->assertSee('id="btn-vi-listados"', false)          // la pantalla completa de Visitas
+            ->assertSee('class="btn btn-custom btn-custom-blue btn-volver-visitas"', false)
             ->assertSee('sessionStorage.volver_visitas', false)
             ->assertDontSee('btn-volver"', false); // el Volver genérico de scripts.js no sabe volver al lead
+        $this->get('/visitas')->assertOk()
+            ->assertDontSee('class="btn btn-custom btn-custom-blue btn-volver-visitas"', false); // desde el menú no hay a dónde volver
     }
 }

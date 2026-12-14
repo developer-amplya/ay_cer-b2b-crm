@@ -231,7 +231,9 @@ class visitasController extends Controller {
                 // ws-web no devuelve el registro: se mantiene lo que se envió (con su id)
                 return redirect(session()->get('ruta_origen'))->withInput();
             }
-            return redirect(session()->get('ruta_origen'))->withInput($this->formatearRespuestaVisitas($res));
+            // el registro de gsBase no trae CL_DENO: se conserva el nombre del destinatario elegido
+            return redirect(session()->get('ruta_origen'))
+                ->withInput($this->formatearRespuestaVisitas($res) + ['CL_DENO' => (string) $request->input('CL_DENO', '')]);
         }
 
         $request->session()->put('accion', 'actualizar');
@@ -268,11 +270,13 @@ class visitasController extends Controller {
      * Vista popup para selección foránea.
      */
     public function fkVisitas(Request $request) {
+        // La misma pantalla de Visitas, con "Volver" a la ficha desde la que se abrió
         $request->session()->put('ruta_origen', '/clave_ajena/visitas');
         $valor_inicial = $this->idDeLaPeticion($request);
         $accionInicial = $this->accionInicial($request, $valor_inicial);
         $captador = $this->captadorPorDefecto();
-        return view('layouts.fk_visitas', compact('valor_inicial', 'accionInicial', 'captador'));
+        $volverAFicha = true;
+        return view('layouts.visitas', compact('valor_inicial', 'accionInicial', 'captador', 'volverAFicha'));
     }
 
     /**

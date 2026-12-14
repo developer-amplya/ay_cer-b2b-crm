@@ -12,6 +12,7 @@
  *   vendedores        (opcional) {código: VD_DENO} para a_select de la tabla vendedores
  *   error_insert      (opcional) texto de error con el que responde a_insert|ws-web
  *   respuesta_insert  (opcional) objeto que devuelve a_insert|ws-web (p. ej. {"code": "1", "msg_error": ...})
+ *   respuesta_update  (opcional) objeto que devuelve a_update|ws-web
  *   selects           (opcional) {tabla: respuesta} para a_select|ws-web de otras tablas
  *   log_peticiones    (opcional) fichero donde se anota cada orden recibida (una por línea)
  *
@@ -70,6 +71,9 @@ $responder = function (string $comando) use ($escenario, $puerto, $sep): string 
     }
     if ($orden === 'a_insert|ws-web' && isset($escenario['respuesta_insert'])) {
         return json_encode($escenario['respuesta_insert']) . $sep;   // respuesta sin error de separador
+    }
+    if ($orden === 'a_update|ws-web' && isset($escenario['respuesta_update'])) {
+        return json_encode($escenario['respuesta_update']) . $sep;
     }
     return "{$sep}Orden desconocida en el gsBase falso: {$orden}";
 };

@@ -135,4 +135,34 @@ class VisitasVendedorTest extends TestCase
         $this->get('/visitas')->assertOk()->assertDontSee('btn-vi-duplicar', false);
         $this->post('/visitas/duplicar/00001')->assertNotFound();
     }
+
+    /** gsBase devuelve el registro grabado sin CL_DENO: el nombre del destinatario elegido no se pierde. */
+    public function test_al_actualizar_se_conserva_el_nombre_del_destinatario(): void
+    {
+        $this->arrancarGsbaseFalso([
+            'ejercicios' => self::UN_EJERCICIO, 'cod_vendedor' => '01',
+            'respuesta_update' => ['code' => '0', 'msg_error' => '', 'id' => '00001', '0' => '00001', 'VI_CCL' => '00001', 'VI_TIPC' => 'C', 'VI_NOMC' => 'ITALICA GRANITO'],
+        ]);
+        $this->loginGsbase();
+        $this->get('/visitas');
+
+        $this->post('/actualizar_en_visitas', [
+            'id' => '00001', 'VI_FEC' => '11/12/2026', 'VI_HORA' => '10:00', 'VI_TPAC' => '00', 'VI_EST' => 'P', 'VI_VD' => '01',
+            'VI_TIPC' => 'C', 'VI_CCL' => '00001', 'CL_DENO' => 'ITALICA GRANITO PRIVATE LIMITED',
+        ])->assertRedirect('/visitas')->assertSessionMissing('error');
+
+        $this->get('/visitas')->assertSee('value="ITALICA GRANITO PRIVATE LIMITED"', false);
+    }
+
+    /** Al cargar una visita, el nombre sale de VI_NOMC (cliente) o de la ficha del lead (gsBase da en VI_NOMC el cliente con ese código). */
+    public function test_al_cargar_una_visita_se_escribe_el_nombre_del_destinatario(): void
+    {
+        $this->arrancarGsbaseFalso(['ejercicios' => self::UN_EJERCICIO, 'cod_vendedor' => '01']);
+        $this->loginGsbase();
+
+        $this->get('/visitas')->assertOk()
+            ->assertSee('function escribirNombreDestinatario(registro)', false)
+            ->assertSee("'/obtener_registro/fclientes/'", false)
+            ->assertSee('registro.VI_NOMC', false);
+    }
 }

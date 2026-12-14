@@ -254,6 +254,12 @@
             <a class="btn btn-custom ayuda-formulario" target="_blank" href="/ayuda#line7_2" title="Ayuda del formulario">
                 <i class="bi bi-question-circle"></i> Ayuda
             </a>
+            @if (!empty($volverAFicha))
+            <!-- Volver a la ficha desde la que se abrió la visita (p. ej. un futuro cliente) -->
+            <a href="#" class="btn btn-custom btn-custom-blue btn-volver-visitas" title="Volver a donde estabas">
+                <i class="bi bi-arrow-left"></i> <u>V</u>olver
+            </a>
+            @endif
         </div>
 
         @include('errors.bs5.errors')
@@ -710,6 +716,12 @@
             <a class="btn btn-custom ayuda-formulario" target="_blank" href="/ayuda#line7_2" title="Ayuda del formulario">
                 <i class="bi bi-question-circle"></i> Ayuda
             </a>
+            @if (!empty($volverAFicha))
+            <!-- Volver a la ficha desde la que se abrió la visita (p. ej. un futuro cliente) -->
+            <a href="#" class="btn btn-custom btn-custom-blue btn-volver-visitas" title="Volver a donde estabas">
+                <i class="bi bi-arrow-left"></i> <u>V</u>olver
+            </a>
+            @endif
         </div>
 
     </form>
@@ -1523,6 +1535,21 @@
             obtenerUnRegistro(idInicial, 'visitas');
         }
 
+        // Volver: a la ficha desde la que se abrió la visita (aunque se haya grabado
+        // entretanto); si no consta, a la página anterior
+        $('.btn-volver-visitas').on('click', function (e) {
+            e.preventDefault();
+            var volver = sessionStorage.volver_visitas || '';
+            if (volver.charAt(0) === '/' && volver.charAt(1) !== '/') {
+                sessionStorage.removeItem('volver_visitas');
+                window.location.assign(volver);
+            } else if (window.history.length > 1) {
+                window.history.back();
+            } else {
+                window.location.assign('/visitas');
+            }
+        });
+
         cambiarTipoEntidadVisita($('#VI_TIPC').val());
         actualizarCabeceraActiva();
 
@@ -1583,9 +1610,35 @@
         }
     });
 
+    /**
+     * El registro de la visita no trae CL_DENO. Para un cliente, el nombre viene en VI_NOMC;
+     * para un lead (VI_TIPC = 'F') se lee de su ficha, porque gsBase pone en VI_NOMC el
+     * nombre del cliente que tiene ese mismo código.
+     */
+    function escribirNombreDestinatario(registro) {
+        var ccl = $.trim(registro.VI_CCL || '');
+        if (registro.CL_DENO || !ccl) {
+            return;
+        }
+        if ((registro.VI_TIPC || 'C') !== 'F') {
+            $('#CL_DENO').val(registro.VI_NOMC || '');
+            return;
+        }
+        $('#CL_DENO').val('');
+        $.post('/obtener_registro/fclientes/' + encodeURIComponent(ccl), {
+            _token: $('meta[name="csrf-token"]').attr('content')
+        }, function (data) {
+            if (data && data.registro && $.trim($('#VI_CCL').val()) === ccl) {
+                $('#CL_DENO').val(data.registro.FC_DENO || '');
+                actualizarCabeceraActiva();
+            }
+        });
+    }
+
     // Evento disparado tras cargar un registro desde functions.js
     $(document).on('registro:cargado', function (event, registro, entidad) {
         if (entidad !== 'visitas' || !registro) return;
+        escribirNombreDestinatario(registro);
         actualizarCabeceraActiva();
         cambiarTipoEntidadVisita(registro.VI_TIPC || $('#VI_TIPC').val());
 
