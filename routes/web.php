@@ -73,7 +73,7 @@ Route::middleware(['auth', 'check.role:admin', 'check.ejercicio'])->group(functi
     Route::post('/actualizar_en_visitas', [visitasController::class, 'actualizarVisitas']);
     Route::get('/borrar_en_visitas/{id}', [visitasController::class, 'borrarVisitas']);
     Route::get('/clave_ajena/visitas', [visitasController::class, 'fkVisitas']);
-    Route::post('/visitas/duplicar/{id}', [visitasController::class, 'duplicarVisita']);
+    // Duplicar (visitasController::duplicarVisita) queda fuera de esta versión
     Route::get('/visitas/ical/{id}', [visitasController::class, 'descargarIcal']);
     Route::post('/visitas/listado', [visitasController::class, 'generarListadoVisitas']);
     Route::post('/visitas/facturas_cliente/{cdcl}', [visitasController::class, 'buscarFacturasCliente']);

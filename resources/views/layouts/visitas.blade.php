@@ -220,11 +220,6 @@
                 <i class="bi bi-card-list"></i> <u>L</u>istados
             </button>
 
-            <!-- B8: Duplicar (a_DUPLICA) -->
-            <button type="button" id="btn-vi-duplicar" class="btn btn-custom btn-custom-blue" title="Duplicar la visita actual">
-                <i class="bi bi-copy"></i> <u>D</u>uplicar
-            </button>
-
             <!-- B9: Mensajería (a_msjp) -->
             <button type="button" id="btn-vi-mensajeria" class="btn btn-custom btn-custom-blue" data-bs-toggle="modal" data-bs-target="#modal-mensajeria-vi" title="Enviar a Mensajería Programada">
                 <i class="bi bi-envelope"></i> Mensajería
@@ -1554,28 +1549,6 @@
                 // (ver README: recuperar módulos desde la etiqueta base-ay-obras-nuvol).
                 alert('La ficha de clientes aún no está disponible aquí.\nCliente: ' + ccl);
             }
-        });
-
-        // Botón B8: Duplicar Visita
-        $('#btn-vi-duplicar').on('click', function () {
-            var idVi = $.trim($('#id').val());
-            if (!idVi || idVi === '.') {
-                alert('Primero elige o guarda una visita para poder duplicarla.');
-                return;
-            }
-            if (!confirm('¿Duplicamos esta visita con un código nuevo?')) return;
-            $.post('/visitas/duplicar/' + idVi, {
-                _token: $('meta[name="csrf-token"]').attr('content')
-            }, function (res) {
-                if (res && res.ok) {
-                    alert(res.msg);
-                    window.location.href = '/visitas?id=' + encodeURIComponent(res.id);
-                } else {
-                    alert('No se ha podido duplicar: ' + (res.msg || 'error desconocido'));
-                }
-            }).fail(function () {
-                alert('No hemos podido hablar con el servidor para duplicar la visita. Prueba otra vez.');
-            });
         });
 
         // Botón B14: Descargar iCal

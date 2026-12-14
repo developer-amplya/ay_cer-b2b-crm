@@ -125,4 +125,14 @@ class VisitasVendedorTest extends TestCase
           ->assertSessionHas('message', 'Visita / Acción Comercial registrada satisfactoriamente!!')   // el texto de gsBase
           ->assertSessionHas('accion', 'insertar');   // sin id no se puede pasar a modificar ese registro
     }
+
+    /** Duplicar queda fuera de esta versión, también en Visitas. */
+    public function test_visitas_no_tiene_duplicar(): void
+    {
+        $this->arrancarGsbaseFalso(['ejercicios' => self::UN_EJERCICIO, 'cod_vendedor' => '01']);
+        $this->loginGsbase();
+
+        $this->get('/visitas')->assertOk()->assertDontSee('btn-vi-duplicar', false);
+        $this->post('/visitas/duplicar/00001')->assertNotFound();
+    }
 }
