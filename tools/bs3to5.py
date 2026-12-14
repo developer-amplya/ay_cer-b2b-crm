@@ -18,6 +18,7 @@ GLYPH = {
     'download-alt': 'download', 'upload': 'upload', 'time': 'clock', 'warning-sign': 'exclamation-triangle',
     'align-justify': 'justify', 'check': 'check-square', 'cloud-upload': 'cloud-upload', 'globe': 'globe',
     'ok-sign': 'check-circle-fill', 'record': 'record-circle', 'transfer': 'arrow-left-right',
+    'road': 'car-front', 'step-backward': 'arrow-left', 'tag': 'tag',
 }
 TOKENS = {
     'form-group': 'mb-3', 'control-label': 'form-label', 'input-group-addon': 'input-group-text',

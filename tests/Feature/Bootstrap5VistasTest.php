@@ -21,6 +21,7 @@ class Bootstrap5VistasTest extends TestCase
         return [
             'Visitas' => ['/visitas'],
             'Futuros Clientes' => ['/fclientes'],
+            'Selección de Visitas' => ['/clave_ajena/visitas'],
         ];
     }
 

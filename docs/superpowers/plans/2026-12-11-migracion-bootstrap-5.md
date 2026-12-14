@@ -64,7 +64,9 @@
 
 **Files:** Modify `resources/views/layouts/fk_visitas.blade.php` (547 líneas). Test: `/clave_ajena/visitas` al data provider.
 
-- [ ] **Step 1:** Data provider → FAIL. **Step 2:** conversión + ajustes. **Step 3:** Tests → PASS. **Step 4:** Chromium + validación del usuario (abrir desde Visitas/Futuros Clientes y seleccionar). Commit + push.
+- [x] **Step 1:** Data provider → FAIL. **Step 2:** conversión + ajustes. **Step 3:** Tests → PASS.
+- [ ] **Step 4:** Chromium (hecho: carga sin errores, pestañas, búsqueda y selección de vendedor) + validación del usuario. Commit + push.
+- Hallazgo: ninguna pantalla abre ya esta ventana (la tabla de acciones de Futuros Clientes no enlaza a la visita y `tabla_fc_vis` de datagrids.js no existe) y la ventana no lee `registro_clave_ajena`, así que no cargaría la visita. Pendiente de decisión del usuario.
 
 ### Task 4: Inicio, menú CRM, login, ejercicio y páginas de error/legales
 
