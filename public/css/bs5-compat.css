@@ -289,3 +289,9 @@ label { margin-bottom: 3px; }                       /* BS5 quita el margen infer
 /* Tarjeta de login / ejercicio / errores (tarea 4): el <select> de BS5 es .form-select */
 .auth-card .form-select { width: 100% !important; height: 42px; }
 .auth-card a.btn-auth-submit { display: flex; align-items: center; justify-content: center; gap: 6px; }
+
+/* Aviso legal y política de cookies */
+.legal-page { max-width: 820px; margin: 28px auto 40px; background: #fff; border: 1px solid #e7e5e4; border-radius: 10px; padding: 28px 32px; font-size: 14px; line-height: 1.6; color: #44403c; }
+.legal-page h2 { font-size: 22px; font-weight: 700; margin-bottom: 14px; color: #1c1917; }
+.legal-page h3 { font-size: 15.5px; font-weight: 700; margin: 22px 0 8px; color: #9a3412; }
+.legal-page ul { padding-left: 20px; }
