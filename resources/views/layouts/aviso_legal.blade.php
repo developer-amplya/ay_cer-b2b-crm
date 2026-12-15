@@ -1,8 +1,8 @@
 @extends('layouts.marco_bs5')
 
 @section('content')
-{{-- Datos de la empresa: tabla parametros de gsBase (P_CIF, P_DOM, P_CDP, P_POB, P_MAIL, P_WEB).
-     PENDIENTE: datos de inscripción en el Registro Mercantil, que gsBase no tiene. --}}
+{{-- Datos de la empresa: tabla parametros de gsBase (P_CIF, P_DOM, P_CDP, P_POB, P_MAIL, P_WEB);
+     el Registro Mercantil lo facilitó el usuario (2026-12-15). --}}
 <div class="container legal-page">
     <h2>Aviso legal</h2>
 
@@ -12,6 +12,7 @@
     <ul>
         <li><strong>Tile Peak, S.L.</strong></li>
         <li>CIF: B42721449</li>
+        <li>Inscrita en el Registro Mercantil de Castellón, tomo 1830, folio 128, hoja CS-43765, inscripción 1.ª</li>
         <li>Calle Juan Pablo II, 6, 2º E · 12003 Castellón de la Plana</li>
         <li>Correo: <a href="mailto:info@tilepeak.com">info@tilepeak.com</a></li>
         <li>Web: <a href="https://www.tilepeak.com" target="_blank" rel="noopener">www.tilepeak.com</a></li>

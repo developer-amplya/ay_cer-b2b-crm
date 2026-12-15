@@ -20,6 +20,7 @@ class TextosLegalesTest extends TestCase
             ->assertSee('Calle Juan Pablo II, 6, 2º E')
             ->assertSee('12003 Castellón de la Plana')
             ->assertSee('info@tilepeak.com')
+            ->assertSee('Inscrita en el Registro Mercantil de Castellón, tomo 1830, folio 128, hoja CS-43765, inscripción 1.ª')
             ->getContent();
 
         foreach (self::RESTOS as $resto) {
