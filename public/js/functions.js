@@ -209,7 +209,7 @@ window.BusquedaEngine = {
             var colId = this.campos[j] ? this.campos[j].trim() : '';
             var colNombre = this.cabeceras[j] ? this.cabeceras[j].trim() : colId;
             html += '<th class="sort" data-sort="' + colId + '" title="Clic para ordenar por ' + colNombre + '" style="cursor: pointer; user-select: none;">'
-                + colNombre + ' <span class="sort-icon glyphicon glyphicon-sort" style="font-size: 11px; opacity: 0.55; margin-left: 5px;"></span></th>';
+                + colNombre + ' <span class="sort-icon bi bi-arrow-down-up" style="font-size: 11px; opacity: 0.55; margin-left: 5px;"></span></th>';
         }
         html += '</tr>';
         $('thead.list-header').html(html);
@@ -254,7 +254,7 @@ window.BusquedaEngine = {
         }
 
         if (total === 0) {
-            tbodyHtml = '<tr><td colspan="' + Math.max(1, campos.length) + '" class="text-center text-muted" style="padding: 35px 20px; font-size: 13.5px;"><i class="glyphicon glyphicon-info-sign" style="font-size:18px; display:block; margin-bottom:8px; color:#94a3b8;"></i>No se han encontrado registros coincidentes con los criterios de búsqueda.</td></tr>';
+            tbodyHtml = '<tr><td colspan="' + Math.max(1, campos.length) + '" class="text-center text-muted" style="padding: 35px 20px; font-size: 13.5px;"><i class="bi bi-info-circle" style="font-size:18px; display:block; margin-bottom:8px; color:#94a3b8;"></i>No se han encontrado registros coincidentes con los criterios de búsqueda.</td></tr>';
         }
 
         $('tbody.list').html(tbodyHtml);
@@ -391,12 +391,12 @@ window.BusquedaEngine = {
             var $th = $(this);
             var $icon = $th.find('.sort-icon');
             if ($th.data('sort') === col) {
-                $icon.removeClass('glyphicon-sort glyphicon-sort-by-attributes glyphicon-sort-by-attributes-alt')
-                     .addClass(asc ? 'glyphicon-sort-by-attributes' : 'glyphicon-sort-by-attributes-alt')
+                $icon.removeClass('bi-arrow-down-up bi-sort-up bi-sort-down')
+                     .addClass(asc ? 'bi-sort-up' : 'bi-sort-down')
                      .css({ opacity: 1, color: '#facc15' });
             } else {
-                $icon.removeClass('glyphicon-sort-by-attributes glyphicon-sort-by-attributes-alt')
-                     .addClass('glyphicon-sort')
+                $icon.removeClass('bi-sort-up bi-sort-down')
+                     .addClass('bi-arrow-down-up')
                      .css({ opacity: 0.5, color: '' });
             }
         });
@@ -886,7 +886,7 @@ function crearListaSencilla(registros, argumentos) {
             //var valorCampo = !eval(campo) ? '' : eval(campo);
             lista += '<td class="' + campos_a_mostrar[j] + '"> ' + eval(campo) + '</td>';
         }
-        lista += '<td><button class="in-form-btn" data-id="' + registros[i].id + '"><i class="glyphicon glyphicon-eye-open ver"></i></button></td>';
+        lista += '<td><button class="in-form-btn" data-id="' + registros[i].id + '"><i class="bi bi-eye ver"></i></button></td>';
         lista += '</tr>';
     }
 
@@ -2276,11 +2276,11 @@ function comp_importe_cobro() {
     if (tt_facturas !== 0) {
         if (imp_cobro === "") {
             res = false;
-            $('#alert_cobros').html("No coincide el importe del documento con la suma de cobros, revise.<button type=\"button\" class=\"close\" data-dismiss=\"alert\" aria-hidden=\"true\">&times;</button>").addClass('alert-danger');
+            $('#alert_cobros').html("No coincide el importe del documento con la suma de cobros, revise.<button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"alert\" aria-label=\"Cerrar\"></button>").addClass('alert-danger');
         } else {
             if ((parseFloat(imp_cobro)) < tt_facturas) {
                 res = false;
-                $('#alert_cobros').html("No coincide el importe del documento con la suma de cobros, revise.<button type=\"button\" class=\"close\" data-dismiss=\"alert\" aria-hidden=\"true\">&times;</button>").addClass('alert-danger');
+                $('#alert_cobros').html("No coincide el importe del documento con la suma de cobros, revise.<button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"alert\" aria-label=\"Cerrar\"></button>").addClass('alert-danger');
             }
         }
     }
@@ -2566,11 +2566,11 @@ function comp_importe_pago() {
     if (tt_facturas !== 0) {
         if (imp_pago === "") {
             res = false;
-            $('#alert_pagos').html("No coincide el importe del documento con la suma de pagos, revise.<button type=\"button\" class=\"close\" data-dismiss=\"alert\" aria-hidden=\"true\">&times;</button>").addClass('alert-danger');
+            $('#alert_pagos').html("No coincide el importe del documento con la suma de pagos, revise.<button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"alert\" aria-label=\"Cerrar\"></button>").addClass('alert-danger');
         } else {
             if ((parseFloat(imp_pago)) < tt_facturas) {
                 res = false;
-                $('#alert_pagos').html("No coincide el importe del documento con la suma de pagos, revise.<button type=\"button\" class=\"close\" data-dismiss=\"alert\" aria-hidden=\"true\">&times;</button>").addClass('alert-danger');
+                $('#alert_pagos').html("No coincide el importe del documento con la suma de pagos, revise.<button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"alert\" aria-label=\"Cerrar\"></button>").addClass('alert-danger');
             }
         }
     }

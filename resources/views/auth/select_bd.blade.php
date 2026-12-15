@@ -1,4 +1,4 @@
-@extends('layouts.marco_bs5')
+@extends('layouts.marco')
 
 @section('content')
 <div class="auth-wrapper">
@@ -15,10 +15,10 @@
             {{ csrf_field() }}
 
             <!-- Este include muestra los errores de validación a nivel de servidor -->
-            @include('errors.bs5.errors')
+            @include('errors.errors')
 
             <!-- Aquí se mostrarán los mensajes flash -->
-            @include('errors.bs5.errors-and-messages')
+            @include('errors.errors-and-messages')
 
             <div class="auth-meta-row">
                 <span>Gestora</span>

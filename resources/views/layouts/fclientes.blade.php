@@ -1,8 +1,8 @@
-@extends('layouts.marco_bs5')
+@extends('layouts.marco')
 
 @section('content')
-@include('layouts.bs5.menu')
-@include('layouts.bs5.crm_menu')
+@include('layouts.menu')
+@include('layouts.crm_menu')
 
 <style>
     /* Adaptación visual fiel a fclientes.json (ay_obras_dev_11 / gsPgs) */
@@ -261,8 +261,8 @@
                 </a>
             </div>
 
-            @include('errors.bs5.errors')
-            @include('errors.bs5.errors-and-messages')
+            @include('errors.errors')
+            @include('errors.errors-and-messages')
 
             <!-- =================================================================
                  PESTAÑA 1: LEAD (PN11 en fclientes.json)
@@ -1011,7 +1011,7 @@
     </div>
 </div>
 
-@include('layouts.bs5.formulario_busqueda')
+@include('layouts.formulario_busqueda')
 
 <!-- SCRIPT DE INTERACCIÓN Y SINCRONIZACIÓN -->
 <script>

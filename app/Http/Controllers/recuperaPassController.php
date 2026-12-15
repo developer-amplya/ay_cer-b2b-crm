@@ -39,8 +39,7 @@ class recuperaPassController extends Controller {
 
         $gestora = $request->company;
         $usuario = $request->email;
-        $respuesta = $request->respuesta;
-        
+
         if ("$gestora" == "") {			
 			$message = 'No se está enviando la gestora.';
 			$request->session()->flash('error', $message);
@@ -53,12 +52,7 @@ class recuperaPassController extends Controller {
             return redirect(session()->get('ruta_origen', '/recupera_pass'));
         }
         
-        if (("$respuesta" == "") || ($respuesta != 9)){			
-			$message = 'Respuesta incorrecta.';
-			$request->session()->flash('error', $message);       
-            return redirect(session()->get('ruta_origen', '/recupera_pass'));
-        }
-        
+
               
         //Llamada a gsBase
         $datos = array('user' => $usuario, 'gestora' => $gestora);

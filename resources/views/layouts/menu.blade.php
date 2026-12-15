@@ -1,70 +1,64 @@
+{{-- Menú superior en Bootstrap 5 (sustituirá a layouts/menu al terminar la migración) --}}
 <div class="unified-topbar">
     <div class="container">
-        <nav class="navbar navbar-default unified-navbar">
+        <nav class="navbar navbar-expand-md navbar-light navbar-default unified-navbar">
             <div class="container-fluid">
 
-                <div class="navbar-header">
-                    <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#main-menu" aria-expanded="false">
-                        <span class="sr-only">Toggle navigation</span>
-                        <span class="icon-bar"></span>
-                        <span class="icon-bar"></span>
-                        <span class="icon-bar"></span>
-                    </button>
-                    <a class="navbar-brand unified-brand" href="{{ url('/inicio') }}" title="Ir a Inicio">
-                        <img src="{{ asset('images/logo-tilepeak.png') }}" alt="Tile Peak">
-                    </a>
-                </div>
+                <a class="navbar-brand unified-brand" href="{{ url('/inicio') }}" title="Ir a Inicio">
+                    <img src="{{ asset('images/logo-tilepeak.png') }}" alt="Tile Peak">
+                </a>
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#main-menu" aria-controls="main-menu" aria-expanded="false" aria-label="Mostrar menú">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
 
-                <!-- Collect the nav links, forms, and other content for toggling -->
                 <div class="collapse navbar-collapse" id="main-menu">
-                    <ul class="nav navbar-nav navbar-left">
+                    <ul class="navbar-nav navbar-left me-auto">
                         @if (!in_array('crm',auth()->user()->accesos))
-                            <li><a href="crm">CRM</a></li>
+                            <li class="nav-item"><a class="nav-link" href="crm">CRM</a></li>
                         @endif
                     </ul>
 
-                    <ul class="nav navbar-nav navbar-right unified-nav-right">
-                        <li>
-                            <a class="enlace-tooltip nav-icon-only" href="{{ url('/mapa_web') }}" target="_blank" data-toggle="tooltip" data-placement="bottom" title="Mapa Web (nueva ventana)">
-                                <span class="glyphicon glyphicon-equalizer"></span><span class="visible-xs-inline"> Mapa Web</span>
+                    <ul class="navbar-nav unified-nav-right align-items-md-center">
+                        <li class="nav-item">
+                            <a class="nav-link enlace-tooltip nav-icon-only" href="{{ url('/mapa_web') }}" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Mapa Web (nueva ventana)">
+                                <i class="bi bi-sliders"></i><span class="d-inline d-md-none"> Mapa Web</span>
                             </a>
                         </li>
-                        <li>
-                            <a class="enlace-tooltip nav-icon-only" href="{{ url('/ayuda') }}" target="_blank" data-toggle="tooltip" data-placement="bottom" title="Ayuda (nueva ventana)">
-                                <span class="glyphicon glyphicon-info-sign"></span><span class="visible-xs-inline"> Ayuda</span>
+                        <li class="nav-item">
+                            <a class="nav-link enlace-tooltip nav-icon-only" href="{{ url('/ayuda') }}" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Ayuda (nueva ventana)">
+                                <i class="bi bi-info-circle"></i><span class="d-inline d-md-none"> Ayuda</span>
                             </a>
                         </li>
-                        <li>
+                        <li class="nav-item">
                             @if (count(Auth::user()->lista_ejercicios) > 1)
-                                <a class="enlace-tooltip nav-badge-pill" href="{{ url('/cambio_bd') }}" data-toggle="tooltip" data-placement="bottom" title="Cambiar ejercicio ({{ strtoupper(Auth::user()->gestora) }})">
-                                    <span class="glyphicon glyphicon-list-alt"></span>
+                                <a class="nav-link enlace-tooltip nav-badge-pill" href="{{ url('/cambio_bd') }}" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Cambiar ejercicio ({{ strtoupper(Auth::user()->gestora) }})">
+                                    <i class="bi bi-card-list"></i>
                                     <span>{{ !empty(Auth::user()->gestora) ? strtoupper(Auth::user()->gestora).' · ' : '' }}{{ strtoupper(Auth::user()->ejercicio) }}</span>
                                 </a>
                             @else
-                                <a class="nav-badge-pill" href="#">
-                                    <span class="glyphicon glyphicon-briefcase"></span>
+                                <a class="nav-link nav-badge-pill" href="#">
+                                    <i class="bi bi-briefcase"></i>
                                     <span>{{ !empty(Auth::user()->gestora) ? strtoupper(Auth::user()->gestora).' · ' : '' }}{{ strtoupper(Auth::user()->ejercicio) }}</span>
                                 </a>
                             @endif
                         </li>
-                        <li>
-                            <a class="nav-user-pill" href="#">
-                                <span class="glyphicon glyphicon-user"></span>
+                        <li class="nav-item">
+                            <a class="nav-link nav-user-pill" href="#">
+                                <i class="bi bi-person"></i>
                                 <span>{{ Auth::user()->nombre }}</span>
                             </a>
                         </li>
-                        <li>
-                            <a class="nav-logout-btn" href="{{ url('/logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();" title="Cerrar sesión">
-                                <span class="glyphicon glyphicon-log-out"></span> <span>Salir</span>
+                        <li class="nav-item">
+                            <a class="nav-link nav-logout-btn" href="{{ url('/logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();" title="Cerrar sesión">
+                                <i class="bi bi-box-arrow-right"></i> <span>Salir</span>
                             </a>
                         </li>
-
-                        <form id="logout-form" action="{{ url('/logout') }}" method="POST" style="display: none;">
-                            {{ csrf_field() }}
-                        </form>
                     </ul>
-                </div><!-- /.navbar-collapse -->
-            </div><!-- /.container-fluid -->
+                    <form id="logout-form" action="{{ url('/logout') }}" method="POST" style="display: none;">
+                        {{ csrf_field() }}
+                    </form>
+                </div>
+            </div>
         </nav>
     </div>
 </div>

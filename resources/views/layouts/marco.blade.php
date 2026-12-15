@@ -1,3 +1,4 @@
+{{-- Layout único del CRM (Bootstrap 5). Todo se sirve desde public/vendor: sin CDN ni fuentes de terceros. --}}
 <!DOCTYPE html>
 <html lang="es">
     <head>
@@ -9,21 +10,18 @@
 
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <!-- Tipografía moderna Inter -->
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-        <!-- CSS And JavaScript -->
-        <link rel="stylesheet" type="text/css" href="{{asset('css/bootstrap.min.css')}}"/>
+        <!-- Tipografía Inter, Bootstrap 5.3 y Bootstrap Icons -->
+        <link rel="stylesheet" href="{{asset('vendor/inter/inter.css')}}"/>
+        <link rel="stylesheet" href="{{asset('vendor/bootstrap-5.3.3/css/bootstrap.min.css')}}"/>
+        <link rel="stylesheet" href="{{asset('vendor/bootstrap-icons-1.11.3/bootstrap-icons.min.css')}}"/>
         <link rel="stylesheet" type="text/css" href="{{asset('css/jquery.dataTables.min.css')}}"/><!-- CSS de los Datatables -->
         <link rel="stylesheet" type="text/css" href="{{asset('css/bootstrap-datepicker.css')}}"/><!-- CSS de los Datepickers -->
-        <link rel="stylesheet" type="text/css" href="{{asset('css/custom.css')}}?v=2.4"/>
+        <link rel="stylesheet" type="text/css" href="{{asset('css/custom.css')}}?v=3.0"/>
 
         <link rel="shortcut icon" href="{{asset('images/favicon.ico')}}?v=tilepeak" type="image/x-icon">
 
         <script src="{{asset('js/jquery-3.1.1.min.js')}}"></script>
-        <script src="{{asset('js/bootstrap.min.js')}}"></script>
+        <script src="{{asset('vendor/bootstrap-5.3.3/js/bootstrap.bundle.min.js')}}"></script>
         <script src="{{asset('js/functions.js')}}"></script>
         <script src="{{asset('js/jquery.dataTables.min.js')}}"></script>
         <script src="{{asset('js/datatables_sum.js')}}"></script>
@@ -47,10 +45,10 @@
                         @if(Auth::check())
                             <div class="header-session-badges">
                                 @if(!empty(Auth::user()->gestora))
-                                    <span class="session-pill"><i class="glyphicon glyphicon-briefcase"></i> {{ strtoupper(Auth::user()->gestora) }}</span>
+                                    <span class="session-pill"><i class="bi bi-briefcase"></i> {{ strtoupper(Auth::user()->gestora) }}</span>
                                 @endif
                                 @if(!empty(Auth::user()->ejercicio))
-                                    <span class="session-pill session-pill-accent"><i class="glyphicon glyphicon-calendar"></i> {{ strtoupper(Auth::user()->ejercicio) }}</span>
+                                    <span class="session-pill session-pill-accent"><i class="bi bi-calendar3"></i> {{ strtoupper(Auth::user()->ejercicio) }}</span>
                                 @endif
                             </div>
                         @endif

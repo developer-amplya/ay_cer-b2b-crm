@@ -3,7 +3,7 @@
         <div class="box-tools">
             <p class="alert alert-success alert-dismissible">
                 {!! session()->pull('message') !!}
-                <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </p>
         </div>
     </div>
@@ -12,7 +12,7 @@
         <div class="box-tools">
             <p class="alert alert-warning alert-dismissible">
                 {!! session()->pull('warning') !!}
-                <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </p>
         </div>
     </div>
@@ -21,7 +21,7 @@
         <div class="box-tools">
             <p class="alert alert-danger alert-dismissible">
                 {!! session()->pull('error') !!}
-                <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </p>
         </div>
     </div>

@@ -181,7 +181,7 @@ $(document).ready(function () {
                         $(this).find('td:last').html(
                             '<input type="hidden" id="FC_VISITA_' + idVisita + '" name="FC_VISITA_' + idVisita + '" class="form-control" value="' + idVisita + '">' +
                             '<button type="button" onclick="funcion_crea_clave_ajena(this,' + idVisita + ')" aria-labelledby="FC_VISITA_' + idVisita + '" class="in-form-btn crear-clave-ajena" title="Abre el formulario correspondiente (cambio de ventana)" data-entidad="visitas" data-formulario="form-fclientes" data-clave-ajena="FC_VISITA_' + idVisita + '">' +
-                            '<i class="glyphicon glyphicon-plus-sign"></i></button>'
+                            '<i class="bi bi-plus-circle"></i></button>'
                         );
                     }
                 }

@@ -96,10 +96,10 @@ Test: `/inicio`, `/crm`, `/login` (sin sesión), `/aviso_legal`, `/politica_cook
 - Create: `public/vendor/bootstrap-5.3.3/` y `public/vendor/bootstrap-icons-1.11.3/` (sin CDN). Delete: `public/css/bootstrap.min.css`, `public/js/bootstrap.min.js` (BS3) y el puente de Glyphicons de `bs5-compat`.
 - Test: `Bootstrap5VistasTest` — todas las rutas; `assertDontSee('cdn.jsdelivr.net')`.
 
-- [ ] **Step 1:** Test sin CDN y sin `bs5-compat` → FAIL.
-- [ ] **Step 2:** Corregir el JS compartido y `custom.css`; renombrar layouts; Bootstrap en local; borrar BS3 y el puente.
+- [x] **Step 1:** Test sin CDN y sin `bs5-compat` → FAIL.
+- [x] **Step 2:** Corregir el JS compartido y `custom.css`; renombrar layouts; Bootstrap en local; borrar BS3 y el puente. (También: Inter en local en vez de Google Fonts; `/recupera_pass` a BS5 con Altcha en lugar de la suma «2 + 7»; borradas `fk_fclientes`, `error_sesion` y `error_conexion_gsBase`, sin uso. Ayuda y Mapa web no usan el layout: cargan su propio `css/bootstrap.css` + `js/bootstrap.min.js`, que se quedan hasta la Task 5.)
 - [x] **Step 3:** Tests → PASS; suite completa → PASS.
-- [ ] **Step 4:** Chromium en todas las pantallas (Review Focus 1–5, incluido imprimir/PDF/Excel).
+- [x] **Step 4:** Chromium en todas las pantallas (Review Focus 1–5, incluido imprimir/PDF/Excel): sin peticiones a terceros, sin 404 ni errores JS; tooltips, pestañas, modales, alertas, búsqueda, orden de columnas y listado OK. Excel falla por un fallo previo (abajo). Al desplegar: `php artisan view:clear`.
 - [ ] **Step 5:** Validación del usuario de todo el CRM. Merge a `main` + push.
 
 ## Pendiente en gsBase (lado del usuario)
@@ -108,6 +108,10 @@ Test: `/inicio`, `/crm`, `/login` (sin sesión), `/aviso_legal`, `/politica_cook
 - Subida de documentos de Futuros Clientes: decidir cómo se genera el ID en `dfclientes` (el primero se grabó con id `0`); `a_insert` responde "Visita guardada" también para documentos; falta enviar `DU_NM`.
 
 ## Fallos previos encontrados (no se arreglan sin aprobación)
+
+- Toda descarga de fichero da 500: `app/Http/Middleware/cacheControl.php` llama a `$response->header()`, que no existe en `BinaryFileResponse` (desde el primer commit). Afecta a Exportar Excel (`/exportar_excel_paso_2`), la plantilla xlsx de Futuros Clientes y `/ver_documento`. Arreglo: `$response->headers->set(...)`.
+- `Auth::routes()` deja públicas `/register` (crea usuarios en MySQL) y `/password/reset` (laravel/ui), que este CRM no usa (el acceso es contra gsBase).
+- Recuperar contraseña: el correo enlaza a `/new-password/{token}`, ruta que no existe; además pide a la gestora de Amplya (`ConexGsbaseAmplya`) y el asunto dice «ay_crm».
 
 - El datepicker no se inicializa en Visitas: `public/js/calendarios.js` busca `.calendario input` y la clase está en el propio `<input>` (también en BS3).
 - Error de consola `progressElem is not defined` al cargar Visitas (también en BS3).

@@ -22,7 +22,7 @@ $(document).ready(function () {
     });
 
     /* Inicializar los tooltip para toda la web *******************************/
-    $('[data-toggle="tooltip"]').tooltip();
+    $('[data-bs-toggle="tooltip"]').tooltip();
 
     //El menú contextual debe ocultarse cuando se hace click sobre él
     $('.enlace-tooltip').on('click', function (e) {
@@ -408,11 +408,11 @@ $(document).ready(function () {
     });
 
     $('.collapse').on('shown.bs.collapse', function (e) {
-        $('.collapse').not(this).removeClass('in');
+        $('.collapse').not(this).removeClass('show');
     });
 
-    $('[data-toggle=collapse]').click(function (e) {
-        $('[data-toggle=collapse]').parent('li').removeClass('active');
+    $('[data-bs-toggle=collapse]').click(function (e) {
+        $('[data-bs-toggle=collapse]').parent('li').removeClass('active');
         $(this).parent('li').toggleClass('active');
     });
 
@@ -463,11 +463,11 @@ $(document).ready(function () {
             //estar creando 'divs' para cada formulario. NOTA: solo funcionará de momento en alb-venta
             else {
                 ////console.log((('No es posible imprimir, no hay un cliente asociado al documento');
-                $('#alert_albventa').html("No es posible imprimir, no hay un cliente asociado al documento. <button type=\"button\" class=\"close\" data-dismiss=\"alert\" aria-hidden=\"true\">&times;</button>").addClass('alert-danger');
+                $('#alert_albventa').html("No es posible imprimir, no hay un cliente asociado al documento. <button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"alert\" aria-label=\"Cerrar\"></button>").addClass('alert-danger');
             }
         } else {
             ////console.log((('No es posible imprimir, debe cargar un documento en el formulario');
-            $('#alert_albventa').html("No es posible imprimir, debe cargar un documento en el formulario. <button type=\"button\" class=\"close\" data-dismiss=\"alert\" aria-hidden=\"true\">&times;</button>").addClass('alert-danger');
+            $('#alert_albventa').html("No es posible imprimir, debe cargar un documento en el formulario. <button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"alert\" aria-label=\"Cerrar\"></button>").addClass('alert-danger');
         }
 
     });
@@ -492,18 +492,18 @@ $(document).ready(function () {
                     window.location.assign("email/" + datos);
                 } else {
                     ////console.log((('No es posible realizar el envío del documento, el cliente no dispone de dirección de correo electrónica');
-                    $('#alert_albventa').html("No es posible realizar el envío del documento, el cliente no dispone de dirección de correo electrónica. <button type=\"button\" class=\"close\" data-dismiss=\"alert\" aria-hidden=\"true\">&times;</button>").addClass('alert-danger');
+                    $('#alert_albventa').html("No es posible realizar el envío del documento, el cliente no dispone de dirección de correo electrónica. <button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"alert\" aria-label=\"Cerrar\"></button>").addClass('alert-danger');
                 }
             }
             //Los errores deberían de controlarse en el controlador para poder llamar a la función flash() sin necesidad de
             //estar creando 'divs' para cada formulario. NOTA: solo funcionará de momento en alb-venta
             else {
                 ////console.log((('No es posible realizar el envío del documento por email, no hay un cliente asociado al documento');
-                $('#alert_albventa').html("No es posible realizar el envío del documento por email, no hay un cliente asociado al documento. <button type=\"button\" class=\"close\" data-dismiss=\"alert\" aria-hidden=\"true\">&times;</button>").addClass('alert-danger');
+                $('#alert_albventa').html("No es posible realizar el envío del documento por email, no hay un cliente asociado al documento. <button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"alert\" aria-label=\"Cerrar\"></button>").addClass('alert-danger');
             }
         } else {
             ////console.log((('No es posible realizar el envío por email, debe cargar un documento en el formulario');
-            $('#alert_albventa').html("No es posible realizar el envío por email, debe cargar un documento en el formulario. <button type=\"button\" class=\"close\" data-dismiss=\"alert\" aria-hidden=\"true\">&times;</button>").addClass('alert-danger');
+            $('#alert_albventa').html("No es posible realizar el envío por email, debe cargar un documento en el formulario. <button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"alert\" aria-label=\"Cerrar\"></button>").addClass('alert-danger');
         }
 
     });
@@ -548,7 +548,7 @@ $(document).ready(function () {
             ////console.log((("No es posible abrir la ventana modal dado que no es posible facturar");
         } else {
             ////console.log((("Abrimos la ventana modal para facturar el albarán");
-            $("#facturase-albventa").modal();
+            $("#facturase-albventa").modal('show');
             $("#id_alb").attr('value', id);
         }
 
@@ -587,10 +587,10 @@ $(document).ready(function () {
                     var tipo = typeof (data.registro);
                     if (tipo === 'object') {
                         var av_fra = data.registro['AV_FRA'];
-                        $('#alert_albventa').html("Factura generada satisfactoriamente: " + av_fra + "<button type=\"button\" class=\"close\" data-dismiss=\"alert\" aria-hidden=\"true\">&times;</button>").addClass('alert-success');
+                        $('#alert_albventa').html("Factura generada satisfactoriamente: " + av_fra + "<button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"alert\" aria-label=\"Cerrar\"></button>").addClass('alert-success');
                         escribirDatos(data.registro, 'alb-venta');
                     } else {
-                        $('#alert_albventa').html("Hubo un problema al generar la factura.Inténtelo otra vez.<button type=\"button\" class=\"close\" data-dismiss=\"alert\" aria-hidden=\"true\">&times;</button>").addClass('alert-danger');
+                        $('#alert_albventa').html("Hubo un problema al generar la factura.Inténtelo otra vez.<button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"alert\" aria-label=\"Cerrar\"></button>").addClass('alert-danger');
                     }
 
                 }, error: function (textStatus, errorThrown) {
@@ -698,7 +698,7 @@ $(document).ready(function () {
             ////console.log((("No es posible abrir la ventana modal dado que no es posible facturar");
         } else {
             ////console.log((("Abrimos la ventana modal para facturar el albarán");
-            $("#facturasr-albcompra").modal();
+            $("#facturasr-albcompra").modal('show');
             $("#id_alb").attr('value', id);
         }
 
@@ -738,10 +738,10 @@ $(document).ready(function () {
                     var tipo = typeof (data.registro);
                     if (tipo === 'object') {
                         var ac_fra = data.registro['AC_FRA'];
-                        $('#alert_albcompra').html("Factura generada satisfactoriamente:" + ac_fra + "<button type=\"button\" class=\"close\" data-dismiss=\"alert\" aria-hidden=\"true\">&times;</button>").addClass('alert-success');
+                        $('#alert_albcompra').html("Factura generada satisfactoriamente:" + ac_fra + "<button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"alert\" aria-label=\"Cerrar\"></button>").addClass('alert-success');
                         escribirDatos(data.registro, 'alb-compra');
                     } else {
-                        $('#alert_albcompra').html("Hubo un problema al generar la factura.Inténtelo otra vez.<button type=\"button\" class=\"close\" data-dismiss=\"alert\" aria-hidden=\"true\">&times;</button>").addClass('alert-danger');
+                        $('#alert_albcompra').html("Hubo un problema al generar la factura.Inténtelo otra vez.<button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"alert\" aria-label=\"Cerrar\"></button>").addClass('alert-danger');
                     }
 
                 }, error: function (textStatus, errorThrown) {
@@ -776,10 +776,10 @@ $(document).ready(function () {
                     ////console.log((("TIPO: " + typeof (data.registro));
                     var tipo = typeof (data.registro);
                     if (tipo === 'object') {
-                        $('#alert_pedidoscl').html("Albarán de venta generado satisfactoriamente.<button type=\"button\" class=\"close\" data-dismiss=\"alert\" aria-hidden=\"true\">&times;</button>").addClass('alert-success');
+                        $('#alert_pedidoscl').html("Albarán de venta generado satisfactoriamente.<button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"alert\" aria-label=\"Cerrar\"></button>").addClass('alert-success');
                         escribirDatos(data.registro, 'pedidos_cl');
                     } else {
-                        $('#alert_pedidoscl').html("Hubo un problema al generar el albarán de venta.Inténtelo otra vez.<button type=\"button\" class=\"close\" data-dismiss=\"alert\" aria-hidden=\"true\">&times;</button>").addClass('alert-danger');
+                        $('#alert_pedidoscl').html("Hubo un problema al generar el albarán de venta.Inténtelo otra vez.<button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"alert\" aria-label=\"Cerrar\"></button>").addClass('alert-danger');
                     }
 
                 }, error: function (textStatus, errorThrown) {
@@ -788,7 +788,7 @@ $(document).ready(function () {
             });
 
         } else if ((id !== "") && (estado === 'S')) {
-            $('#alert_pedidoscl').html("El pedido ya está servido.<button type=\"button\" class=\"close\" data-dismiss=\"alert\" aria-hidden=\"true\">&times;</button>").addClass('alert-danger');
+            $('#alert_pedidoscl').html("El pedido ya está servido.<button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"alert\" aria-label=\"Cerrar\"></button>").addClass('alert-danger');
         }
     });
 
@@ -801,11 +801,11 @@ $(document).ready(function () {
         var estado = $('#PP_EST').val();
         if ((id !== "") && (estado !== 'S')) {
             ////console.log((("Abrimos la ventana modal para recepcionar el pedido");
-            $("#albcompra-pedidospr").modal();
+            $("#albcompra-pedidospr").modal('show');
             $("#id_ped").attr('value', id);
         } else if ((id !== "") && (estado === 'S')) {
             ////console.log((("No es posible abrir la ventana modal dado que no es posible recepcionar");
-            $('#alert_pedidospr').html("No es posible recepcionar. El pedido ya se ha recibido.<button type=\"button\" class=\"close\" data-dismiss=\"alert\" aria-hidden=\"true\">&times;</button>").addClass('alert-danger');
+            $('#alert_pedidospr').html("No es posible recepcionar. El pedido ya se ha recibido.<button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"alert\" aria-label=\"Cerrar\"></button>").addClass('alert-danger');
         }
 
     });
@@ -835,10 +835,10 @@ $(document).ready(function () {
                     ////console.log((("TIPO: " + typeof (data.registro));
                     var tipo = typeof (data.registro);
                     if (tipo === 'object') {
-                        $('#alert_pedidospr').html("Albarán de compra generado satisfactoriamente.<button type=\"button\" class=\"close\" data-dismiss=\"alert\" aria-hidden=\"true\">&times;</button>").addClass('alert-success');
+                        $('#alert_pedidospr').html("Albarán de compra generado satisfactoriamente.<button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"alert\" aria-label=\"Cerrar\"></button>").addClass('alert-success');
                         escribirDatos(data.registro, 'pedidos_pr');
                     } else {
-                        $('#alert_pedidospr').html("Hubo un problema al generar el albarán de compra.Inténtelo otra vez.<button type=\"button\" class=\"close\" data-dismiss=\"alert\" aria-hidden=\"true\">&times;</button>").addClass('alert-danger');
+                        $('#alert_pedidospr').html("Hubo un problema al generar el albarán de compra.Inténtelo otra vez.<button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"alert\" aria-label=\"Cerrar\"></button>").addClass('alert-danger');
                     }
 
                 }, error: function (textStatus, errorThrown) {
@@ -912,10 +912,10 @@ $(document).ready(function () {
                     ////console.log((("TIPO: " + typeof (data.registro));
                     var tipo = typeof (data.registro);
                     if (tipo === 'object') {
-                        $('#alert_presupuestos').html("Pedido de cliente generado satisfactoriamente.<button type=\"button\" class=\"close\" data-dismiss=\"alert\" aria-hidden=\"true\">&times;</button>").addClass('alert-success');
+                        $('#alert_presupuestos').html("Pedido de cliente generado satisfactoriamente.<button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"alert\" aria-label=\"Cerrar\"></button>").addClass('alert-success');
                         escribirDatos(data.registro, 'pedidos_cl');
                     } else {
-                        $('#alert_presupuestos').html("Hubo un problema al generar el pedido de cliente.Inténtelo otra vez.<button type=\"button\" class=\"close\" data-dismiss=\"alert\" aria-hidden=\"true\">&times;</button>").addClass('alert-danger');
+                        $('#alert_presupuestos').html("Hubo un problema al generar el pedido de cliente.Inténtelo otra vez.<button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"alert\" aria-label=\"Cerrar\"></button>").addClass('alert-danger');
                     }
 
                 }, error: function (textStatus, errorThrown) {
@@ -924,7 +924,7 @@ $(document).ready(function () {
             });
 
         } else if ((id !== "") && (estado === 'S')) {
-            $('#alert_presupuestos').html("El presupuesto ya ha sido aceptado.<button type=\"button\" class=\"close\" data-dismiss=\"alert\" aria-hidden=\"true\">&times;</button>").addClass('alert-danger');
+            $('#alert_presupuestos').html("El presupuesto ya ha sido aceptado.<button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"alert\" aria-label=\"Cerrar\"></button>").addClass('alert-danger');
         }
     });
 
@@ -940,7 +940,7 @@ $(document).ready(function () {
             ////console.log((("No es posible abrir la ventana modal dado que no es posible exportar XML");
             alert("¡Atecion!, No es posible exportar el fichero, debe cargar un registro en el formulario");
         } else {
-            $("#exportar-sepa-xml").modal();
+            $("#exportar-sepa-xml").modal('show');
             $("#id_transferencia").attr('value', id);
         }
 
@@ -980,7 +980,7 @@ $(document).ready(function () {
                         descargarArchivo(generarTexto(xt_xml), 'Remesa_' + id + '.xml');
 
                     } else {
-                        $('#alert_transferencias').html("Hubo un problema al exportar el fichero.Inténtelo otra vez.<button type=\"button\" class=\"close\" data-dismiss=\"alert\" aria-hidden=\"true\">&times;</button>").addClass('alert-danger');
+                        $('#alert_transferencias').html("Hubo un problema al exportar el fichero.Inténtelo otra vez.<button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"alert\" aria-label=\"Cerrar\"></button>").addClass('alert-danger');
                     }
 
                 }, error: function (textStatus, errorThrown) {
@@ -1130,7 +1130,7 @@ $(document).ready(function () {
         if (datos !== "") {
             descargarArchivo(generarTexto(datos), 'archivo.txt');
         } else {
-            $('#alert_conexcontable').html("No hay datos para realizar la exportación.<button type=\"button\" class=\"close\" data-dismiss=\"alert\" aria-hidden=\"true\">&times;</button>").addClass('alert-danger');
+            $('#alert_conexcontable').html("No hay datos para realizar la exportación.<button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"alert\" aria-label=\"Cerrar\"></button>").addClass('alert-danger');
         }
     });
 

@@ -5,55 +5,50 @@
     <div class="auth-card">
         <div class="auth-card-header">
             <div class="auth-card-icon">
-                <i class="glyphicon glyphicon-envelope"></i>
+                <i class="bi bi-envelope"></i>
             </div>
-            <h3 class="auth-card-title">Recuperar Contraseña</h3>
-            <p class="auth-card-subtitle">Introduce la gestora y tu nombre de usuario</p>
+            <h3 class="auth-card-title">Recuperar contraseña</h3>
+            <p class="auth-card-subtitle">Escribe la gestora y tu usuario y te enviaremos un correo</p>
         </div>
 
-        <form class="form-horizontal" role="form" method="POST" action="{{ url('/envia_pass') }}">
-            <!-- Este include muestra los errores de validación a nivel de servidor -->
-            @include('errors.errors')
+        <form role="form" method="POST" action="{{ url('/envia_pass') }}">
+            {{ csrf_field() }}
 
+            <!-- Los errores de validación salen bajo cada campo (invalid-feedback) -->
             <!-- Aquí se mostrarán los mensajes flash -->
             @include('errors.errors-and-messages')
 
-            {{ csrf_field() }}
-
-            <div class="form-group{{ $errors->has('company') ? ' has-error' : '' }}">
-                <label for="company">Gestora</label>
-                <input id="company" type="text" class="form-control" name="company" placeholder="Gestora" value="{{ old('company') }}" required autofocus>
+            <div class="mb-3">
+                <label for="company" class="form-label">Gestora</label>
+                <input id="company" type="text" class="form-control{{ $errors->has('company') ? ' is-invalid' : '' }}" name="company" placeholder="Por ejemplo, amplya" value="{{ old('company') }}" required autofocus>
                 @if ($errors->has('company'))
-                <span class="help-block">
+                <div class="invalid-feedback">
                     <strong>{{ $errors->first('company') }}</strong>
-                </span>
+                </div>
                 @endif
             </div>
 
-            <div class="form-group{{ $errors->has('email') ? ' has-error' : '' }}">
-                <label for="email">Usuario</label>
-                <input id="email" type="text" class="form-control" name="email" placeholder="Usuario" value="{{ old('email') }}" required>
+            <div class="mb-3">
+                <label for="email" class="form-label">Usuario</label>
+                <input id="email" type="text" class="form-control{{ $errors->has('email') ? ' is-invalid' : '' }}" name="email" placeholder="Tu usuario" value="{{ old('email') }}" required>
                 @if ($errors->has('email'))
-                <span class="help-block">
+                <div class="invalid-feedback">
                     <strong>{{ $errors->first('email') }}</strong>
-                </span>
+                </div>
                 @endif
             </div>
 
-            <div class="form-group">
-                <label for="respuesta">Verificación: ¿Cuál es la suma de 2 + 7?</label>
-                <input id="respuesta" type="text" class="form-control" name="respuesta" placeholder="Escribe el resultado" value="" required>
-            </div>
+            @include('auth.altcha')
 
-            <div class="form-group" style="margin-top: 22px; margin-bottom: 10px;">
+            <div class="mb-3" style="margin-top: 22px;">
                 <button type="submit" class="btn btn-custom btn-custom-blue btn-auth-submit" name="submitBtn">
-                    <i class="glyphicon glyphicon-send"></i> Enviar contraseña
+                    <i class="bi bi-send"></i> Enviar
                 </button>
             </div>
 
-            <div class="text-center">
+            <div class="text-center" style="margin-top: 12px;">
                 <a href="{{ url('/login') }}" style="font-size: 13px; font-weight: 500;">
-                    <i class="glyphicon glyphicon-arrow-left"></i> Volver al acceso
+                    <i class="bi bi-arrow-left"></i> Volver al acceso
                 </a>
             </div>
         </form>

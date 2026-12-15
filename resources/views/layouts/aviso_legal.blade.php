@@ -1,4 +1,4 @@
-@extends('layouts.marco_bs5')
+@extends('layouts.marco')
 
 @section('content')
 {{-- Datos de la empresa: tabla parametros de gsBase (P_CIF, P_DOM, P_CDP, P_POB, P_MAIL, P_WEB);

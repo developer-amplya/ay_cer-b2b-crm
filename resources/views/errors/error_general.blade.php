@@ -1,4 +1,4 @@
-@extends('layouts.marco_bs5')
+@extends('layouts.marco')
 @section('content')
 <div class="auth-wrapper">
     <div class="auth-card text-center">

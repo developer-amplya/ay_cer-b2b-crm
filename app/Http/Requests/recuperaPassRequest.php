@@ -36,7 +36,18 @@ class recuperaPassRequest extends FormRequest
             //
             'company' => 'required',
             'email' => 'required',
-            'respuesta' => 'required'
         ];
+    }
+
+    /**
+     * Antes de pedir nada a gsBase ni mandar el correo, el captcha Altcha tiene que estar resuelto (y sin usar).
+     */
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator) {
+            if (!app(\App\Services\VerificadorAltcha::class)->esValido($this->input('altcha'))) {
+                $validator->errors()->add('altcha', 'Marca la casilla «No soy un robot» antes de enviar.');
+            }
+        });
     }
 }

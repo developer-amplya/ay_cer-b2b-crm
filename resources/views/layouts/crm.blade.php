@@ -1,13 +1,13 @@
-@extends('layouts.marco_bs5')
+@extends('layouts.marco')
 
 @section('content')
-@include('layouts.bs5.menu')
-@include('layouts.bs5.crm_menu')
+@include('layouts.menu')
+@include('layouts.crm_menu')
 
 <div class="container" id="bodyContent">
     @if(session()->has('error') || session()->has('message') || session()->has('warning'))
         <div style="margin-top: 12px;">
-            @include('errors.bs5.errors-and-messages')
+            @include('errors.errors-and-messages')
         </div>
     @endif
 

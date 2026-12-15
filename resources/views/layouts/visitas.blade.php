@@ -1,8 +1,8 @@
-@extends('layouts.marco_bs5')
+@extends('layouts.marco')
 
 @section('content')
-@include('layouts.bs5.menu')
-@include('layouts.bs5.crm_menu')
+@include('layouts.menu')
+@include('layouts.crm_menu')
 
 <style>
     /* Estilos del sistema CRM unificado - Tema Corporativo Ámbar/Naranja */
@@ -262,8 +262,8 @@
             @endif
         </div>
 
-        @include('errors.bs5.errors')
-        @include('errors.bs5.errors-and-messages')
+        @include('errors.errors')
+        @include('errors.errors-and-messages')
 
         <div id="alert_visitas" class="alert" style="display:none;"></div>
 
@@ -1664,6 +1664,6 @@
     });
 </script>
 
-@include('layouts.bs5.formulario_busqueda')
+@include('layouts.formulario_busqueda')
 
 @endsection

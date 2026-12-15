@@ -307,9 +307,9 @@
         <div class="modal-content">
 
             <div class="modal-header">
-                <button type="button" class="close" data-dismiss="modal" title="Cerrar ventana de búsqueda">&times;</button>
+                <button type="button" class="btn-close order-last" data-bs-dismiss="modal" title="Cerrar ventana de búsqueda"></button>
                 <h4 class="modal-title" id="titulo_busqueda">
-                    <i class="glyphicon glyphicon-search" style="color: #fb923c;"></i>
+                    <i class="bi bi-search" style="color: #fb923c;"></i>
                     <span id="txt_titulo_busqueda">Búsqueda de Registros</span>
                     <span id="badge-contador-busqueda" class="badge-total-busqueda" style="display: none;"></span>
                 </h4>
@@ -321,9 +321,9 @@
                     <!-- Barra de herramientas superior -->
                     <div class="busqueda-toolbar">
                         <div class="busqueda-input-wrap">
-                            <i class="glyphicon glyphicon-search search-icon"></i>
+                            <i class="bi bi-search search-icon"></i>
                             <input aria-labelledby="buscador" class="search form-control" placeholder="Término a buscar (código, nombre, texto...)" autocomplete="off" />
-                            <span class="glyphicon glyphicon-remove-circle btn-clear-search" title="Limpiar búsqueda"></span>
+                            <span class="bi bi-x-circle btn-clear-search" title="Limpiar búsqueda"></span>
                             <input type="hidden" id="entidad" value="">
                             <input type="hidden" id="entidad_e" value="">
                         </div>
@@ -340,7 +340,7 @@
                             </label>
 
                             <button type="button" id="add-filter" class="btn btn-custom btn-custom-red" style="float: none; margin: 0; padding: 7px 12px; font-size: 12.5px;">
-                                <i class="glyphicon glyphicon-filter"></i> Añadir filtro
+                                <i class="bi bi-funnel"></i> Añadir filtro
                             </button>
                         </div>
                     </div>
@@ -376,7 +376,7 @@
                             <div id="busqueda-jump-wrap" style="display: none; align-items: center; gap: 4px; font-size: 12px; color: #475569;">
                                 <span>Ir a pág:</span>
                                 <input type="number" id="jump-page-input" min="1" style="width: 52px; height: 28px; text-align: center; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px;">
-                                <button type="button" id="btn-jump-page" class="btn btn-default btn-xs" style="height: 28px; padding: 0 8px;">Ir</button>
+                                <button type="button" id="btn-jump-page" class="btn btn-secondary btn-sm" style="height: 28px; padding: 0 8px;">Ir</button>
                             </div>
                         </div>
                     </div>
@@ -386,10 +386,10 @@
 
             <div class="modal-footer" style="background: #faf8f6; border-top: 1px solid #fed7aa; padding: 10px 20px;">
                 <button type="button" class="btn btn-custom btn-custom-blue" id="exportar-excel" style="margin-left: 8px;">
-                    <i class="glyphicon glyphicon-file"></i> Exportar Excel
+                    <i class="bi bi-file-earmark"></i> Exportar Excel
                 </button>
-                <button type="button" class="btn btn-default" data-dismiss="modal">
-                    <i class="glyphicon glyphicon-remove"></i> Cerrar
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="bi bi-x-lg"></i> Cerrar
                 </button>
             </div>
         </div>
@@ -517,19 +517,19 @@
                 var esCampoFecha = (filter.id === 'FC_FPA' || /fecha/i.test(filter.name));
                 if (esCampoFecha) {
                     $("#filterList").append(`
-                        <div class="form-group">
+                        <div class="mb-3">
                           <label for="filter-${filter.id}">${filter.name}</label>
                           <div class="input-group calendario-filtro">
                             <input type="text" class="form-control filtro-fecha" id="filter-${filter.id}" data-filter-id="${filter.id}" data-filter-name="${filter.name}" placeholder="dd/mm/aaaa" autocomplete="off" value="${filtrosObj[filter.id] || ''}">
-                            <span class="input-group-addon btn-abrir-calendario" style="cursor: pointer;" title="Seleccionar fecha">
-                              <i class="glyphicon glyphicon-calendar"></i>
+                            <span class="input-group-text btn-abrir-calendario" style="cursor: pointer;" title="Seleccionar fecha">
+                              <i class="bi bi-calendar3"></i>
                             </span>
                           </div>
                         </div>
                     `);
                 } else {
                     $("#filterList").append(`
-                        <div class="form-group">
+                        <div class="mb-3">
                           <label for="filter-${filter.id}">${filter.name}</label>
                           <input type="text" class="form-control" id="filter-${filter.id}" data-filter-id="${filter.id}" data-filter-name="${filter.name}" placeholder="Ingresa el valor del filtro" value="${filtrosObj[filter.id] || ''}">
                         </div>
@@ -567,13 +567,13 @@
             modalContent += '<div class="modal-content">';
             modalContent += '<div class="modal-header">';
             modalContent += '<h5 class="modal-title" id="filterModalLabel">Selecciona Filtros</h5>';
-            modalContent += '<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>';
+            modalContent += '<button type="button" class="btn-close order-last" data-bs-dismiss="modal" aria-label="Close"></button>';
             modalContent += '</div>';
             modalContent += '<div class="modal-body">';
             modalContent += '<div id="filterList"></div>';
             modalContent += '</div>';
             modalContent += '<div class="modal-footer">';
-            modalContent += '<button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>';
+            modalContent += '<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>';
             modalContent += '<button type="button" class="btn btn-primary" id="applyFilter">Aplicar</button>';
             modalContent += '</div>';
             modalContent += '</div>';

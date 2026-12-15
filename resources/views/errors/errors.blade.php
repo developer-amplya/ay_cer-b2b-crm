@@ -1,7 +1,7 @@
 @if (count($errors) > 0)
 <!-- Form Error List -->
 <div class="container alert alert-danger">
-    <strong>Por favor, revise los siguientes errores:</strong>
+    <strong>Revisa lo siguiente:</strong>
 
     <br><br>
 
