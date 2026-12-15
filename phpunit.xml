@@ -21,6 +21,9 @@
         <env name="APP_ENV" value="testing"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>
+        <env name="ALTCHA_COSTE" value="1"/>
+        <env name="ALTCHA_CONTADOR_MIN" value="1"/>
+        <env name="ALTCHA_CONTADOR_MAX" value="20"/>
         <env name="CACHE_STORE" value="array"/>
         <env name="DB_DATABASE" value="testing"/>
         <env name="MAIL_MAILER" value="array"/>

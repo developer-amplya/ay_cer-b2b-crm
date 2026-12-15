@@ -34,6 +34,10 @@ use Illuminate\Support\Facades\Route;
  */
 Auth::routes();
 
+// Reto de Altcha para el captcha del login (público, sin sesión; limitado para no servir retos sin fin)
+Route::get('/altcha/reto', fn (\App\Services\VerificadorAltcha $altcha) => response()->json($altcha->reto())
+    ->header('Cache-Control', 'no-store'))->middleware('throttle:60,1');
+
 /**
  * Inicio, selección de ejercicio y recuperación de contraseña
  */

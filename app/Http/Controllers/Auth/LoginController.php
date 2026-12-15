@@ -45,6 +45,23 @@ class LoginController extends Controller
         }*/
     }
 	
+    /**
+     * Antes de llamar a gsBase, el captcha Altcha tiene que estar resuelto (y sin usar).
+     */
+    protected function validateLogin(Request $request)
+    {
+        $request->validate([
+            $this->username() => 'required|string',
+            'password' => 'required|string',
+        ]);
+
+        if (!app(\App\Services\VerificadorAltcha::class)->esValido($request->input('altcha'))) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'altcha' => 'Marca la casilla «No soy un robot» antes de entrar.',
+            ]);
+        }
+    }
+
 	//MC - 20/09/2024 - Redefinimos la función para pasar también el campo que contiene la gestora
 	protected function credentials(Request $request)
     {

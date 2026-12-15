@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use Tests\Support\AltchaResuelto;
 use Tests\TestCase;
 
 class LoginSinGsbaseTest extends TestCase
 {
+    use AltchaResuelto;
+
     /**
      * Antes, con APP_DEBUG=true y gsBase sin responder, GsbaseUserProvider
      * creaba un "Demo User" y dejaba entrar con cualquier contraseña; y si el
@@ -23,6 +26,7 @@ class LoginSinGsbaseTest extends TestCase
             'company'  => 'cualquiera',
             'email'    => 'intruso',
             'password' => 'lo-que-sea',
+            'altcha'   => $this->payloadAltcha(),
         ]);
 
         $respuesta->assertRedirect('/login'); // vuelve al login, sin error 500

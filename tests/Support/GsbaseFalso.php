@@ -10,6 +10,8 @@ use App\Auth\miConexionGsbase;
  */
 trait GsbaseFalso
 {
+    use AltchaResuelto;
+
     /** @var resource|null */
     private $procesoGsbase = null;
 
@@ -66,6 +68,7 @@ trait GsbaseFalso
             'company'  => 'tilepeak',
             'email'    => $usuario,
             'password' => 'x',
+            'altcha'   => $this->payloadAltcha(),
         ]);
     }
 }
