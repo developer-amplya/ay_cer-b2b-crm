@@ -20,7 +20,7 @@
         <link rel="stylesheet" type="text/css" href="{{asset('css/bootstrap-datepicker.css')}}"/><!-- CSS de los Datepickers -->
         <link rel="stylesheet" type="text/css" href="{{asset('css/custom.css')}}?v=2.4"/>
 
-        <link rel="shortcut icon" href="{{asset('images/favicon.ico')}}" type="image/x-icon">
+        <link rel="shortcut icon" href="{{asset('images/favicon.ico')}}?v=tilepeak" type="image/x-icon">
 
         <script src="{{asset('js/jquery-3.1.1.min.js')}}"></script>
         <script src="{{asset('js/bootstrap.min.js')}}"></script>
@@ -40,7 +40,7 @@
                 <div class="brand-bar-inner">
                     <div id="header-left">
                         <a href="{{ Auth::check() ? url('/inicio') : url('/') }}" class="brand-logo-link">
-                            <img src="{{asset('images/logo-1.png')}}" alt="Logo Amplya">
+                            <img src="{{asset('images/logo-tilepeak.png')}}" alt="Tile Peak">
                         </a>
                     </div>
                     <div id="header-right">

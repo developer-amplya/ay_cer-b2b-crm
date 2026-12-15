@@ -17,7 +17,7 @@
 
     <title>ay_cer · CRM Tile Peak | Mapa web</title>
 
-    <link rel="shortcut icon" href="images/favicon.ico" type="image/x-icon">
+    <link rel="shortcut icon" href="images/favicon.ico?v=tilepeak" type="image/x-icon">
 
     <link rel="stylesheet" type="text/css" href="fonts/font-awesome-4.3.0/css/font-awesome.min.css">
     <link rel="stylesheet" type="text/css" href="css/stroke.css">

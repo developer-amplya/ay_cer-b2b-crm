@@ -11,7 +11,7 @@
                         <span class="icon-bar"></span>
                     </button>
                     <a class="navbar-brand unified-brand" href="{{ url('/inicio') }}" title="Ir a Inicio">
-                        <img src="{{ asset('images/logo-1.png') }}" alt="Logo Amplya">
+                        <img src="{{ asset('images/logo-tilepeak.png') }}" alt="Tile Peak">
                     </a>
                 </div>
 

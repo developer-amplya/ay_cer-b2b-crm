@@ -143,4 +143,20 @@ class Bootstrap5VistasTest extends TestCase
         $this->get('/ayuda')->assertSee('<title>ay_cer · CRM Tile Peak | Documentación</title>', false);
         $this->get('/mapa_web')->assertSee('<title>ay_cer · CRM Tile Peak | Mapa web</title>', false);
     }
+
+    /** Marca de Tile Peak arriba a la izquierda y en el favicon; Amplya queda en el pie como desarrollador. */
+    public function test_logotipo_y_favicon_de_tile_peak(): void
+    {
+        $this->get('/login')->assertOk()
+            ->assertSee('images/logo-tilepeak.png', false)
+            ->assertSee('images/favicon.ico?v=tilepeak', false)
+            ->assertDontSee('images/logo-1.png', false)
+            ->assertSee('Amplya, S.L.', false);
+
+        $this->login();
+        $this->get('/inicio')->assertOk()
+            ->assertSee('images/logo-tilepeak.png', false)
+            ->assertDontSee('images/logo-1.png', false);
+        $this->assertFileExists(public_path('images/logo-tilepeak.png'));
+    }
 }

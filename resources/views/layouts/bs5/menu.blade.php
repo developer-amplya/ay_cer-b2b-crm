@@ -5,7 +5,7 @@
             <div class="container-fluid">
 
                 <a class="navbar-brand unified-brand" href="{{ url('/inicio') }}" title="Ir a Inicio">
-                    <img src="{{ asset('images/logo-1.png') }}" alt="Logo Amplya">
+                    <img src="{{ asset('images/logo-tilepeak.png') }}" alt="Tile Peak">
                 </a>
                 <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#main-menu" aria-controls="main-menu" aria-expanded="false" aria-label="Mostrar menú">
                     <span class="navbar-toggler-icon"></span>
