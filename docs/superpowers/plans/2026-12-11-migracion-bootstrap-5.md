@@ -79,6 +79,8 @@ Test: `/inicio`, `/crm`, `/login` (sin sesión), `/aviso_legal`, `/politica_cook
 
 ### Task 5: Ayuda y Mapa Web
 
+> Al hacerla: Ayuda y Mapa web piden la fuente Lato a Google Fonts y las capturas a `aycloud.selfip.net`; dejarlas en local como el resto. Del resaltador de sintaxis (`public/js/syntax-highlighter`) solo se usan `shCore` y 3 brushes.
+>
 > **Decisión del usuario (2026-12-15):** esta tarea se deja para el final, después de la Task 6. Hasta entonces Ayuda y Mapa web siguen en BS3, así que el `marco`/`menu` BS3 y `public/css/bootstrap.min.css` + `public/js/bootstrap.min.js` no se borran en la Task 6: se borran al cerrar esta.
 
 **Files:** Modify `layouts/ayuda.blade.php` (444 líneas, prettyPhoto, Font Awesome 4.3, layout propio), `layouts/mapa_web.blade.php` (111). Test: `/ayuda`, `/mapa_web` al data provider.
@@ -109,8 +111,8 @@ Test: `/inicio`, `/crm`, `/login` (sin sesión), `/aviso_legal`, `/politica_cook
 
 ## Fallos previos encontrados (no se arreglan sin aprobación)
 
-- Toda descarga de fichero da 500: `app/Http/Middleware/cacheControl.php` llama a `$response->header()`, que no existe en `BinaryFileResponse` (desde el primer commit). Afecta a Exportar Excel (`/exportar_excel_paso_2`), la plantilla xlsx de Futuros Clientes y `/ver_documento`. Arreglo: `$response->headers->set(...)`.
-- `Auth::routes()` deja públicas `/register` (crea usuarios en MySQL) y `/password/reset` (laravel/ui), que este CRM no usa (el acceso es contra gsBase).
+- ~~Toda descarga de fichero da 500~~ (arreglado 2026-12-15, commit 6df0a93): `app/Http/Middleware/cacheControl.php` llama a `$response->header()`, que no existe en `BinaryFileResponse` (desde el primer commit). Afecta a Exportar Excel (`/exportar_excel_paso_2`), la plantilla xlsx de Futuros Clientes y `/ver_documento`. Arreglo: `$response->headers->set(...)`.
+- ~~`Auth::routes()` deja públicas~~ (quitadas 2026-12-15, commit 8cda4ec) `/register` (crea usuarios en MySQL) y `/password/reset` (laravel/ui), que este CRM no usa (el acceso es contra gsBase).
 - Recuperar contraseña: el correo enlaza a `/new-password/{token}`, ruta que no existe; además pide a la gestora de Amplya (`ConexGsbaseAmplya`) y el asunto dice «ay_crm».
 
 - El datepicker no se inicializa en Visitas: `public/js/calendarios.js` busca `.calendario input` y la clase está en el propio `<input>` (también en BS3).
