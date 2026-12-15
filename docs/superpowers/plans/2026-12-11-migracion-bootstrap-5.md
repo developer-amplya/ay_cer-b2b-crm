@@ -79,11 +79,15 @@ Test: `/inicio`, `/crm`, `/login` (sin sesión), `/aviso_legal`, `/politica_cook
 
 ### Task 5: Ayuda y Mapa Web
 
+> **Decisión del usuario (2026-12-15):** esta tarea se deja para el final, después de la Task 6. Hasta entonces Ayuda y Mapa web siguen en BS3, así que el `marco`/`menu` BS3 y `public/css/bootstrap.min.css` + `public/js/bootstrap.min.js` no se borran en la Task 6: se borran al cerrar esta.
+
 **Files:** Modify `layouts/ayuda.blade.php` (444 líneas, prettyPhoto, Font Awesome 4.3, layout propio), `layouts/mapa_web.blade.php` (111). Test: `/ayuda`, `/mapa_web` al data provider.
 
 - [ ] **Step 1:** Data provider → FAIL. **Step 2:** cambiar BS3 → BS5 en sus `<head>` propios, Font Awesome → Bootstrap Icons, comprobar prettyPhoto (si falla con BS5, sustituir por el modal de BS5). **Step 3:** Tests → PASS. **Step 4:** Chromium + validación. Commit + push.
 
 ### Task 6: Cierre — un solo layout, JS compartido en BS5, Bootstrap en local
+
+> **Ajuste (2026-12-15):** se hace antes que la Task 5. Todo salvo lo que aún usan Ayuda y Mapa web (layout/menú BS3 y los ficheros de Bootstrap 3), que se borra al terminar la Task 5.
 
 **Files:**
 - Modify: `public/js/scripts.js`, `public/js/functions.js`, `public/js/datagrids.js` (atributos `data-bs-*`, `btn-close`, Bootstrap Icons, `.modal('show')`, lógica `collapse` con `show`)
