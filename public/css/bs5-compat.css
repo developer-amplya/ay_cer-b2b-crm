@@ -285,3 +285,7 @@ label { margin-bottom: 3px; }                       /* BS5 quita el margen infer
 /* 4. bootstrap-datepicker 1.6.4: en BS3 la tabla usaba .table-condensed (padding 5px, 14px); BS5 no la tiene */
 .datepicker table td, .datepicker table th { padding: 5px; font-size: 14px; line-height: 1.42857; }
 .datepicker.dropdown-menu { z-index: 1070; }  /* por encima de la barra superior fija */
+
+/* Tarjeta de login / ejercicio / errores (tarea 4): el <select> de BS5 es .form-select */
+.auth-card .form-select { width: 100% !important; height: 42px; }
+.auth-card a.btn-auth-submit { display: flex; align-items: center; justify-content: center; gap: 6px; }

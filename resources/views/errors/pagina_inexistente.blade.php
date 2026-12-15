@@ -1,24 +1,15 @@
-@extends('layouts.marco')
+@extends('layouts.marco_bs5')
 @section('content')
-<style>
-
-            .title {
-                font-size: 42px;
-                align-content: center;
-            }
-
-            
-</style>
-    <div class="container" id="bodyContent">
-        <div class="tab-content clearfix">
-            <div class="form-group">
-                    <div class="title">La página a la que está intentado acceder no existe.</div>
-                    <!-- volver -->
-                    <a class="btn btn-custom btn-custom-blue" onclick="history.back()">
-                    <i class="glyphicon glyphicon-step-backward"></i> Volver
-                    </a>   
-            </div>
+<div class="auth-wrapper">
+    <div class="auth-card text-center">
+        <div class="auth-card-header">
+            <div class="auth-card-icon"><i class="bi bi-signpost-split"></i></div>
+            <h3 class="auth-card-title">Página no encontrada</h3>
+            <p class="auth-card-subtitle">La página que buscas no existe.</p>
         </div>
+        <a class="btn btn-custom btn-custom-blue btn-auth-submit" href="#" onclick="history.back(); return false;">
+            <i class="bi bi-arrow-left"></i> Volver
+        </a>
     </div>
-            
+</div>
 @endsection

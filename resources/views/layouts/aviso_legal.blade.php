@@ -1,4 +1,4 @@
-@extends('layouts.marco')
+@extends('layouts.marco_bs5')
 
 @section('content')
 <div class="container">

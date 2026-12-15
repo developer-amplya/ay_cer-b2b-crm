@@ -1,24 +1,15 @@
-@extends('layouts.marco')
+@extends('layouts.marco_bs5')
 @section('content')
-<style>
-
-            .title {
-                font-size: 42px;
-                align-content: center;
-            }
-
-            
-</style>
-    <div class="container" id="bodyContent">
-        <div class="tab-content clearfix">
-            <div class="form-group">
-                    <div class="title">Oops, tenemos un pequeño inconveniente con la conexión. <br>Vuelva a intentarlo en unos minutos.</div>
-                    <!-- volver -->
-                    <a class="btn btn-custom btn-custom-blue" onclick="history.back()">
-                    <i class="glyphicon glyphicon-step-backward"></i> Volver
-                    </a>   
-            </div>
+<div class="auth-wrapper">
+    <div class="auth-card text-center">
+        <div class="auth-card-header">
+            <div class="auth-card-icon"><i class="bi bi-plug"></i></div>
+            <h3 class="auth-card-title">Sin conexión con el servidor</h3>
+            <p class="auth-card-subtitle">Ahora mismo no podemos conectar. Vuelve a intentarlo en unos minutos.</p>
         </div>
+        <a class="btn btn-custom btn-custom-blue btn-auth-submit" href="#" onclick="history.back(); return false;">
+            <i class="bi bi-arrow-left"></i> Volver
+        </a>
     </div>
-            
+</div>
 @endsection

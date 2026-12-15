@@ -1,19 +1,19 @@
-@extends('layouts.marco')
+@extends('layouts.marco_bs5')
 
 @section('content')
 
-@include('layouts.menu')
+@include('layouts.bs5.menu')
 
 <div class="container">
     @if(session()->has('error') || session()->has('message') || session()->has('warning'))
         <div style="margin-top: 16px;">
-            @include('errors.errors-and-messages')
+            @include('errors.bs5.errors-and-messages')
         </div>
     @endif
 
     <div class="dashboard-hero">
         <div>
-            <h2>Bienvenido, {{ Auth::user()->nombre }}</h2>
+            <h2>Hola, {{ Auth::user()->nombre }}</h2>
             <p>Gestión comercial y oportunidades: agenda de visitas y cartera de futuros clientes.</p>
         </div>
     </div>
@@ -23,7 +23,7 @@
         <div class="module-card">
             <div>
                 <div class="module-card-head">
-                    <div class="module-card-icon"><i class="glyphicon glyphicon-bullhorn"></i></div>
+                    <div class="module-card-icon"><i class="bi bi-megaphone"></i></div>
                     <h3 class="module-card-title">CRM Comercial</h3>
                 </div>
                 <div class="module-card-links">

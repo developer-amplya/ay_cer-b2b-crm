@@ -13,7 +13,7 @@ return [
     |
     */
 
-    'failed'   => 'Estas credenciales no coinciden con nuestros registros.',
-    'throttle' => 'Demasiados intentos de acceso. Por favor intente nuevamente en :seconds segundos.',
+    'failed'   => 'El usuario o la contraseña no son correctos.',
+    'throttle' => 'Demasiados intentos. Vuelve a probar dentro de :seconds segundos.',
 
 ];

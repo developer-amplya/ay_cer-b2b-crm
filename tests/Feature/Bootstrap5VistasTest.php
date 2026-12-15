@@ -22,14 +22,19 @@ class Bootstrap5VistasTest extends TestCase
             'Visitas' => ['/visitas'],
             'Futuros Clientes' => ['/fclientes'],
             'Selección de Visitas' => ['/clave_ajena/visitas'],
+            'Inicio' => ['/inicio'],
+            'Menú CRM' => ['/crm'],
+            'Aviso legal' => ['/aviso_legal'],
+            'Política de cookies' => ['/politica_cookies'],
+            'Página inexistente (404)' => ['/esta-pagina-no-existe'],
         ];
     }
 
     public static function rutasBs3(): array
     {
         return [
-            'Inicio' => ['/inicio'],
-            'Menú CRM' => ['/crm'],
+            'Ayuda' => ['/ayuda'],
+            'Mapa web' => ['/mapa_web'],
         ];
     }
 
@@ -50,7 +55,9 @@ class Bootstrap5VistasTest extends TestCase
     {
         $this->login();
 
-        $html = $this->get($ruta)->assertOk()
+        $respuesta = $this->get($ruta);
+        $this->assertContains($respuesta->getStatusCode(), [200, 404], "Respuesta inesperada en $ruta");
+        $html = $respuesta
             ->assertSee('bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js', false)
             ->assertSee('bootstrap-icons', false)
             ->getContent();
@@ -67,7 +74,7 @@ class Bootstrap5VistasTest extends TestCase
         $this->login();
 
         $this->get($ruta)->assertOk()
-            ->assertSee('css/bootstrap.min.css', false)
+            ->assertSee('js/bootstrap.min.js', false)
             ->assertDontSee('bootstrap@5.3.3', false);
     }
 
@@ -76,5 +83,55 @@ class Bootstrap5VistasTest extends TestCase
         $this->login();
 
         $this->get('/poc-bs5/on')->assertNotFound();
+    }
+
+    /** Pantallas fuera de la sesión o que no tienen ruta propia (las de error las pinta bootstrap/app.php). */
+    public static function vistasSueltasBs5(): array
+    {
+        return [
+            'Login' => ['auth.login', false],
+            'Error general' => ['errors.error_general', false],
+            'Sesión caducada' => ['errors.error_sesion', false],
+            'Sin conexión con gsBase' => ['errors.error_conexion_gsBase', false],
+            'Elegir ejercicio' => ['auth.select_bd', true],
+        ];
+    }
+
+    #[DataProvider('vistasSueltasBs5')]
+    public function test_vista_suelta_en_bootstrap_5(string $vista, bool $conSesion): void
+    {
+        if ($conSesion) {
+            $this->login();
+            Auth::user()->ejercicio = '';
+            Auth::user()->lista_ejercicios = $_SESSION['ls_ejercicios'];
+        }
+        $this->withViewErrors([]);
+        $html = (string) $this->view($vista);
+
+        $this->assertStringContainsString('bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js', $html);
+        foreach (self::MARCAS_BS3 as $bs3) {
+            $this->assertStringNotContainsString($bs3, $html, "Queda '$bs3' en $vista");
+        }
+    }
+
+    public function test_login_sin_sesion_en_bootstrap_5(): void
+    {
+        $this->get('/login')->assertOk()
+            ->assertSee('bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js', false)
+            ->assertDontSee('form-group', false);
+    }
+
+    public function test_con_varios_ejercicios_se_elige_uno(): void
+    {
+        $this->login();
+        Auth::user()->ejercicio = '';
+        Auth::user()->lista_ejercicios = $_SESSION['ls_ejercicios'];
+
+        $this->get('/inicio')->assertOk()
+            ->assertSee('bootstrap@5.3.3', false)
+            ->assertSee('<select id="ejercicio" name="ejercicio" class="form-select" required="required">', false)
+            ->assertSee('<option value="eja">Ejercicio A</option>', false)
+            ->assertSee('<option value="dmo">Demo</option>', false)
+            ->assertSee('Elige el ejercicio', false);
     }
 }

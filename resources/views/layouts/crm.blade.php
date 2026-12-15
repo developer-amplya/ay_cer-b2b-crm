@@ -1,13 +1,13 @@
-@extends('layouts.marco')
+@extends('layouts.marco_bs5')
 
 @section('content')
-@include('layouts.menu')
-@include('layouts.crm_menu')
+@include('layouts.bs5.menu')
+@include('layouts.bs5.crm_menu')
 
 <div class="container" id="bodyContent">
     @if(session()->has('error') || session()->has('message') || session()->has('warning'))
         <div style="margin-top: 12px;">
-            @include('errors.errors-and-messages')
+            @include('errors.bs5.errors-and-messages')
         </div>
     @endif
 
@@ -24,7 +24,7 @@
         <div class="module-card">
             <div>
                 <div class="module-card-head">
-                    <div class="module-card-icon"><i class="glyphicon glyphicon-calendar"></i></div>
+                    <div class="module-card-icon"><i class="bi bi-calendar3"></i></div>
                     <h3 class="module-card-title">Visitas</h3>
                 </div>
                 <p style="font-size: 13px; color: #57534e; margin-bottom: 14px;">
@@ -32,7 +32,7 @@
                 </p>
                 <div class="module-card-links">
                     <a href="{{ url('/visitas') }}" class="module-chip quick-nav-link" data-mainmenu="crm">
-                        <i class="glyphicon glyphicon-calendar"></i> Abrir Visitas
+                        <i class="bi bi-calendar3"></i> Abrir Visitas
                     </a>
                 </div>
             </div>
@@ -43,7 +43,7 @@
         <div class="module-card">
             <div>
                 <div class="module-card-head">
-                    <div class="module-card-icon"><i class="glyphicon glyphicon-user"></i></div>
+                    <div class="module-card-icon"><i class="bi bi-person"></i></div>
                     <h3 class="module-card-title">Futuros Clientes</h3>
                 </div>
                 <p style="font-size: 13px; color: #57534e; margin-bottom: 14px;">
@@ -51,7 +51,7 @@
                 </p>
                 <div class="module-card-links">
                     <a href="{{ url('/fclientes') }}" class="module-chip quick-nav-link" data-mainmenu="crm">
-                        <i class="glyphicon glyphicon-user"></i> Abrir Futuros Clientes
+                        <i class="bi bi-person"></i> Abrir Futuros Clientes
                     </a>
                 </div>
             </div>

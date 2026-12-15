@@ -73,7 +73,9 @@
 **Files:** Modify `layouts/inicio`, `layouts/crm`, `auth/login`, `auth/select_bd`, `errors/error_*` (4), `errors/pagina_inexistente`, `layouts/aviso_legal`, `layouts/politica_cookies`. (`auth/recuperar_pass` no: se elimina en la fase 1.)
 Test: `/inicio`, `/crm`, `/login` (sin sesión), `/aviso_legal`, `/politica_cookies` al data provider; `select_bd` con 2 ejercicios en sesión.
 
-- [ ] **Step 1:** Data provider → FAIL. **Step 2:** conversión + ajustes (tarjeta de login, selector de ejercicio). **Step 3:** Tests → PASS. **Step 4:** Chromium (login escritorio/móvil) + validación del usuario (login real con gsBase, elegir ejercicio). Commit + push.
+- [x] **Step 1:** Data provider → FAIL. **Step 2:** conversión + ajustes (tarjeta de login, selector de ejercicio; las páginas de error usan la misma tarjeta). **Step 3:** Tests → PASS.
+- [ ] **Step 4:** Chromium (hecho: login escritorio/móvil, login fallido, elegir ejercicio, inicio, CRM, 404, aviso legal) + validación del usuario. Commit + push.
+- Nota: `errors/error_sesion` y `errors/error_conexion_gsBase` no se usan en ninguna parte. El aviso legal y la política de cookies tienen textos heredados de otra web (pendiente de revisión por el usuario).
 
 ### Task 5: Ayuda y Mapa Web
 

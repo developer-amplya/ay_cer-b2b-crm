@@ -1,58 +1,56 @@
-@extends('layouts.marco')
+@extends('layouts.marco_bs5')
 
 @section('content')
 <div class="auth-wrapper">
     <div class="auth-card">
         <div class="auth-card-header">
             <div class="auth-card-icon">
-                <i class="glyphicon glyphicon-lock"></i>
+                <i class="bi bi-lock"></i>
             </div>
             <h3 class="auth-card-title">ay-cer-B2B</h3>
             <p class="auth-card-subtitle">Introduce tus credenciales para continuar</p>
         </div>
 
-        <form class="form-horizontal" role="form" method="POST" action="{{ url('/login') }}">
+        <form role="form" method="POST" action="{{ url('/login') }}">
             {{ csrf_field() }}
 
-            <!-- Este include muestra los errores de validación a nivel de servidor -->
-            @include('errors.errors')
-
+            <!-- Los errores de validación salen bajo cada campo (invalid-feedback) -->
             <!-- Aquí se mostrarán los mensajes flash -->
-            @include('errors.errors-and-messages')
+            @include('errors.bs5.errors-and-messages')
 
-            <div class="form-group{{ $errors->has('company') ? ' has-error' : '' }}">
-                <label for="company">Gestora</label>
-                <input id="company" type="text" class="form-control" name="company" placeholder="Ej. amplya" value="{{ old('company') }}" required autofocus>
+            <div class="mb-3">
+                <label for="company" class="form-label">Gestora</label>
+                <input id="company" type="text" class="form-control{{ $errors->has('company') ? ' is-invalid' : '' }}" name="company" placeholder="Por ejemplo, amplya" value="{{ old('company') }}" required autofocus>
                 @if ($errors->has('company'))
-                <span class="help-block">
+                <div class="invalid-feedback">
                     <strong>{{ $errors->first('company') }}</strong>
-                </span>
+                </div>
                 @endif
             </div>
 
-            <div class="form-group{{ $errors->has('email') ? ' has-error' : '' }}">
-                <label for="email">Usuario</label>
-                <input id="email" type="text" class="form-control" name="email" placeholder="Nombre de usuario" value="{{ old('email') }}" required>
+            <div class="mb-3">
+                <label for="email" class="form-label">Usuario</label>
+                <input id="email" type="text" class="form-control{{ $errors->has('email') ? ' is-invalid' : '' }}" name="email" placeholder="Tu usuario" value="{{ old('email') }}" required>
                 @if ($errors->has('email'))
-                <span class="help-block">
+                <div class="invalid-feedback">
                     <strong>{{ $errors->first('email') }}</strong>
-                </span>
+                </div>
                 @endif
             </div>
 
-            <div class="form-group{{ $errors->has('password') ? ' has-error' : '' }}">
-                <label for="password">Contraseña</label>
-                <input id="password" type="password" class="form-control" name="password" placeholder="••••••••" required autocomplete="off">
+            <div class="mb-3">
+                <label for="password" class="form-label">Contraseña</label>
+                <input id="password" type="password" class="form-control{{ $errors->has('password') ? ' is-invalid' : '' }}" name="password" placeholder="••••••••" required autocomplete="off">
                 @if ($errors->has('password'))
-                <span class="help-block">
+                <div class="invalid-feedback">
                     <strong>{{ $errors->first('password') }}</strong>
-                </span>
+                </div>
                 @endif
             </div>
 
-            <div class="form-group" style="margin-top: 22px;">
+            <div class="mb-3" style="margin-top: 22px;">
                 <button type="submit" class="btn btn-custom btn-custom-blue btn-auth-submit" name="submitBtn">
-                    <i class="glyphicon glyphicon-log-in"></i> Acceder
+                    <i class="bi bi-box-arrow-in-right"></i> Acceder
                 </button>
             </div>
 
