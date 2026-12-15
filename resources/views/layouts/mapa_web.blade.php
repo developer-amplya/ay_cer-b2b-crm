@@ -15,7 +15,7 @@
     <meta name="author" content="">
     <meta name="keywords" content="">
 
-    <title>ay_CRM | Mapa Web</title>
+    <title>ay_cer · CRM Tile Peak | Mapa web</title>
 
     <link rel="shortcut icon" href="images/favicon.ico" type="image/x-icon">
 

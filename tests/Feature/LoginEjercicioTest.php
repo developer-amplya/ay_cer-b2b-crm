@@ -74,6 +74,7 @@ class LoginEjercicioTest extends TestCase
     public function test_el_acceso_lleva_el_titulo_del_crm(): void
     {
         $this->get('/login')->assertOk()
-            ->assertSee('<h3 class="auth-card-title">ay_cer: CRM de Tile Peak S.L.</h3>', false);
+            ->assertSee('<h3 class="auth-card-title">ay_cer: CRM de Tile Peak S.L.</h3>', false)
+            ->assertSee('<title>ay_cer · CRM Tile Peak</title>', false);
     }
 }

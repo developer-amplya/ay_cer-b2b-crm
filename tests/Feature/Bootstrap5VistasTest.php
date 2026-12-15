@@ -134,4 +134,13 @@ class Bootstrap5VistasTest extends TestCase
             ->assertSee('<option value="dmo">Demo</option>', false)
             ->assertSee('Elige el ejercicio', false);
     }
+
+    public function test_el_titulo_de_la_pestana_es_el_del_crm(): void
+    {
+        $this->login();
+
+        $this->get('/inicio')->assertSee('<title>ay_cer · CRM Tile Peak</title>', false);
+        $this->get('/ayuda')->assertSee('<title>ay_cer · CRM Tile Peak | Documentación</title>', false);
+        $this->get('/mapa_web')->assertSee('<title>ay_cer · CRM Tile Peak | Mapa web</title>', false);
+    }
 }
