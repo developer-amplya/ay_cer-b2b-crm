@@ -32,7 +32,7 @@ use Illuminate\Support\Facades\Route;
 /**
  * Autenticación (laravel/ui) contra gsBase: login, logout, etc.
  */
-Auth::routes();
+Auth::routes(['register' => false, 'reset' => false]); // el acceso es contra gsBase: ni registro ni reset de laravel/ui (se recupera en /recupera_pass)
 
 // Reto de Altcha para el captcha del login (público, sin sesión; limitado para no servir retos sin fin)
 Route::get('/altcha/reto', fn (\App\Services\VerificadorAltcha $altcha) => response()->json($altcha->reto())
