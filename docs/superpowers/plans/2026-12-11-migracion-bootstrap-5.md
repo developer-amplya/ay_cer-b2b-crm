@@ -96,6 +96,11 @@ Test: `/inicio`, `/crm`, `/login` (sin sesión), `/aviso_legal`, `/politica_cook
 - [ ] **Step 4:** Chromium en todas las pantallas (Review Focus 1–5, incluido imprimir/PDF/Excel).
 - [ ] **Step 5:** Validación del usuario de todo el CRM. Merge a `main` + push.
 
+## Pendiente en gsBase (lado del usuario)
+
+- Nombre del destinatario de las visitas de leads: `VI_NOMC` (de `a_select|ws-web` sobre `visitas`; se rellena al leer o al grabar con `a_update`/`a_insert|ws-web` → `a_graba_visita`) trae el nombre del cliente con el mismo código aunque `VI_TIPC = 'F'`. Debe salir de `fclientes.FC_DENO`. Laravel lo esquiva leyendo la ficha del lead; corregido en gsBase, la columna de nombre de la búsqueda de visitas podrá usar `VI_NOMC`.
+- Subida de documentos de Futuros Clientes: decidir cómo se genera el ID en `dfclientes` (el primero se grabó con id `0`); `a_insert` responde "Visita guardada" también para documentos; falta enviar `DU_NM`.
+
 ## Fallos previos encontrados (no se arreglan sin aprobación)
 
 - El datepicker no se inicializa en Visitas: `public/js/calendarios.js` busca `.calendario input` y la clase está en el propio `<input>` (también en BS3).
