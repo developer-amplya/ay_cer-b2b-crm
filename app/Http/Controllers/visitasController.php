@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\Concerns\AbrirFichaPorId;
 use App\Http\Controllers\Concerns\RespuestaGsbase;
 use App\Services\AmbitoVendedor;
+use App\Services\FechaGsbase;
 
 class visitasController extends Controller {
 
@@ -455,8 +456,9 @@ class visitasController extends Controller {
      * Genera el listado interactivo de visitas comerciales con filtros (a_SEL_INFO / a_inf8).
      */
     public function generarListadoVisitas(Request $request) {
-        $desdeFec = trim((string)$request->input('desde_fec', ''));
-        $hastaFec = trim((string)$request->input('hasta_fec', ''));
+        // gsBase solo filtra por fecha si va como dd\mm\aaaa; una fecha no válida no filtra
+        $desdeFec = FechaGsbase::paraPregunta((string)$request->input('desde_fec', '')) ?? '';
+        $hastaFec = FechaGsbase::paraPregunta((string)$request->input('hasta_fec', '')) ?? '';
         // Un vendedor solo lista lo suyo, pida el vendedor que pida
         $vendedor = app(AmbitoVendedor::class)->vendedor() ?? trim((string)$request->input('vendedor', ''));
         $estado   = trim((string)$request->input('estado', ''));

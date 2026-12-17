@@ -82,6 +82,12 @@ $responder = function (string $comando) use ($escenario, $puerto, $sep): string 
                 foreach ($q['preguntas'] ?? [] as $p) {
                     [$campo, $op, $valor] = array_pad((array) $p, 3, '');
                     $v = (string) ($campo === '0' ? ($fila['id'] ?? '') : ($fila[$campo] ?? ''));
+                    // Como gsBase: dd\mm\aaaa es una fecha y se compara como fecha (vacía = la menor);
+                    // dd/mm/aaaa se compara como texto.
+                    if (preg_match('#^(\d{2})\\\\(\d{2})\\\\(\d{4})$#', (string) $valor, $f)) {
+                        $valor = $f[3] . $f[2] . $f[1];
+                        $v = preg_match('#^(\d{2})/(\d{2})/(\d{4})$#', $v, $g) ? $g[3] . $g[2] . $g[1] : '';
+                    }
                     $ok = match ($op) {
                         '=' => $v === (string) $valor,
                         '>=' => strcmp($v, (string) $valor) >= 0,
