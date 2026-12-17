@@ -8,7 +8,8 @@
  * conexiones hasta que lo matan. Escenario:
  *   acceso_ejercicio  ejercicio que devuelve a_acceso_crm (puede ser '')
  *   ejercicios        lista [[descripción, código], ...] que devuelve a_valida_usuario
- *   cod_vendedor      (opcional) cod_vendedor que devuelve a_valida_usuario
+ *   cod_vendedor      (opcional) cod_vendedor que devuelve a_valida_usuario; por defecto '01' (vendedor),
+ *                     null para no mandar la clave
  *   vendedores        (opcional) {código: VD_DENO} para a_select de la tabla vendedores
  *   error_insert      (opcional) texto de error con el que responde a_insert|ws-web
  *   respuesta_insert  (opcional) objeto que devuelve a_insert|ws-web (p. ej. {"code": "1", "msg_error": ...})
@@ -56,8 +57,9 @@ $responder = function (string $comando) use ($escenario, $puerto, $sep): string 
     }
     if ($orden === 'a_valida_usuario|ws-web') {
         $res = ['code' => 0, 'ejercicios' => $escenario['ejercicios'] ?? [], 'accesos' => []];
-        if (array_key_exists('cod_vendedor', $escenario)) {
-            $res['cod_vendedor'] = $escenario['cod_vendedor'];
+        $cod = array_key_exists('cod_vendedor', $escenario) ? $escenario['cod_vendedor'] : '01';
+        if ($cod !== null) { // null: a_valida_usuario sin la clave cod_vendedor
+            $res['cod_vendedor'] = $cod;
         }
         return json_encode($res) . $sep;
     }

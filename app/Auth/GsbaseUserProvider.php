@@ -53,6 +53,18 @@ class GsbaseUserProvider implements UserProvider {
         return strtolower(trim((string) ($ejercicio[1] ?? '')));
     }
 
+    /** Aviso del login cuando a_valida_usuario no da un cod_vendedor válido (decisión D1 de la fase 1). */
+    public const AVISO_SIN_VENDEDOR = 'Tu usuario no tiene un vendedor asignado en la gestión. Habla con el administrador.';
+
+    /**
+     * cod_vendedor de a_valida_usuario ya normalizado (strtoupper + trim): 'XX' administrador,
+     * dos dígitos vendedor. Cualquier otro valor (vacío incluido) no entra.
+     */
+    public static function codVendedorValido(string $cod): bool
+    {
+        return $cod === 'XX' || preg_match('/^\d{2}$/', $cod) === 1;
+    }
+
     public function retrieveByCredentials(array $credentials) {
 
        //Validación de gestora contra el servidor de Amplya. Buscará el cliente-gestora y devolverá app, url, puerto y ejercicio por defecto
@@ -95,12 +107,23 @@ class GsbaseUserProvider implements UserProvider {
                     $res = (array) $res;
                     $codigo_operacion = $res['code'];
 
+                    $cod_vendedor = strtoupper(trim((string) ($res['cod_vendedor'] ?? '')));
+                    if ($codigo_operacion == 0 && !self::codVendedorValido($cod_vendedor)) {
+                        //Sin vendedor válido no entra (D1)
+                        $nombre_archivo = config('app.log_app');
+                        if ($archivo = fopen($nombre_archivo, "a+")) {
+                            fwrite($archivo, date("d m Y h:i:sa") . " El usuario " . $credentials['email'] . " no entra: cod_vendedor '" . $cod_vendedor . "' no válido.\n");
+                        }
+                        session()->flash('error', self::AVISO_SIN_VENDEDOR);
+                        return null;
+                    }
+
                     if ($codigo_operacion == 0){
                         session()->forget('error');
                         $ejercicios = $res['ejercicios'];
                         $_SESSION['ls_ejercicios'] = $ejercicios;
                         //Vendedor del usuario: 'XX' administrador, dos dígitos vendedor
-                        $_SESSION['cod_vendedor'] = strtoupper(trim((string) ($res['cod_vendedor'] ?? '')));
+                        $_SESSION['cod_vendedor'] = $cod_vendedor;
                             
                         //Si sólo hay un ejercicio lo dejamos en sesión
                         //Conectará directamente en ese ejercicio
@@ -236,12 +259,13 @@ class GsbaseUserProvider implements UserProvider {
                     $res = (array) $res;
                     $codigo_operacion = $res['code'];
 
-                    if ($codigo_operacion == 0){
+                    $cod_vendedor = strtoupper(trim((string) ($res['cod_vendedor'] ?? '')));
+                    if ($codigo_operacion == 0 && self::codVendedorValido($cod_vendedor)){
 
                         $ejercicios = $res['ejercicios'];
                         $_SESSION['ls_ejercicios'] = $ejercicios;
                         //Vendedor del usuario: 'XX' administrador, dos dígitos vendedor
-                        $_SESSION['cod_vendedor'] = strtoupper(trim((string) ($res['cod_vendedor'] ?? '')));
+                        $_SESSION['cod_vendedor'] = $cod_vendedor;
                                                                             
                         //Si sólo hay un ejercicio lo dejamos en sesión; si hay más de uno,
                         //'' y el usuario lo seleccionará después
@@ -279,6 +303,8 @@ class GsbaseUserProvider implements UserProvider {
             'ejercicio' => strtolower((string) ($_SESSION['ejercicio'] ?? '')), //El ejercicio al que se conecta el usuario
             'lista_ejercicios' => $_SESSION['ls_ejercicios'] ?? [], //La lista de ejercicios a los que se puede conectar
             'cod_vendedor' => $_SESSION['cod_vendedor'] ?? '', //Vendedor de a_valida_usuario: 'XX' administrador, dos dígitos vendedor
+            'es_admin' => ($_SESSION['cod_vendedor'] ?? '') === 'XX',
+            'es_vendedor' => preg_match('/^\d{2}$/', (string) ($_SESSION['cod_vendedor'] ?? '')) === 1,
             'role' => 'crm',
             'accesos' => ['sectores'], // son los accesos que no tiene permitidos
         );
