@@ -33,9 +33,16 @@ class recuperaPassRequest extends FormRequest
     public function rules()
     {
         return [
-            //
-            'company' => 'required',
-            'email' => 'required',
+            'company' => 'required|string|max:100',
+            'email' => 'required|string|max:100', // el usuario: el nombre del campo viene del login
+        ];
+    }
+
+    public function messages()
+    {
+        return [
+            'company.required' => 'Escribe la gestora.',
+            'email.required' => 'Escribe tu usuario.',
         ];
     }
 

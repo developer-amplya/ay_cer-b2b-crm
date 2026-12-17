@@ -2,107 +2,82 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Http\Requests\NuevaPasswordRequest;
 use App\Http\Requests\recuperaPassRequest;
-use App\Auth\ConexGsbaseAmplya; #Librería de conexión con gsBase Amplya
-use Mail;
+use App\Mail\RecuperarPassword;
+use App\Services\RecuperacionPassword;
+use Illuminate\Support\Facades\Mail;
 
-class recuperaPassController extends Controller {
-    /*
-      |--------------------------------------------------------------------------
-      | Password Reset Controller
-      |--------------------------------------------------------------------------
-      |
-      | This controller is responsible for handling password reset emails and
-      | includes a trait which assists in sending these notifications from
-      | your application to your users. Feel free to explore this trait.
-      |
-     */
+/**
+ * Recuperar la contraseña (ver App\Services\RecuperacionPassword):
+ *   GET  /recupera_pass          gestora + usuario + Altcha
+ *   POST /envia_pass             a_recupera_email y, si hay email, correo con el enlace
+ *   GET  /nueva-password/{token} la contraseña dos veces + Altcha
+ *   POST /nueva-password         a_cambia_password y vuelta al login
+ */
+class recuperaPassController extends Controller
+{
+    private const AVISO = 'Si es un usuario válido, te llegará un correo electrónico con un enlace para cambiar la contraseña.';
 
-    /**
-     * Create a new controller instance.
-     *
-     * @return void
-     */
-    public function __construct() {
+    public function __construct(private RecuperacionPassword $recuperacion)
+    {
         $this->middleware('guest');
     }
 
-    public function index(Request $request) {
-        //Ruta Origen
-        $request->session()->put('ruta_origen', '/recupera_pass');
+    public function index()
+    {
         return view('auth.recuperar_pass');
     }
 
-    public function enviarPass(recuperaPassRequest $request) {
+    public function enviarPass(recuperaPassRequest $request)
+    {
+        $gestora = trim((string) $request->input('company'));
+        $usuario = trim((string) $request->input('email'));
 
-        $gestora = $request->company;
-        $usuario = $request->email;
-
-        if ("$gestora" == "") {			
-			$message = 'No se está enviando la gestora.';
-			$request->session()->flash('error', $message);
-            return redirect(session()->get('ruta_origen', '/recupera_pass'));
+        $email = $this->recuperacion->emailDe($gestora, $usuario);
+        if ($email !== null) {
+            $token = $this->recuperacion->crearToken($gestora, $usuario);
+            Mail::to($email)->send(new RecuperarPassword(url('/nueva-password/' . $token), RecuperacionPassword::MINUTOS));
         }
+        $this->anotar('Recuperar contraseña: usuario ' . $usuario . ' de la gestora ' . $gestora
+            . ($email !== null ? ': correo enviado.' : ': sin email en gsBase, no se envía correo.'));
 
-        if ("$usuario" == "") {			
-			$message = 'No se está enviando el E-mail.';
-			$request->session()->flash('error', $message);
-            return redirect(session()->get('ruta_origen', '/recupera_pass'));
-        }
-        
-
-              
-        //Llamada a gsBase
-        $datos = array('user' => $usuario, 'gestora' => $gestora);
-        $datos = json_encode($datos);
-        $conexGsbase = new ConexGsbaseAmplya();        
-        $res = $conexGsbase->request_gsBase_amplya('web_laravel', 'a_olvido_pass_usuario', $datos, TRUE);
-
-        //En caso de no haberse producido ningún error en gsBase, se devuelve el registro en un object
-        $res = json_decode($res);
-        $tipo = gettype($res);
-        if ($tipo === 'object') {
-            $res = (array) $res;
-            $codigo_operacion = $res['code'];            
-
-            if ($codigo_operacion == 0){
-                $token = $res['token'];
-                $email = $res['email'];
-
-                //Envíamos un mail al usuario para que pueda cambiarse la contraseña
-                $data = [
-                    'token' => $token
-                ];
-
-                $asunto = 'ay_crm: Restablecer Contraseña';            
-                Mail::send('emails.change_password_user', $data, function($message) use ($email, $asunto) {
-                    $message->to($email);
-                    $message->subject($asunto);
-                });               
-                
-                $message = 'Te hemos enviado un mail a '.$email.' para que puedas restablecer tu contraseña.';
-                $request->session()->flash('message', $message);
-                return redirect(session()->get('ruta_origen', '/recupera_pass'));
-                
-            } else {
-                $mensaje = mb_convert_encoding((string) ($res['msg_error'] ?? ''), 'UTF-8', 'ISO-8859-1');
-                $request->session()->flash('error', $mensaje);
-                return redirect(session()->get('ruta_origen', '/recupera_pass'));
-            }
-
-        } else {
-             //Registramos la entrada en el fichero log_app
-             $nombre_archivo = config('app.log_app');
-             $mensaje = 'gsBase no está devolviendo un object.';
-             if ($archivo = fopen($nombre_archivo, "a+")) {
-                 fwrite($archivo, date("d m Y h:i:sa") . " " . $mensaje . "\n");
-             }
-            $request->session()->flash('error', $mensaje);
-            return redirect(session()->get('ruta_origen', '/recupera_pass'));
-        }
-        
+        // El mismo aviso exista o no el usuario: no se puede averiguar quién está dado de alta
+        return redirect('/recupera_pass')->with('message', self::AVISO);
     }
 
+    public function nuevaPass(string $token)
+    {
+        if ($this->recuperacion->datosToken($token) === null) {
+            return redirect('/recupera_pass')->with('error', RecuperacionPassword::ENLACE_NO_VALIDO);
+        }
+
+        return view('auth.nueva_password', ['token' => $token]);
+    }
+
+    public function guardarNuevaPass(NuevaPasswordRequest $request)
+    {
+        $token = (string) $request->input('token');
+        $datos = $this->recuperacion->datosToken($token);
+        if ($datos === null) {
+            return redirect('/recupera_pass')->with('error', RecuperacionPassword::ENLACE_NO_VALIDO);
+        }
+
+        $motivo = $this->recuperacion->cambiar($token, (string) $request->input('password'));
+        if ($motivo !== null) {
+            // Los avisos flash se pintan sin escapar: el texto de gsBase puede llevar lo que escribió el usuario
+            return redirect('/nueva-password/' . $token)->with('error', e($motivo));
+        }
+        $this->anotar('Recuperar contraseña: el usuario ' . $datos['usuario'] . ' de la gestora ' . $datos['gestora'] . ' ha cambiado la contraseña.');
+
+        return redirect('/login')->with('message', 'Contraseña cambiada. Ya puedes entrar con la nueva.');
+    }
+
+    private function anotar(string $mensaje): void
+    {
+        if ($archivo = fopen(config('app.log_app'), 'a+')) {
+            fwrite($archivo, date('d m Y h:i:sa') . ' ' . preg_replace('/[\x00-\x1F]+/', ' ', $mensaje) . "\n");
+            fclose($archivo);
+        }
+    }
 }

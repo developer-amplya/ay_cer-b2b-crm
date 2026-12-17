@@ -15,6 +15,10 @@
  *   respuesta_update  (opcional) objeto que devuelve a_update|ws-web
  *   selects           (opcional) {tabla: respuesta} para a_select|ws-web de otras tablas
  *   log_peticiones    (opcional) fichero donde se anota cada orden recibida (una por línea)
+ *   acceso_error      (opcional) a_acceso_crm responde code 1 con este msg_error (gestora desconocida)
+ *   emails            (opcional) {usuario: email} para a_recupera_email|ws-web (si no está: code "01")
+ *   respuesta_cambia_password (opcional) objeto que devuelve a_cambia_password|ws-web; por defecto
+ *                     {"code": "00", "msg_error": "Password cambiado con éxito"} (en UTF-8, como gsBase)
  *
  * p_logon se rechaza si el ejercicio va vacío, como hace gsBase:
  *   "No existe <gestora>,<app>,"
@@ -41,6 +45,9 @@ $responder = function (string $comando) use ($escenario, $puerto, $sep): string 
         [$gestora, , , $app, $ejercicio] = array_pad(explode(',', $argum), 7, '');
         return $ejercicio === '' ? "Error{$sep}No existe {$gestora},{$app}," : "Ok{$sep}";
     }
+    if ($orden === 'a_acceso_crm|web_laravel' && isset($escenario['acceso_error'])) {
+        return json_encode(['code' => 1, 'msg_error' => $escenario['acceso_error']]) . $sep;
+    }
     if ($orden === 'a_acceso_crm|web_laravel') {
         return json_encode([
             'code' => 0, 'app' => 'ay_cer', 'url' => '127.0.0.1', 'puerto' => $puerto,
@@ -53,6 +60,15 @@ $responder = function (string $comando) use ($escenario, $puerto, $sep): string 
             $res['cod_vendedor'] = $escenario['cod_vendedor'];
         }
         return json_encode($res) . $sep;
+    }
+    if ($orden === 'a_recupera_email|ws-web') {
+        $q = json_decode($argum, true) ?: [];
+        $email = $escenario['emails'][$q['user'] ?? ''] ?? '';
+        return json_encode(['code' => $email === '' ? '01' : '00', 'msg_error' => '', 'email' => $email]) . $sep;
+    }
+    if ($orden === 'a_cambia_password|ws-web') {
+        $res = $escenario['respuesta_cambia_password'] ?? ['code' => '00', 'msg_error' => 'Password cambiado con éxito'];
+        return json_encode($res, JSON_UNESCAPED_UNICODE) . $sep;
     }
     if ($orden === 'a_select|ws-web') {
         $q = json_decode($argum, true) ?: [];

@@ -46,7 +46,9 @@ Route::get('/inicio', [inicioController::class, 'index']);
 Route::post('/select_bd', [inicioController::class, 'selectbd']);
 Route::get('/cambio_bd', [inicioController::class, 'changebd']);
 Route::get('/recupera_pass', [recuperaPassController::class, 'index']);
-Route::post('/envia_pass', [recuperaPassController::class, 'enviarPass']);
+Route::post('/envia_pass', [recuperaPassController::class, 'enviarPass'])->middleware('throttle:10,1');
+Route::get('/nueva-password/{token}', [recuperaPassController::class, 'nuevaPass'])->where('token', '[A-Za-z0-9]{64}');
+Route::post('/nueva-password', [recuperaPassController::class, 'guardarNuevaPass'])->middleware('throttle:10,1');
 Route::get('/aviso_legal', function () {
     return view('layouts.aviso_legal');
 });

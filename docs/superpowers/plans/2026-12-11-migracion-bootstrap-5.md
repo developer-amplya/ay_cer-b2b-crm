@@ -113,7 +113,7 @@ Test: `/inicio`, `/crm`, `/login` (sin sesión), `/aviso_legal`, `/politica_cook
 
 - ~~Toda descarga de fichero da 500~~ (arreglado 2026-12-15, commit 6df0a93): `app/Http/Middleware/cacheControl.php` llama a `$response->header()`, que no existe en `BinaryFileResponse` (desde el primer commit). Afecta a Exportar Excel (`/exportar_excel_paso_2`), la plantilla xlsx de Futuros Clientes y `/ver_documento`. Arreglo: `$response->headers->set(...)`.
 - ~~`Auth::routes()` deja públicas~~ (quitadas 2026-12-15, commit 8cda4ec) `/register` (crea usuarios en MySQL) y `/password/reset` (laravel/ui), que este CRM no usa (el acceso es contra gsBase).
-- Recuperar contraseña: el correo enlaza a `/new-password/{token}`, ruta que no existe; además pide a la gestora de Amplya (`ConexGsbaseAmplya`) y el asunto dice «ay_crm».
+- Recuperar contraseña: el correo enlaza a `/new-password/{token}`, ruta que no existe; además pide a la gestora de Amplya (`ConexGsbaseAmplya`) y el asunto dice «ay_crm». **Rehecho (2026-12-16)** con el flujo que decidió el usuario: `a_recupera_email|ws-web` → correo con enlace `/nueva-password/{token}` (60 min, un solo uso) → `a_cambia_password|ws-web`.
 
 - El datepicker no se inicializa en Visitas: `public/js/calendarios.js` busca `.calendario input` y la clase está en el propio `<input>` (también en BS3).
 - Error de consola `progressElem is not defined` al cargar Visitas (también en BS3).
