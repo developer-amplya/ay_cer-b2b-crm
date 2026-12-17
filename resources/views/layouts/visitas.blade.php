@@ -421,12 +421,15 @@
                             <div class="gs-fk-group">
                                 <input type="text" id="VI_VD" name="VI_VD" class="form-control gs-fk-code" value="{{ old('VI_VD', $captador['VI_VD'] ?? '') }}" readonly="readonly" required="required">
                                 <input type="text" id="VD_DENO" name="VD_DENO" class="form-control gs-fk-deno" value="{{ old('VD_DENO', $captador['VD_DENO'] ?? '') }}" readonly="readonly" placeholder="Elige consultor...">
+                                {{-- Un vendedor graba siempre con su código (visitasRequest): solo el administrador elige captador --}}
+                                @unless (auth()->user()->es_vendedor ?? false)
                                 <button type="button" class="in-form-btn buscar-clave-ajena" data-bs-toggle="modal" data-bs-target="#formulario-busqueda" data-bs-backdrop="static" data-bs-keyboard="false" data-entidad="vendedores" data-campos-mostrar="id,VD_DENO,VD_TEL" data-campos-cabecera="Código, Comercial, Teléfono" title="Buscar vendedor">
                                     <i class="bi bi-search"></i>
                                 </button>
                                 <button type="button" class="in-form-btn btn-borrar-campo" title="Quitar vendedor" data-entidad="vendedores">
                                     <i class="bi bi-dash-circle"></i>
                                 </button>
+                                @endunless
                             </div>
                         </div>
 
@@ -772,7 +775,11 @@
                 <div class="row" style="margin-top:10px;">
                     <div class="col-sm-6">
                         <label>Comercial / Vendedor (Opcional):</label>
+                        @if (auth()->user()->es_vendedor ?? false)
+                        <input type="text" id="filtro-vi-ven" class="form-control" value="{{ auth()->user()->cod_vendedor }}" readonly="readonly" title="Solo ves tus visitas">
+                        @else
                         <input type="text" id="filtro-vi-ven" class="form-control" placeholder="Cód. Comercial">
+                        @endif
                     </div>
                     <div class="col-sm-6" style="padding-top:24px;">
                         <button type="button" class="btn btn-primary" id="btn-ejecutar-listado-vi" onclick="ejecutarListadoVisitas()" style="background:#ea580c; border-color:#c2410c;">

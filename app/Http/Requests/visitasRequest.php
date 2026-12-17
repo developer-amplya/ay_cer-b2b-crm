@@ -17,6 +17,16 @@ class visitasRequest extends FormRequest {
     }
 
     /**
+     * Un vendedor graba siempre con su código de captador (AmbitoVendedor), mande lo que mande el formulario.
+     */
+    protected function prepareForValidation(): void {
+        $vendedor = app(\App\Services\AmbitoVendedor::class)->vendedor();
+        if ($vendedor !== null) {
+            $this->merge(['VI_VD' => $vendedor]);
+        }
+    }
+
+    /**
      * Get the validation rules that apply to the request.
      *
      * @return array

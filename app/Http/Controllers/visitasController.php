@@ -8,10 +8,13 @@ use App\Auth\ConexGsbase;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\Concerns\AbrirFichaPorId;
 use App\Http\Controllers\Concerns\RespuestaGsbase;
+use App\Services\AmbitoVendedor;
 
 class visitasController extends Controller {
 
     use RespuestaGsbase, AbrirFichaPorId;
+
+    private const VISITA_AJENA = 'No puedes ver ni cambiar visitas de otro vendedor.';
 
     /**
      * Create a new controller instance.
@@ -216,6 +219,10 @@ class visitasController extends Controller {
             $request->session()->flash('error', 'No sabemos qué visita quieres actualizar: falta su código.');
             return redirect(session()->get('ruta_origen'));
         }
+        if (!app(AmbitoVendedor::class)->puedeVer('visitas', $id)) {
+            $request->session()->flash('error', self::VISITA_AJENA);
+            return redirect(session()->get('ruta_origen'));
+        }
 
         $datos = $this->prepararDatosVisita($request, false);
         $datos['ID'] = $id;
@@ -249,6 +256,10 @@ class visitasController extends Controller {
         $id = trim((string)$id);
         if ($id === '') {
             $request->session()->flash('error', 'No sabemos qué visita quieres borrar: falta su código.');
+            return redirect(session()->get('ruta_origen'));
+        }
+        if (!app(AmbitoVendedor::class)->puedeVer('visitas', $id)) {
+            $request->session()->flash('error', self::VISITA_AJENA);
             return redirect(session()->get('ruta_origen'));
         }
 
@@ -328,6 +339,9 @@ class visitasController extends Controller {
         $id = trim((string)$id);
         if ($id === '' || $id === '.') {
             abort(404, 'Visita no válida');
+        }
+        if (!app(AmbitoVendedor::class)->puedeVer('visitas', $id)) {
+            abort(403, self::VISITA_AJENA);
         }
 
         $conexGsbase = new ConexGsbase();
@@ -443,7 +457,8 @@ class visitasController extends Controller {
     public function generarListadoVisitas(Request $request) {
         $desdeFec = trim((string)$request->input('desde_fec', ''));
         $hastaFec = trim((string)$request->input('hasta_fec', ''));
-        $vendedor = trim((string)$request->input('vendedor', ''));
+        // Un vendedor solo lista lo suyo, pida el vendedor que pida
+        $vendedor = app(AmbitoVendedor::class)->vendedor() ?? trim((string)$request->input('vendedor', ''));
         $estado   = trim((string)$request->input('estado', ''));
         $tipoCli  = trim((string)$request->input('tipo_cliente', ''));
 

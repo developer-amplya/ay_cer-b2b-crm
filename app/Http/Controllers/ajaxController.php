@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\DB;
 use App\Auth\ConexGsbase; #Librería de conexión con gsBase
+use App\Services\AmbitoVendedor;
 use File;
 
 class ajaxController extends Controller {
@@ -50,6 +51,9 @@ class ajaxController extends Controller {
             fclose($archivo);
         }
 
+        //Un vendedor solo ve sus visitas y sus futuros clientes (AmbitoVendedor)
+        $lista_preguntas = app(AmbitoVendedor::class)->restringir($entidad, $lista_preguntas);
+
         //Realizamos la solicitud a gsBase
         $datos = array('tabla' => $entidad, 'campos' => $campos, 'preguntas' => $lista_preguntas, 'orden' => $orden);
         $datos = json_encode($datos);
@@ -76,8 +80,8 @@ class ajaxController extends Controller {
         $msg = "Pruebas Ajax para consulta registros";
 
         $preg_id = array($campo, '=', $valor);
-        //Realizamos la solicitud a gsBase
-        $datos = array('tabla' => $entidad, 'campos' => '*', 'preguntas' => array($preg_id));
+        //Realizamos la solicitud a gsBase (un vendedor, solo lo suyo)
+        $datos = array('tabla' => $entidad, 'campos' => '*', 'preguntas' => app(AmbitoVendedor::class)->restringir($entidad, array($preg_id)));
         $datos = json_encode($datos);
         $conexGsbase = new ConexGsbase();
         $registros = $conexGsbase->request_gsBase('ws-web', 'a_select', $datos, TRUE);
@@ -104,7 +108,8 @@ class ajaxController extends Controller {
         if ($entidad == "parametros") {
             $preg_id = array('ID', '=', $id);
         }
-        $datos = array('tabla' => $entidad, 'campos' => '*', 'preguntas' => array($preg_id));
+        //Un vendedor no abre por su código una visita o un futuro cliente de otro
+        $datos = array('tabla' => $entidad, 'campos' => '*', 'preguntas' => app(AmbitoVendedor::class)->restringir($entidad, array($preg_id)));
         $datos = json_encode($datos);
 
         $conexGsbase = new ConexGsbase();

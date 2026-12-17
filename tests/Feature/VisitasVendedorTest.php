@@ -142,6 +142,7 @@ class VisitasVendedorTest extends TestCase
         $this->arrancarGsbaseFalso([
             'ejercicios' => self::UN_EJERCICIO, 'cod_vendedor' => '01',
             'respuesta_update' => ['code' => '0', 'msg_error' => '', 'id' => '00001', '0' => '00001', 'VI_CCL' => '00001', 'VI_TIPC' => 'C', 'VI_NOMC' => 'ITALICA GRANITO'],
+            'tablas' => ['visitas' => [['id' => '00001', 'VI_VD' => '01']]], // la visita es del vendedor
         ]);
         $this->loginGsbase();
         $this->get('/visitas');

@@ -15,6 +15,9 @@
  *   respuesta_insert  (opcional) objeto que devuelve a_insert|ws-web (p. ej. {"code": "1", "msg_error": ...})
  *   respuesta_update  (opcional) objeto que devuelve a_update|ws-web
  *   selects           (opcional) {tabla: respuesta} para a_select|ws-web de otras tablas
+ *   tablas            (opcional) {tabla: [{id, CAMPO: valor, ...}, ...]}: a_select|ws-web filtra de verdad por
+ *                     las preguntas (=, >=, <=; todas a la vez) y contesta como gsBase: un registro → objeto,
+ *                     varios → lista, ninguno → []
  *   log_peticiones    (opcional) fichero donde se anota cada orden recibida (una por línea)
  *   acceso_error      (opcional) a_acceso_crm responde code 1 con este msg_error (gestora desconocida)
  *   emails            (opcional) {usuario: email} para a_recupera_email|ws-web (si no está: code "01")
@@ -74,6 +77,26 @@ $responder = function (string $comando) use ($escenario, $puerto, $sep): string 
     }
     if ($orden === 'a_select|ws-web') {
         $q = json_decode($argum, true) ?: [];
+        if (isset($escenario['tablas'][$q['tabla'] ?? ''])) {
+            $filas = array_values(array_filter($escenario['tablas'][$q['tabla']], function ($fila) use ($q) {
+                foreach ($q['preguntas'] ?? [] as $p) {
+                    [$campo, $op, $valor] = array_pad((array) $p, 3, '');
+                    $v = (string) ($campo === '0' ? ($fila['id'] ?? '') : ($fila[$campo] ?? ''));
+                    $ok = match ($op) {
+                        '=' => $v === (string) $valor,
+                        '>=' => strcmp($v, (string) $valor) >= 0,
+                        '<=' => strcmp($v, (string) $valor) <= 0,
+                        default => true,
+                    };
+                    if (!$ok) {
+                        return false;
+                    }
+                }
+                return true;
+            }));
+            $filas = array_map(fn ($f) => ['0' => $f['id'] ?? ''] + $f, $filas);
+            return json_encode(count($filas) === 1 ? $filas[0] : $filas) . $sep;
+        }
         if (($q['tabla'] ?? '') === 'vendedores') {
             $id = $q['preguntas'][0][2] ?? '';
             $deno = $escenario['vendedores'][$id] ?? null;
@@ -89,6 +112,9 @@ $responder = function (string $comando) use ($escenario, $puerto, $sep): string 
     }
     if ($orden === 'a_insert|ws-web' && isset($escenario['respuesta_insert'])) {
         return json_encode($escenario['respuesta_insert']) . $sep;   // respuesta sin error de separador
+    }
+    if ($orden === 'a_delete|ws-web') {
+        return 'ok' . $sep;
     }
     if ($orden === 'a_update|ws-web' && isset($escenario['respuesta_update'])) {
         return json_encode($escenario['respuesta_update']) . $sep;
