@@ -94,7 +94,7 @@ jQuery(function ($) {
                 options: {
                     responsive: true, maintainAspectRatio: false,
                     plugins: {
-                        legend: { position: 'right', onClick: null, labels: { boxWidth: 14, generateLabels: function (c) {
+                        legend: { position: window.innerWidth < 576 ? 'bottom' : 'right', onClick: null, labels: { boxWidth: 14, generateLabels: function (c) {
                             return Chart.overrides.pie.plugins.legend.labels.generateLabels(c).map(function (l) {
                                 l.text = l.text + ' (' + c.data.datasets[0].data[l.index] + ')'; return l;
                             });

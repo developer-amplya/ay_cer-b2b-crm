@@ -48,8 +48,8 @@
         @if (count($pedidos) === 0)
             <div class="b2b-vacio">No hay pedidos con estos filtros.</div>
         @else
-            <div class="table-responsive">
-                <table class="table table-hover align-middle tabla-b2b" id="tabla-pedidos">
+            <div>
+                <table class="table table-hover align-middle tabla-b2b" id="tabla-pedidos" style="width: 100%">
                     <thead class="table-light">
                         <tr>
                             <th>Nº pedido</th>

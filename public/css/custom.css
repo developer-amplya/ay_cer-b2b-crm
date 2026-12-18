@@ -274,7 +274,7 @@ body:has(.unified-subbar) .unified-topbar {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    max-width: 260px;
+    max-width: 200px;
     background: var(--bg-surface) !important;
     color: var(--brand-dark) !important;
     border: 1px dashed var(--brand-tint-300);
@@ -1523,7 +1523,7 @@ label { margin-bottom: 3px; }                       /* BS5 quita el margen infer
 .aviso-demo { font-size: 14px; }
 
 @media print {
-    .top-brand-bar, .unified-topbar, .app-footer, .no-print, .aviso-demo, .modal { display: none !important; }
+    .top-brand-bar, .unified-topbar, .app-footer, .no-print, .modal { display: none !important; }
     .b2b-pagina { padding: 0; }
     .table-responsive { overflow: visible !important; }
 }
@@ -1557,4 +1557,24 @@ label { margin-bottom: 3px; }                       /* BS5 quita el margen infer
     background: #fef3c7;
     border: 1px solid #fcd34d;
     white-space: nowrap;
+}
+
+/* Barra superior con todo el B2B: sin cortes de línea; en pantallas medias, menú plegado (navbar-expand-xl) */
+.unified-navbar .navbar-nav > li > a,
+.unified-nav-right > li > .nav-timer-pill { white-space: nowrap; }
+@media (min-width: 1200px) and (max-width: 1499.98px) {
+    .unified-navbar .navbar-nav > li > a { padding-left: 8px; padding-right: 8px; }
+    .unified-nav-right > li > a.nav-client-pill { max-width: 170px; }
+    .unified-navbar .navbar-nav > li { padding-left: 1px; padding-right: 1px; }
+}
+
+/* Tablas del B2B con DataTables: buscador en línea y sin scroll lateral */
+.dataTables_wrapper .dataTables_filter { margin-bottom: 8px; }
+.dataTables_wrapper .dataTables_filter input {
+    display: inline-block;
+    width: 220px;
+    margin-left: 8px;
+    padding: 5px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
 }

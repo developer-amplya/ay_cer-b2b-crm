@@ -34,7 +34,9 @@ class MenuB2bTest extends TestCase
             ->assertSee(url('/pedidos'), false)
             ->assertSee(url('/stock'), false)
             ->assertSee('Vencimientos y facturas')
-            ->assertSee('Estadísticas');
+            ->assertSee('Estadísticas')
+            ->assertSee(url('/mapa_web'), false)
+            ->assertSee(url('/ayuda'), false);
     }
 
     public function test_proximamente_de_cada_seccion(): void

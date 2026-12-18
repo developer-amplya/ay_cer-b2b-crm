@@ -1,7 +1,7 @@
 {{-- Menú superior en Bootstrap 5 (sustituirá a layouts/menu al terminar la migración) --}}
 <div class="unified-topbar">
     <div class="container">
-        <nav class="navbar navbar-expand-md navbar-light navbar-default unified-navbar">
+        <nav class="navbar navbar-expand-xl navbar-light navbar-default unified-navbar">
             <div class="container-fluid">
 
                 <a class="navbar-brand unified-brand" href="{{ url('/inicio') }}" title="Ir a Inicio">
@@ -24,27 +24,17 @@
                         <li class="nav-item"><a class="nav-link {{ request()->is('stock*') ? 'active' : '' }}" href="{{ url('/stock') }}">Stock</a></li>
                     </ul>
 
-                    <ul class="navbar-nav unified-nav-right align-items-md-center">
-                        <li class="nav-item">
-                            <a class="nav-link enlace-tooltip nav-icon-only" href="{{ url('/mapa_web') }}" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Mapa Web (nueva ventana)">
-                                <i class="bi bi-sliders"></i><span class="d-inline d-md-none"> Mapa Web</span>
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link enlace-tooltip nav-icon-only" href="{{ url('/ayuda') }}" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Ayuda (nueva ventana)">
-                                <i class="bi bi-info-circle"></i><span class="d-inline d-md-none"> Ayuda</span>
-                            </a>
-                        </li>
+                    <ul class="navbar-nav unified-nav-right align-items-xl-center">
                         <li class="nav-item">
                             @if (count(Auth::user()->lista_ejercicios) > 1)
                                 <a class="nav-link enlace-tooltip nav-badge-pill" href="{{ url('/cambio_bd') }}" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Cambiar ejercicio ({{ strtoupper(Auth::user()->gestora) }})">
                                     <i class="bi bi-card-list"></i>
-                                    <span>{{ !empty(Auth::user()->gestora) ? strtoupper(Auth::user()->gestora).' · ' : '' }}{{ strtoupper(Auth::user()->ejercicio) }}</span>
+                                    <span><span class="d-none d-xxl-inline">{{ !empty(Auth::user()->gestora) ? strtoupper(Auth::user()->gestora).' · ' : '' }}</span>{{ strtoupper(Auth::user()->ejercicio) }}</span>
                                 </a>
                             @else
                                 <a class="nav-link nav-badge-pill" href="#">
                                     <i class="bi bi-briefcase"></i>
-                                    <span>{{ !empty(Auth::user()->gestora) ? strtoupper(Auth::user()->gestora).' · ' : '' }}{{ strtoupper(Auth::user()->ejercicio) }}</span>
+                                    <span><span class="d-none d-xxl-inline">{{ !empty(Auth::user()->gestora) ? strtoupper(Auth::user()->gestora).' · ' : '' }}</span>{{ strtoupper(Auth::user()->ejercicio) }}</span>
                                 </a>
                             @endif
                         </li>
@@ -56,6 +46,9 @@
                             <ul class="dropdown-menu dropdown-menu-end">
                                 <li><a class="dropdown-item" href="{{ url('/proximamente/vencimientos') }}"><i class="bi bi-receipt"></i> Vencimientos y facturas</a></li>
                                 <li><a class="dropdown-item" href="{{ url('/proximamente/estadisticas') }}"><i class="bi bi-bar-chart"></i> Estadísticas</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{{ url('/mapa_web') }}" target="_blank"><i class="bi bi-sliders"></i> Mapa web <i class="bi bi-box-arrow-up-right small text-muted"></i></a></li>
+                                <li><a class="dropdown-item" href="{{ url('/ayuda') }}" target="_blank"><i class="bi bi-info-circle"></i> Ayuda <i class="bi bi-box-arrow-up-right small text-muted"></i></a></li>
                             </ul>
                         </li>
                         <li class="nav-item">
@@ -71,7 +64,7 @@
                             @php $segundosInactividad = (int) config('session.inactividad', 600); @endphp
                             <span class="nav-link nav-timer-pill" id="contador-inactividad" data-segundos="{{ $segundosInactividad }}" title="Si no haces nada en este tiempo, cerramos tu sesión">
                                 <i class="bi bi-clock"></i>
-                                <span class="d-none d-lg-inline">Desconexión:</span>
+                                <span class="d-none d-xxl-inline">Desconexión:</span>
                                 <span id="contador-inactividad-texto">{{ sprintf('%02d:%02d', intdiv($segundosInactividad, 60), $segundosInactividad % 60) }}</span>
                             </span>
                         </li>

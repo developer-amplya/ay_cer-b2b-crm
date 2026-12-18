@@ -18,7 +18,7 @@
         <div class="col-auto">
             <div class="form-check mb-2">
                 <input class="form-check-input" type="checkbox" name="tonos" id="tonos" value="1" @checked($tonos)>
-                <label class="form-check-label" for="tonos">Por tonos</label>
+                <label class="form-check-label text-nowrap" for="tonos">Por tonos</label>
             </div>
         </div>
         <div class="col-auto">
