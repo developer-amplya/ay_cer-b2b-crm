@@ -129,6 +129,9 @@ Route::middleware(['auth', 'check.role:admin', 'check.ejercicio'])->group(functi
     Route::post('/obtener_registro/{entidad}/{id}', [ajaxController::class, 'obtenerUnRegistro']);
     Route::post('/obtener_registros_preguntas_orden/{entidad}/{preguntas}/{orden}/{campos}', [ajaxController::class, 'obtenerTodosRegistros'])->where('preguntas', '.*');
 
+    /** Inicio: datos del panel (AJAX) */
+    Route::get('/inicio/datos', [inicioController::class, 'datos']);
+
     /** B2B: cliente activo (barra superior) */
     Route::get('/b2b/clientes', [B2bClienteController::class, 'lista']);
     Route::post('/b2b/cliente', [B2bClienteController::class, 'fijar']);

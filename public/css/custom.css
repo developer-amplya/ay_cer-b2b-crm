@@ -1527,3 +1527,34 @@ label { margin-bottom: 3px; }                       /* BS5 quita el margen infer
     .b2b-pagina { padding: 0; }
     .table-responsive { overflow: visible !important; }
 }
+
+/* Panel de inicio (fase 4) */
+.panel-inicio { margin-bottom: 24px; }
+.panel-card {
+    height: 100%;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+}
+.panel-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.panel-card-head h3 { font-size: 16px; font-weight: 600; margin: 0; color: var(--text-main); }
+.panel-card-head h3 i { color: var(--brand-primary); margin-right: 4px; }
+.panel-sub { font-size: 13px; color: var(--text-muted); margin: 4px 0 12px; }
+.panel-filtros .form-label { font-size: 12px; margin-bottom: 2px; color: var(--text-muted); }
+.panel-estados .form-check { font-size: 13px; margin-bottom: 0; }
+.panel-grafico { position: relative; height: 260px; margin-top: 12px; }
+.panel-grafico-barras { height: 330px; }
+.panel-vacio { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--text-muted); background: var(--bg-surface); }
+.panel-ayuda { font-size: 12px; color: var(--text-muted); margin: 8px 0 0; }
+.badge-demo {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 999px;
+    color: #92400e;
+    background: #fef3c7;
+    border: 1px solid #fcd34d;
+    white-space: nowrap;
+}

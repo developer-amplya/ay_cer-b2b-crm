@@ -5,6 +5,10 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Auth\ConexGsbase; #Librería de conexión con gsBase
+use App\Services\B2bDatos;
+use App\Services\ClienteActivo;
+use App\Services\DashboardDatos;
+use Carbon\Carbon;
 
 class inicioController extends Controller
 {
@@ -35,6 +39,27 @@ class inicioController extends Controller
 
         //return view('home');
         return view('layouts.inicio'); //Página de inicio para el usuario autenticado
+    }
+
+    /**
+     * Datos del panel de inicio (AJAX): ?desde=dd/mm/aaaa&hasta=dd/mm/aaaa; si faltan o no se leen, el mes actual.
+     */
+    public function datos(Request $request, DashboardDatos $panel, ClienteActivo $activo)
+    {
+        $desde = B2bDatos::leerFecha((string) $request->query('desde', ''));
+        $hasta = B2bDatos::leerFecha((string) $request->query('hasta', ''));
+        if (!$desde || !$hasta) {
+            $desde = Carbon::today()->startOfMonth();
+            $hasta = Carbon::today()->endOfMonth()->startOfDay();
+        }
+
+        return response()->json([
+            'pedidos' => $panel->pedidosPorEstado($activo->actual(), $desde, $hasta),
+            'actividad' => $panel->oportunidadesYVisitas(),
+            'desde' => $desde->format('d/m/Y'),
+            'hasta' => $hasta->format('d/m/Y'),
+            'cliente' => $activo->actual(),
+        ]);
     }
 
     //MC - 15/11/2024 - Tras seleccionar el ejercicio con el que vamos a conectar, se llega aquí

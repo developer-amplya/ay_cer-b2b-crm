@@ -68,3 +68,85 @@ jQuery(function ($) {
         });
     });
 });
+
+/* Panel de inicio: tarta de pedidos por estado y barras de oportunidades/visitas (datos de /inicio/datos) */
+jQuery(function ($) {
+    var $panel = $('#panel-inicio');
+    if (!$panel.length || typeof Chart === 'undefined') { return; }
+
+    var GRUPOS = ['realizado', 'parcial', 'servido'];
+    var ETIQUETAS = ['Realizados', 'Parcialmente servidos', 'Servidos'];
+    var COLORES = ['#a8a29e', '#fb923c', '#16a34a'];
+    var tarta = null, barras = null, ultimo = null;
+
+    function enlacePedidos(i) {
+        if (!ultimo || !ultimo.cliente) { window.abrirSelectorCliente(); return; }
+        window.location = $panel.data('pedidos') + '?estado=' + GRUPOS[i] +
+            '&desde=' + encodeURIComponent(ultimo.desde) + '&hasta=' + encodeURIComponent(ultimo.hasta);
+    }
+
+    function pintarTarta(p) {
+        var valores = [p.realizado, p.parcial, p.servido];
+        if (!tarta) {
+            tarta = new Chart(document.getElementById('grafico-pedidos'), {
+                type: 'pie',
+                data: { labels: ETIQUETAS, datasets: [{ data: valores, backgroundColor: COLORES, borderColor: '#fff', borderWidth: 2 }] },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right', onClick: null, labels: { boxWidth: 14, generateLabels: function (c) {
+                            return Chart.overrides.pie.plugins.legend.labels.generateLabels(c).map(function (l) {
+                                l.text = l.text + ' (' + c.data.datasets[0].data[l.index] + ')'; return l;
+                            });
+                        } } }
+                    },
+                    onClick: function (e, el) { if (el.length) { enlacePedidos(el[0].index); } },
+                    onHover: function (e, el) { e.native.target.style.cursor = el.length ? 'pointer' : 'default'; }
+                }
+            });
+        } else {
+            tarta.data.datasets[0].data = valores;
+        }
+        $('.panel-estado').each(function () {
+            var i = +this.value;
+            if (tarta.getDataVisibility(i) !== this.checked) { tarta.toggleDataVisibility(i); }
+        });
+        tarta.update();
+        var visibles = valores.filter(function (v, i) { return $('.panel-estado')[i].checked && v > 0; });
+        $('#pedidos-vacio').toggleClass('d-none', visibles.length > 0);
+    }
+
+    function pintarBarras(a) {
+        if (barras) { return; }
+        barras = new Chart(document.getElementById('grafico-actividad'), {
+            type: 'bar',
+            data: { labels: a.meses, datasets: [
+                { label: 'Oportunidades de negocio', data: a.oportunidades, backgroundColor: '#ea580c', borderRadius: 4 },
+                { label: 'Visitas pendientes', data: a.visitas, backgroundColor: '#1c1917', borderRadius: 4 }
+            ] },
+            options: {
+                responsive: true, maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom', labels: { boxWidth: 14 } } },
+                scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } }
+            }
+        });
+    }
+
+    function cargar() {
+        $.getJSON($panel.data('url'), { desde: $('#panel-desde').val(), hasta: $('#panel-hasta').val() }).done(function (r) {
+            ultimo = r;
+            $('#panel-desde').val(r.desde); $('#panel-hasta').val(r.hasta);
+            $('#panel-cliente').text(r.cliente ? 'Cliente: ' + r.cliente.nombre : 'Sin cliente elegido: elige uno en la barra de arriba para ver los suyos');
+            $('#demo-pedidos').toggleClass('d-none', !r.pedidos.demo);
+            $('#demo-actividad').toggleClass('d-none', !r.actividad.demo);
+            pintarTarta(r.pedidos);
+            pintarBarras(r.actividad);
+        });
+    }
+
+    $('#panel-desde, #panel-hasta').on('change', function () {
+        if ($('#panel-desde').val() && $('#panel-hasta').val()) { cargar(); }
+    });
+    $('.panel-estado').on('change', function () { if (ultimo) { pintarTarta(ultimo.pedidos); } });
+    cargar();
+});
