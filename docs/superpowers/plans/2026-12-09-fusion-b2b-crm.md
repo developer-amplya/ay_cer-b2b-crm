@@ -54,7 +54,11 @@ Chart.js (nuevo, copia local en `public/js`), traducciones `lang/*.json` del B2B
 - Usuario `amplya_administrator` (pendiente D2).
 - Tests: el gsBase falso (`tests/Support/fake_gsbase.php`) devuelve `cod_vendedor`; casos XX, `07`, vacío/erróneo; caducidad a los 600 s.
 
+
+> **Beta 2026-12-21** (plan `2026-12-18-beta-inicio-b2b.md`): hecho lo marcado como «beta» en las fases 2–5.
+
 ### Fase 2 — Conexión B2B y "actuar como cliente"
+**Beta: hecha** (`B2bGsbase`, `ClienteActivo`, selector en la barra; D4 sin confirmar).
 - Servicio `App\Services\B2bGsbase` sobre la conexión del CRM (`miConexionGsbase`) para la ventana `web_client`
   (argumentos en texto, como en el B2B), con el mismo control de errores del logon.
 - Selector de cliente activo: lista con `a_listacli_web` filtrada por vendedor (XX = todos; pendiente D4),
@@ -62,12 +66,14 @@ Chart.js (nuevo, copia local en `public/js`), traducciones `lang/*.json` del B2B
 - Tests con el gsBase falso ampliado con las acciones `web_client` usadas.
 
 ### Fase 3 — Layout, menú e idiomas
+**Beta: menú hecho** (Catálogo, Ofertas, Vencimientos y Estadísticas abren «Próximamente»; Mapa web y Ayuda pasan al menú del usuario). Idiomas y datos del vendedor, pendientes.
 - Menú del CRM ampliado: Inicio (dashboard), CRM, Catálogo, Ofertas, Mis pedidos, Stock.
 - Menú del usuario: datos del vendedor (pendiente D9), Vencimientos y Facturas, Estadísticas de compra, idioma, cerrar sesión (sin contraseña).
 - Traer `SetLocaleMiddleware`, `LocaleController` (`/lang/{locale}`) y `lang/*` del B2B; traducir login, layout y menús.
 - Título/marca: sustituir el provisional "ay-cer-B2B" cuando se decida el nombre.
 
 ### Fase 4 — Dashboard de inicio (datos ficticios)
+**Beta: hecha** (`DashboardDatos`, `/inicio/datos`, Chart.js 4.4.7 en `public/vendor`).
 - Columna 1: tarta Chart.js con Pedidos realizados / parcialmente servidos / servidos, leyenda al lado,
   rango de fechas (por defecto el mes actual), checks para filtrar los tres estados, clic en un sector → Mis pedidos
   filtrado por ese estado.
@@ -75,6 +81,7 @@ Chart.js (nuevo, copia local en `public/js`), traducciones `lang/*.json` del B2B
 - Los datos salen de una clase `DashboardDatos` con métodos por gráfico, para cambiar ficticio → real sin tocar la vista.
 
 ### Fase 5 — Pantallas del B2B con la interfaz del CRM (una sub-fase y validación por pantalla; al ser ya BS5 se adaptan, no se rehacen)
+**Beta: 5b solo consulta (lista, filtros, detalle, imprimir; sin editar/grabar/borrar) y 5c hechas.**
 - 5a Catálogo + Ofertas + carrito (`CartService`).
 - 5b Mis pedidos: lista, detalle, edición, cálculo, grabar, borrar, imprimir.
 - 5c Stock.
@@ -133,6 +140,21 @@ El usuario presenta una beta del CRM + B2B el lunes 2026-12-21 y no puede probar
 **En gsBase (lado del usuario)**
 - `VI_NOMC` con `VI_TIPC='F'` trae el nombre del cliente con el mismo código en lugar del lead (`fclientes.FC_DENO`).
 - Textos que devuelve gsBase/ws-web con el tono de la aplicación (tuteando).
+
+**Beta B2B (2026-12-18)**
+- **Datos de demostración**: `B2B_DEMO=true` solo en el `.env` local de la beta. En producción, `false` (es el valor por
+  defecto) y quitar `App\Services\B2bDemo` cuando tilepeak tenga pedidos y stock.
+- tilepeak no tiene pedidos (`a_pedidos_web` vacío) ni stock (solo el artículo comodín `0000000`): Mis pedidos, su
+  detalle y Stock **solo se han visto con datos de ejemplo y con el gsBase falso**, nunca con respuestas reales.
+- Formato real de `a_pedidos_web` y `a_ver_pedidos_web` sin comprobar: textos de «estado» (el panel agrupa por
+  «parcial» / «servid» / resto), formato de la fecha (se leen dd/mm/aaaa, dd-mm-aaaa y dd/mm/aa) y codificación de
+  los acentos (se supone ISO-8859-1, como el resto de gsBase).
+- D4: `a_listacli_web` con el código de vendedor (`01`) devuelve una lista; confirmar que son solo sus clientes. Con
+  `''` (administrador) devuelve todos.
+- D6: las barras de oportunidades y visitas pendientes son cifras fijas simuladas.
+- Stock: `usuario` va con el cliente activo o vacío; en tilepeak la respuesta es la misma en los dos casos. Las
+  unidades llegan como «0.0 uds» (con el texto): revisar cómo se pintan con datos reales.
+- Pinchar la tarta sin cliente elegido abre el selector de cliente (los datos de ejemplo no son de nadie).
 
 **Antes de producción**
 - Rotar la contraseña de `__*webuser` (está en el historial de ay-obras-nuvol, ay_CRM y este repo).
