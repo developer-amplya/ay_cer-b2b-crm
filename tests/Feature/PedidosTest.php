@@ -118,6 +118,16 @@ class PedidosTest extends TestCase
         $this->get('/pedidos/P999')->assertNotFound()->assertSee('Ese pedido no está entre los de este cliente.');
     }
 
+    public function test_numero_de_pedido_con_signos_no_llega_a_gsbase(): void
+    {
+        $this->entrar();
+
+        $this->get('/pedidos/' . rawurlencode('P001;editar'))->assertNotFound();
+        $this->get('/pedidos/' . rawurlencode("P001\tX"))->assertNotFound();
+
+        $this->assertStringNotContainsString('P001;editar', (string) file_get_contents($this->ficheroPeticionesGsbase()));
+    }
+
     public function test_detalle_sin_cliente_activo_vuelve_a_la_lista(): void
     {
         $this->entrar([], false);

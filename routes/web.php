@@ -139,7 +139,7 @@ Route::middleware(['auth', 'check.role:admin', 'check.ejercicio'])->group(functi
 
     /** B2B: Mis pedidos del cliente activo */
     Route::get('/pedidos', [PedidosController::class, 'index']);
-    Route::get('/pedidos/{id}', [PedidosController::class, 'show']);
+    Route::get('/pedidos/{id}', [PedidosController::class, 'show'])->where('id', '[A-Za-z0-9._-]+'); // va dentro del texto que se manda a gsBase
 
     /** B2B: stock disponible */
     Route::get('/stock', [StockController::class, 'index']);

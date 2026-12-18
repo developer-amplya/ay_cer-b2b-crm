@@ -428,7 +428,10 @@ $(document).ready(function () {
     // submenú entonces veremos cómo la página superior sigue marcada
     current_href = this.location.pathname.substr(1);
     $('a[href="' + current_href + '"]').parents('li,ul').addClass('active');
-    $('#main-menu .navbar-left a[href="' + sessionStorage.mainmenu_item + '"]').parents('li,ul').addClass('active');
+    // El menú superior ya llega marcado desde el servidor (layouts/menu): solo si no, se usa el último clic guardado
+    if (!$('#main-menu .navbar-left .nav-link.active').length) {
+        $('#main-menu .navbar-left a[href="' + sessionStorage.mainmenu_item + '"]').parents('li,ul').addClass('active');
+    }
 
     ////////////////////////////////////////////////////////////////////////////
     // evento: clic en un item del menú superior; guardamos en sesión la página

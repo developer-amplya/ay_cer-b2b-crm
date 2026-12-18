@@ -155,6 +155,16 @@ El usuario presenta una beta del CRM + B2B el lunes 2026-12-21 y no puede probar
 - Stock: `usuario` va con el cliente activo o vacío; en tilepeak la respuesta es la misma en los dos casos. Las
   unidades llegan como «0.0 uds» (con el texto): revisar cómo se pintan con datos reales.
 - Pinchar la tarta sin cliente elegido abre el selector de cliente (los datos de ejemplo no son de nadie).
+- Revisión final de la beta (2026-12-18), pendiente:
+  - Parámetros con forma de lista (`?desde[]=x`, `?texto[]=x`, `codigo[]=…`) dan un 500 en `/pedidos`, `/stock`,
+    `/inicio/datos` y `/b2b/cliente`: leerlos con `$request->string(...)`.
+  - Un error de gsBase (sin conexión) se ve como «no hay datos» (o, con `B2B_DEMO`, como datos de ejemplo): avisar con
+    `ConexGsbase::$ultimoError`.
+  - Los estilos del buscador de DataTables (`.dataTables_filter`) se aplican a todas las tablas del CRM: limitarlos a
+    las del B2B.
+  - Faltan tests: `/pedidos` con error de gsBase, y que un POST rechazado no cambie un cliente activo ya elegido.
+  - El cliente activo se mantiene al cambiar de ejercicio (`/select_bd`).
+  - `public/js/scripts.js` se carga sin `?v=`: al desplegar, forzar recarga para que llegue el arreglo del menú.
 
 **Antes de producción**
 - Rotar la contraseña de `__*webuser` (está en el historial de ay-obras-nuvol, ay_CRM y este repo).
