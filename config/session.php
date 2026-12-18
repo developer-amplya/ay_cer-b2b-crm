@@ -31,6 +31,12 @@ return [
 
     'lifetime' => 20,
 
+    /*
+    | Segundos sin ninguna petición tras los que se cierra la sesión (middleware CierreInactividad y cuenta
+    | atrás de la barra superior). Tiene que ser menor que 'lifetime' (en minutos).
+    */
+    'inactividad' => (int) env('SESSION_INACTIVIDAD', 600),
+
     'expire_on_close' => true,
 
     /*

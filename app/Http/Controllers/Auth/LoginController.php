@@ -85,6 +85,10 @@ class LoginController extends Controller
         if (session_status() === PHP_SESSION_ACTIVE) {
             $_SESSION = [];
         }
+        // La cuenta atrás de la barra cierra la sesión con motivo=inactividad (public/js/scripts.js)
+        if ($request->input('motivo') === 'inactividad') {
+            $request->session()->flash('error', \App\Http\Middleware\CierreInactividad::aviso());
+        }
 
         return redirect('/login');
     }

@@ -45,6 +45,8 @@ Chart.js (nuevo, copia local en `public/js`), traducciones `lang/*.json` del B2B
 - PoC validada: rama `poc/bootstrap-5` (`053c377`).
 
 ### Fase 1 — Sesión y roles unificados
+- **Hecha (2026-12-18)**: plan y estado en `2026-12-17-fase-1-sesion-roles.md` (D1–D3 resueltas; la recuperación de
+  contraseña se queda, rehecha el 2026-12-16). Lo no probado, en la fase 9.
 - `GsbaseUserProvider`: leer `cod_vendedor` de `a_valida_usuario` y guardarlo en el usuario
   (`cod_vendedor`, `es_admin` = `'XX'`, `es_vendedor` = dos dígitos). Sin `cod_vendedor` válido → (pendiente D3).
 - Middleware de inactividad (10 min) para todas las rutas con sesión; contador en la barra superior (como el B2B).
@@ -111,6 +113,11 @@ El usuario presenta una beta del CRM + B2B el lunes 2026-12-21 y no puede probar
   pantalla no tiene campos de fecha.
 - Prueba en navegador (Chromium) de las pantallas de Visitas y Futuros Clientes con un vendedor: el listado de
   Futuros Clientes y los avisos de lead ajeno no se han visto en el navegador.
+- Cierre por inactividad (Task 4): probado con 40 s, no con los 10 minutos reales. Con **varias pestañas**, cada una
+  lleva su cuenta atrás y la que llega a cero cierra la sesión aunque se esté trabajando en otra (decidir si se
+  sincronizan, p. ej. con `localStorage`). Ayuda y Mapa web no llevan contador (no usan el layout).
+- `tools/respaldo.sh` (copia automática en GitHub cada 30 min) instalado en el crontab del usuario pero **sin commit**:
+  va en la rama `respaldo/…`; falta hacerle commit en la rama de trabajo.
 
 **Migración a Bootstrap 5**
 - Task 5 (Ayuda y Mapa web) aplazada: siguen en BS3 con su propio `css/bootstrap.css` y `js/bootstrap.min.js`, que se

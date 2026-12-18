@@ -269,6 +269,22 @@ body:has(.unified-subbar) .unified-topbar {
     border-color: var(--brand-tint-300);
 }
 
+/* Cuenta atrás del cierre por inactividad; en rojo el último minuto */
+.unified-nav-right > li > .nav-timer-pill {
+    color: var(--text-muted) !important;
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    padding: 7px 9px;
+    margin-left: 4px;
+    white-space: nowrap;
+    cursor: default;
+}
+
+.unified-nav-right > li > .nav-timer-pill.casi-fuera {
+    color: var(--danger) !important;
+}
+
 .unified-nav-right > li > a.nav-user-pill {
     background-color: var(--bg-subtle) !important;
     color: var(--text-main) !important;

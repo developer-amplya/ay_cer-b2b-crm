@@ -49,6 +49,15 @@
                             </a>
                         </li>
                         <li class="nav-item">
+                            {{-- Cuenta atrás del cierre por inactividad (CierreInactividad); la mueve public/js/scripts.js --}}
+                            @php $segundosInactividad = (int) config('session.inactividad', 600); @endphp
+                            <span class="nav-link nav-timer-pill" id="contador-inactividad" data-segundos="{{ $segundosInactividad }}" title="Si no haces nada en este tiempo, cerramos tu sesión">
+                                <i class="bi bi-clock"></i>
+                                <span class="d-none d-lg-inline">Desconexión:</span>
+                                <span id="contador-inactividad-texto">{{ sprintf('%02d:%02d', intdiv($segundosInactividad, 60), $segundosInactividad % 60) }}</span>
+                            </span>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link nav-logout-btn" href="{{ url('/logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();" title="Cerrar sesión">
                                 <i class="bi bi-box-arrow-right"></i> <span>Salir</span>
                             </a>
@@ -56,6 +65,7 @@
                     </ul>
                     <form id="logout-form" action="{{ url('/logout') }}" method="POST" style="display: none;">
                         {{ csrf_field() }}
+                        <input type="hidden" name="motivo" id="logout-motivo" value="">
                     </form>
                 </div>
             </div>

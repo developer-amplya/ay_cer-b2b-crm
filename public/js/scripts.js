@@ -21,6 +21,37 @@ $(document).ready(function () {
         sessionStorage.rutas_origen = JSON.stringify(rutas_origen);
     });
 
+    /* Cierre por inactividad (middleware CierreInactividad) *******************
+     * Cuenta atrás en la barra superior. Cada petición AJAX cuenta como actividad también en el servidor, así
+     * que la reinicia. A cero cierra la sesión (el login avisa del motivo). Si el servidor ya la cerró, una
+     * petición AJAX recibe 401 con la dirección del login y vamos allí en vez de quedarnos con un error mudo. */
+    (function () {
+        var $contador = $('#contador-inactividad');
+        if (!$contador.length) return;
+        var total = parseInt($contador.data('segundos'), 10) || 600;
+        var fin = Date.now() + total * 1000; // con la hora: el navegador frena los intervalos en segundo plano
+        var dos = function (n) { return (n < 10 ? '0' : '') + n; };
+        var pintar = function () {
+            var quedan = Math.max(0, Math.ceil((fin - Date.now()) / 1000));
+            $('#contador-inactividad-texto').text(dos(Math.floor(quedan / 60)) + ':' + dos(quedan % 60));
+            $contador.toggleClass('casi-fuera', quedan <= 60);
+            if (quedan === 0) {
+                clearInterval(reloj);
+                $('#logout-motivo').val('inactividad');
+                $('#logout-form').submit();
+            }
+        };
+        var reloj = setInterval(pintar, 1000);
+        $(document).ajaxComplete(function (e, xhr) {
+            if (xhr.status === 401) {
+                window.location.href = (xhr.responseJSON && xhr.responseJSON.redirect) || '/login';
+                return;
+            }
+            fin = Date.now() + total * 1000;
+            pintar();
+        });
+    })();
+
     /* Inicializar los tooltip para toda la web *******************************/
     $('[data-bs-toggle="tooltip"]').tooltip();
 

@@ -32,7 +32,8 @@ en el grupo web controla los 10 minutos; el layout pinta el contador.
   (fechas del listado de visitas como `dd\mm\aaaa`, `App\Services\FechaGsbase`). Las tres con push.
 - **Task 3** hecha y con commit el 2026-12-18 **sin la validación completa del usuario** (no le da tiempo antes de la
   beta del lunes): lo que falta por probar está en la fase 9 del plan general. 150 tests en verde.
-- **Siguiente:** Task 4.
+- **Task 4** hecha el 2026-12-18 (cierre a los 10 minutos sin actividad): 159 tests en verde y prueba en Chromium con
+  `SESSION_INACTIVIDAD=40`. **Fase 1 terminada**; lo no probado, en la fase 9 del plan general.
 
 ## Restricciones
 
@@ -141,14 +142,20 @@ documento 0, presupuestos y visitas del 00000 OK; 00001 → 403 con el aviso. Si
 **Interfaces:**
 - `config('session.inactividad')` = 600 (segundos), `SESSION_INACTIVIDAD` en `.env.example`.
 
-- [ ] Tests: con sesión iniciada, una petición a los 599 s sigue dentro y renueva; a los 601 s → `/login` con
+- [x] Tests: con sesión iniciada, una petición a los 599 s sigue dentro y renueva; a los 601 s → `/login` con
   «Tu sesión se ha cerrado tras 10 minutos sin actividad.» y `assertGuest()`; en AJAX (`X-Requested-With`) → 401 JSON
   con `redirect: /login`; las pantallas de invitado no se ven afectadas; el layout lleva el contador con `600`.
-- [ ] Implementar middleware (marca `ultima_actividad` en sesión; al caducar `Auth::logout()`, `invalidate()`, `regenerateToken()`).
-- [ ] Contador «Desconexión: 10:00» en la barra (como el B2B); a 0 envía el formulario de logout (POST).
-- [ ] Vivo en Chromium: el contador baja, una búsqueda lo reinicia. Commit.
+- [x] Implementar middleware (marca `ultima_actividad` en sesión; al caducar `Auth::logout()`, `invalidate()`, `regenerateToken()`).
+- [x] Contador «Desconexión: 10:00» en la barra (como el B2B); a 0 envía el formulario de logout (POST).
+- [x] Vivo en Chromium: el contador baja, una búsqueda lo reinicia. Commit.
+
+**Hecho:** `CierreInactividad` en el grupo web (anota `ultima_actividad` también tras la petición del login), 401 JSON
+con `redirect` también para AJAX sin sesión (`bootstrap/app.php`), logout con `motivo=inactividad` → aviso en el login,
+contador «Desconexión: mm:ss» en `menu.blade.php` (rojo el último minuto; cuenta con la hora, no con los ticks),
+`SesionTimeOut` borrado. Chromium (40 s): baja, una petición AJAX lo reinicia, a cero → login con el aviso; con el
+cierre de la cuenta atrás desactivado, la petición AJAX tras caducar el servidor lleva al login. Sin errores JS.
 
 ### Cierre de la fase
 
-- [ ] Actualizar el plan general (fase 1 hecha, D1–D3 resueltas, recuperación de contraseña fuera de "quitar").
-- [ ] Batería completa, validación del usuario y push cuando lo pida.
+- [x] Actualizar el plan general (fase 1 hecha, D1–D3 resueltas, recuperación de contraseña fuera de "quitar").
+- [x] Batería completa, validación del usuario y push cuando lo pida.

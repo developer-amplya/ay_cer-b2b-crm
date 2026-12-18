@@ -24,6 +24,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Web middleware group
         $middleware->web(append: [
             \App\Http\Middleware\cacheControl::class,
+            \App\Http\Middleware\CierreInactividad::class, // 10 minutos sin actividad → login
         ]);
 
         // Aliases
@@ -75,7 +76,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Unauthenticated -> redirect to login
         $exceptions->render(function (AuthenticationException $e, Request $request) {
             if ($request->expectsJson() || $request->ajax()) {
-                return response()->json(['error' => 'Unauthenticated.'], 401);
+                return response()->json(['error' => 'Unauthenticated.', 'redirect' => url('/login')], 401);
             }
             return redirect()->guest('login');
         });
