@@ -23,6 +23,10 @@
  *   emails            (opcional) {usuario: email} para a_recupera_email|ws-web (si no está: code "01")
  *   respuesta_cambia_password (opcional) objeto que devuelve a_cambia_password|ws-web; por defecto
  *                     {"code": "00", "msg_error": "Password cambiado con éxito"} (en UTF-8, como gsBase)
+ *   web_client        (opcional) {acción: {clave: respuesta}} para la ventana web_client (portal B2B). La clave es
+ *                     el argumento tal cual; en a_stock_disponible, el consulta_web de su JSON. Sin clave →
+ *                     respuesta vacía. La respuesta sale en ISO-8859-1, como la de gsBase.
+ *   web_client_errores (opcional) {acción: texto}: esa acción de web_client contesta con error (tras el separador)
  *
  * p_logon se rechaza si el ejercicio va vacío, como hace gsBase:
  *   "No existe <gestora>,<app>,"
@@ -124,6 +128,18 @@ $responder = function (string $comando) use ($escenario, $puerto, $sep): string 
     }
     if ($orden === 'a_update|ws-web' && isset($escenario['respuesta_update'])) {
         return json_encode($escenario['respuesta_update']) . $sep;
+    }
+    if (str_ends_with($orden, '|web_client')) {
+        $accion = substr($orden, 0, -strlen('|web_client'));
+        if (isset($escenario['web_client_errores'][$accion])) {
+            return $sep . $escenario['web_client_errores'][$accion];
+        }
+        $clave = $argum;
+        if ($accion === 'a_stock_disponible') {
+            $clave = (string) ((json_decode($argum, true) ?: [])['consulta_web'] ?? '');
+        }
+        $res = (string) ($escenario['web_client'][$accion][$clave] ?? '');
+        return mb_convert_encoding($res, 'ISO-8859-1', 'UTF-8') . $sep;
     }
     return "{$sep}Orden desconocida en el gsBase falso: {$orden}";
 };
