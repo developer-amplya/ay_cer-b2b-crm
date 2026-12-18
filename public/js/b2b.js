@@ -52,3 +52,19 @@
         bootstrap.Modal.getOrCreateInstance(document.getElementById('modal-cliente')).show();
     };
 })(jQuery);
+
+/* Tablas del B2B (Mis pedidos): buscador y orden en el navegador */
+jQuery(function ($) {
+    if (!$.fn.DataTable) { return; }
+    $('table.tabla-b2b').each(function () {
+        $(this).DataTable({
+            paging: true, pageLength: 25, lengthChange: false, info: false,
+            order: [[1, 'desc']],
+            columnDefs: [{ targets: 'no-orden', orderable: false, searchable: false }],
+            language: {
+                sSearch: 'Buscar:', sZeroRecords: 'No hay pedidos que coincidan con la búsqueda',
+                sEmptyTable: 'No hay pedidos', oPaginate: { sNext: 'Siguiente', sPrevious: 'Anterior', sFirst: 'Primero', sLast: 'Último' }
+            }
+        });
+    });
+});
