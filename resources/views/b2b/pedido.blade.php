@@ -21,7 +21,7 @@
     @endif
 
     <div class="table-responsive">
-        <table class="table align-middle tabla-detalle">
+        <table class="table align-middle tabla-detalle tabla-apilable">
             <thead class="table-light">
                 <tr>
                     <th>Código</th>
@@ -39,16 +39,16 @@
             <tbody>
                 @forelse ($pedido['lineas'] as $l)
                     <tr>
-                        <td class="fw-semibold">{{ $l['codigo'] }}</td>
-                        <td>{{ $l['descripcion'] }}</td>
-                        <td class="text-end">{{ $l['cantidad'] }}</td>
-                        <td class="text-end">{{ $l['precio'] }} €</td>
-                        <td class="text-end">{{ $l['dto'] }}</td>
-                        <td class="text-center">{{ $l['palets'] }}</td>
-                        <td class="text-center">{{ $l['cajas'] }}</td>
-                        <td class="text-center">{{ $l['piezas'] }}</td>
-                        <td class="text-end">{{ number_format($l['importe'], 2, ',', '.') }} €</td>
-                        <td class="text-end">{{ number_format($l['peso'], 2, ',', '.') }} Kg</td>
+                        <td class="fw-semibold" data-label="Código">{{ $l['codigo'] }}</td>
+                        <td data-label="Descripción">{{ $l['descripcion'] }}</td>
+                        <td class="text-end" data-label="Cant. m²">{{ $l['cantidad'] }}</td>
+                        <td class="text-end" data-label="Precio">{{ $l['precio'] }} €</td>
+                        <td class="text-end" data-label="Dto %">{{ $l['dto'] }}</td>
+                        <td class="text-center" data-label="Palets">{{ $l['palets'] }}</td>
+                        <td class="text-center" data-label="Cajas">{{ $l['cajas'] }}</td>
+                        <td class="text-center" data-label="Piezas">{{ $l['piezas'] }}</td>
+                        <td class="text-end" data-label="Importe">{{ number_format($l['importe'], 2, ',', '.') }} €</td>
+                        <td class="text-end" data-label="Peso">{{ number_format($l['peso'], 2, ',', '.') }} Kg</td>
                     </tr>
                 @empty
                     <tr><td colspan="10" class="text-center text-muted py-4">Este pedido no tiene líneas.</td></tr>
@@ -56,9 +56,9 @@
             </tbody>
             <tfoot>
                 <tr class="fw-bold">
-                    <td colspan="8" class="text-end">Total</td>
-                    <td class="text-end">{{ number_format($pedido['total']['importe'], 2, ',', '.') }} €</td>
-                    <td class="text-end">{{ number_format($pedido['total']['peso'], 2, ',', '.') }} Kg</td>
+                    <td colspan="8" class="text-end total-etiqueta">Total</td>
+                    <td class="text-end" data-label="Total importe">{{ number_format($pedido['total']['importe'], 2, ',', '.') }} €</td>
+                    <td class="text-end" data-label="Total peso">{{ number_format($pedido['total']['peso'], 2, ',', '.') }} Kg</td>
                 </tr>
             </tfoot>
         </table>

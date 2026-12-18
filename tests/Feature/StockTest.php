@@ -54,7 +54,9 @@ class StockTest extends TestCase
 
         $this->get('/stock?texto=porcelana')->assertOk()
             ->assertSee('Porcelánico 60x60')->assertSee('8400000000001')->assertSee('T1/C2')->assertSee('120')
-            ->assertDontSee('Datos de demostración');
+            ->assertDontSee('Datos de demostración')
+            ->assertSee('tabla-apilable', false)
+            ->assertSee('data-label="Uds. disponibles"', false);
     }
 
     public function test_manda_el_cliente_activo_como_usuario(): void

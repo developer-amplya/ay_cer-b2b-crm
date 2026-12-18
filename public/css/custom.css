@@ -1578,3 +1578,49 @@ label { margin-bottom: 3px; }                       /* BS5 quita el margen infer
     border: 1px solid var(--border-strong);
     border-radius: 8px;
 }
+
+/* B2B en móvil: cada fila de tabla (.tabla-apilable) es una tarjeta con la etiqueta de cada dato (data-label) */
+.enlace-pedido { color: inherit; text-decoration: none; }
+.enlace-pedido:hover { color: var(--brand-primary); text-decoration: underline; }
+@media (max-width: 767.98px) {
+    .tabla-apilable thead { display: none; }
+    .tabla-apilable, .tabla-apilable tbody, .tabla-apilable tfoot, .tabla-apilable tr { display: block; width: 100% !important; }
+    .tabla-apilable tr {
+        margin-bottom: 12px;
+        padding: 6px 14px;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+    }
+    .tabla-apilable td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding: 6px 0 !important;
+        border: none !important;
+        text-align: right !important;
+    }
+    .tabla-apilable td::before {
+        content: attr(data-label);
+        flex-shrink: 0;
+        font-weight: 600;
+        font-size: 12px;
+        color: var(--text-muted);
+        text-align: left;
+    }
+    .tabla-apilable td:not([data-label])::before { content: none; }
+    .tabla-apilable td.celda-accion { justify-content: flex-end; }
+    .tabla-apilable td.total-etiqueta { display: none; }
+    .tabla-apilable tfoot tr { background: var(--brand-tint-50); border-color: var(--brand-tint-200); }
+    .table-responsive:has(> .tabla-apilable) { overflow-x: visible; }
+    .dataTables_wrapper .dataTables_filter { text-align: left; }
+    .dataTables_wrapper .dataTables_filter input { width: calc(100% - 70px); }
+}
+
+/* Menú plegado: la pastilla del cliente ocupa todo el ancho */
+@media (max-width: 1199.98px) {
+    .unified-nav-right > li > a.nav-client-pill { max-width: none; }
+}
+/* Importes, precios y pesos sin partir en dos líneas */
+.tabla-detalle td.text-end, .tabla-detalle th.text-end, .tabla-b2b td.text-end { white-space: nowrap; }

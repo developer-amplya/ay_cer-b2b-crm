@@ -49,7 +49,7 @@
             <div class="b2b-vacio">No hay pedidos con estos filtros.</div>
         @else
             <div>
-                <table class="table table-hover align-middle tabla-b2b" id="tabla-pedidos" style="width: 100%">
+                <table class="table table-hover align-middle tabla-b2b tabla-apilable" id="tabla-pedidos" style="width: 100%">
                     <thead class="table-light">
                         <tr>
                             <th>Nº pedido</th>
@@ -64,12 +64,12 @@
                         @foreach ($pedidos as $p)
                             @php $f = \App\Services\B2bDatos::leerFecha($p['fecha']); @endphp
                             <tr>
-                                <td class="fw-semibold">{{ $p['numero'] }}</td>
-                                <td data-order="{{ $f?->format('Ymd') ?? '0' }}">{{ $p['fecha'] }}</td>
-                                <td><span class="badge {{ $grupos[$p['grupo']][1] }}">{{ $p['estado'] !== '' ? $p['estado'] : $grupos[$p['grupo']][0] }}</span></td>
-                                <td class="text-end" data-order="{{ $p['importe'] }}">{{ number_format($p['importe'], 2, ',', '.') }} €</td>
-                                <td class="text-end" data-order="{{ $p['peso'] }}">{{ number_format($p['peso'], 2, ',', '.') }} Kg</td>
-                                <td class="text-center"><a href="{{ url('/pedidos/'.rawurlencode($p['numero'])) }}" class="btn btn-sm btn-secondary"><i class="bi bi-eye"></i> Ver</a></td>
+                                <td class="fw-semibold" data-label="Nº pedido"><a href="{{ url('/pedidos/'.rawurlencode($p['numero'])) }}" class="enlace-pedido">{{ $p['numero'] }}</a></td>
+                                <td data-label="Fecha" data-order="{{ $f?->format('Ymd') ?? '0' }}">{{ $p['fecha'] }}</td>
+                                <td data-label="Estado"><span class="badge {{ $grupos[$p['grupo']][1] }}">{{ $p['estado'] !== '' ? $p['estado'] : $grupos[$p['grupo']][0] }}</span></td>
+                                <td class="text-end" data-label="Importe" data-order="{{ $p['importe'] }}">{{ number_format($p['importe'], 2, ',', '.') }} €</td>
+                                <td class="text-end" data-label="Peso" data-order="{{ $p['peso'] }}">{{ number_format($p['peso'], 2, ',', '.') }} Kg</td>
+                                <td class="text-center celda-accion"><a href="{{ url('/pedidos/'.rawurlencode($p['numero'])) }}" class="btn btn-sm btn-secondary"><i class="bi bi-eye"></i> Ver</a></td>
                             </tr>
                         @endforeach
                     </tbody>
