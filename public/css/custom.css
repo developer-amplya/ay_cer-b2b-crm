@@ -1487,3 +1487,27 @@ label { margin-bottom: 3px; }                       /* BS5 quita el margen infer
     --altcha-checkbox-border-radius: .3rem;
     display: block;
 }
+
+/* B2B: páginas «Próximamente» */
+.proximamente-card {
+    max-width: 560px;
+    margin: 48px auto;
+    padding: 40px 32px;
+    text-align: center;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+}
+.proximamente-icono {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    margin-bottom: 16px;
+    border-radius: 50%;
+    font-size: 32px;
+    color: var(--brand-primary);
+    background: var(--brand-tint-50);
+}
+.proximamente-card p { color: var(--text-muted); margin-bottom: 24px; }

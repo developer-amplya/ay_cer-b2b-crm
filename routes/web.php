@@ -12,6 +12,7 @@ use App\Http\Controllers\gestiondocumentosController;
 use App\Http\Controllers\impresionController;
 use App\Http\Controllers\inicioController;
 use App\Http\Controllers\mapawebController;
+use App\Http\Controllers\ProximamenteController;
 use App\Http\Controllers\recuperaPassController;
 use App\Http\Controllers\visitasController;
 use Illuminate\Support\Facades\Auth;
@@ -130,4 +131,8 @@ Route::middleware(['auth', 'check.role:admin', 'check.ejercicio'])->group(functi
     Route::get('/b2b/clientes', [B2bClienteController::class, 'lista']);
     Route::post('/b2b/cliente', [B2bClienteController::class, 'fijar']);
     Route::post('/b2b/cliente/quitar', [B2bClienteController::class, 'quitar']);
+
+    /** B2B: secciones que aún no están hechas */
+    Route::get('/proximamente/{seccion}', [ProximamenteController::class, 'show'])
+        ->where('seccion', 'catalogo|ofertas|vencimientos|estadisticas');
 });

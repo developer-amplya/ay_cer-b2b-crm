@@ -13,9 +13,15 @@
 
                 <div class="collapse navbar-collapse" id="main-menu">
                     <ul class="navbar-nav navbar-left me-auto">
+                        <li class="nav-item"><a class="nav-link {{ request()->is('/', 'inicio') ? 'active' : '' }}" href="{{ url('/inicio') }}">Inicio</a></li>
                         @if (!in_array('crm',auth()->user()->accesos))
-                            <li class="nav-item"><a class="nav-link" href="crm">CRM</a></li>
+                            <li class="nav-item"><a class="nav-link {{ request()->is('crm', 'visitas*', 'fclientes*') ? 'active' : '' }}" href="{{ url('/crm') }}">CRM</a></li>
                         @endif
+                        {{-- B2B: lo que aún no está hecho abre «Próximamente» --}}
+                        <li class="nav-item"><a class="nav-link {{ request()->is('proximamente/catalogo') ? 'active' : '' }}" href="{{ url('/proximamente/catalogo') }}">Catálogo</a></li>
+                        <li class="nav-item"><a class="nav-link {{ request()->is('proximamente/ofertas') ? 'active' : '' }}" href="{{ url('/proximamente/ofertas') }}">Ofertas</a></li>
+                        <li class="nav-item"><a class="nav-link {{ request()->is('pedidos*') ? 'active' : '' }}" href="{{ url('/pedidos') }}">Mis pedidos</a></li>
+                        <li class="nav-item"><a class="nav-link {{ request()->is('stock*') ? 'active' : '' }}" href="{{ url('/stock') }}">Stock</a></li>
                     </ul>
 
                     <ul class="navbar-nav unified-nav-right align-items-md-center">
@@ -42,11 +48,15 @@
                                 </a>
                             @endif
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link nav-user-pill" href="#">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link nav-user-pill dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="bi bi-person"></i>
                                 <span>{{ Auth::user()->nombre }}</span>
                             </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="{{ url('/proximamente/vencimientos') }}"><i class="bi bi-receipt"></i> Vencimientos y facturas</a></li>
+                                <li><a class="dropdown-item" href="{{ url('/proximamente/estadisticas') }}"><i class="bi bi-bar-chart"></i> Estadísticas</a></li>
+                            </ul>
                         </li>
                         <li class="nav-item">
                             {{-- Cliente activo del B2B (ClienteActivo); el modal está en b2b/_modal_cliente --}}
