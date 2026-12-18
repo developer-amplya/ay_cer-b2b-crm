@@ -15,6 +15,7 @@ use App\Http\Controllers\mapawebController;
 use App\Http\Controllers\PedidosController;
 use App\Http\Controllers\ProximamenteController;
 use App\Http\Controllers\recuperaPassController;
+use App\Http\Controllers\StockController;
 use App\Http\Controllers\visitasController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -136,6 +137,9 @@ Route::middleware(['auth', 'check.role:admin', 'check.ejercicio'])->group(functi
     /** B2B: Mis pedidos del cliente activo */
     Route::get('/pedidos', [PedidosController::class, 'index']);
     Route::get('/pedidos/{id}', [PedidosController::class, 'show']);
+
+    /** B2B: stock disponible */
+    Route::get('/stock', [StockController::class, 'index']);
 
     /** B2B: secciones que aún no están hechas */
     Route::get('/proximamente/{seccion}', [ProximamenteController::class, 'show'])
