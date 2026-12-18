@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ajaxController;
 use App\Http\Controllers\ayudaController;
+use App\Http\Controllers\B2bClienteController;
 use App\Http\Controllers\crmController;
 use App\Http\Controllers\enviomailController;
 use App\Http\Controllers\excelController;
@@ -124,4 +125,9 @@ Route::middleware(['auth', 'check.role:admin', 'check.ejercicio'])->group(functi
     Route::post('/obtener_registros/{entidad}/{campo}/{valor}', [ajaxController::class, 'obtenerRegistros']);
     Route::post('/obtener_registro/{entidad}/{id}', [ajaxController::class, 'obtenerUnRegistro']);
     Route::post('/obtener_registros_preguntas_orden/{entidad}/{preguntas}/{orden}/{campos}', [ajaxController::class, 'obtenerTodosRegistros'])->where('preguntas', '.*');
+
+    /** B2B: cliente activo (barra superior) */
+    Route::get('/b2b/clientes', [B2bClienteController::class, 'lista']);
+    Route::post('/b2b/cliente', [B2bClienteController::class, 'fijar']);
+    Route::post('/b2b/cliente/quitar', [B2bClienteController::class, 'quitar']);
 });

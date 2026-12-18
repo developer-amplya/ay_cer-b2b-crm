@@ -269,6 +269,30 @@ body:has(.unified-subbar) .unified-topbar {
     border-color: var(--brand-tint-300);
 }
 
+/* Cliente activo del B2B */
+.unified-nav-right > li > a.nav-client-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 260px;
+    background: var(--bg-surface) !important;
+    color: var(--brand-dark) !important;
+    border: 1px dashed var(--brand-tint-300);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 11px;
+    margin-left: 4px;
+}
+.unified-nav-right > li > a.nav-client-pill span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.unified-nav-right > li > a.nav-client-pill:hover {
+    background: var(--brand-tint-50) !important;
+    border-style: solid;
+}
+
 /* Cuenta atrás del cierre por inactividad; en rojo el último minuto */
 .unified-nav-right > li > .nav-timer-pill {
     color: var(--text-muted) !important;

@@ -82,6 +82,10 @@
 
         <script src="{{asset('js/list.min.js')}}"></script>
         <script src="{{asset('js/scripts.js')}}"></script>
+        @auth
+            @include('b2b._modal_cliente')
+            <script src="{{asset('js/b2b.js')}}?v=1"></script>
+        @endauth
 
     </body>
 

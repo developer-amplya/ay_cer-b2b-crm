@@ -49,6 +49,14 @@
                             </a>
                         </li>
                         <li class="nav-item">
+                            {{-- Cliente activo del B2B (ClienteActivo); el modal está en b2b/_modal_cliente --}}
+                            @php $clienteActivo = app(\App\Services\ClienteActivo::class)->actual(); @endphp
+                            <a href="#" class="nav-link nav-client-pill" id="cliente-activo" data-bs-toggle="modal" data-bs-target="#modal-cliente" title="{{ $clienteActivo ? $clienteActivo['codigo'].' · '.$clienteActivo['nombre'] : 'Elige el cliente con el que trabajas' }}">
+                                <i class="bi bi-shop"></i>
+                                <span>{{ $clienteActivo ? 'Cliente: '.$clienteActivo['nombre'] : 'Elige cliente' }}</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
                             {{-- Cuenta atrás del cierre por inactividad (CierreInactividad); la mueve public/js/scripts.js --}}
                             @php $segundosInactividad = (int) config('session.inactividad', 600); @endphp
                             <span class="nav-link nav-timer-pill" id="contador-inactividad" data-segundos="{{ $segundosInactividad }}" title="Si no haces nada en este tiempo, cerramos tu sesión">
