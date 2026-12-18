@@ -1624,3 +1624,60 @@ label { margin-bottom: 3px; }                       /* BS5 quita el margen infer
 }
 /* Importes, precios y pesos sin partir en dos líneas */
 .tabla-detalle td.text-end, .tabla-detalle th.text-end, .tabla-b2b td.text-end { white-space: nowrap; }
+
+/* B2B con el aspecto de las ventanas del CRM (mismas reglas que layouts/fclientes y layouts/visitas) */
+.gs-window-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 4px 0 10px 0;
+    margin-bottom: 8px;
+    border-bottom: 1px solid #e7e5e4;
+}
+.gs-window-header .page-title { margin: 0; font-size: 20px; font-weight: 700; color: #1c1917; }
+.gs-header-cliente {
+    background: var(--brand-tint-50);
+    border: 1px solid var(--brand-tint-200);
+    color: var(--brand-dark);
+    font-weight: 700;
+    font-size: 13px;
+    padding: 4px 12px;
+    border-radius: 6px;
+}
+#tabs.gs-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    border-bottom: 2px solid #ea580c;
+    margin-bottom: 0;
+    background: #faf8f5;
+    border-radius: 6px 6px 0 0;
+    padding: 4px 4px 0 4px;
+}
+#tabs.gs-tabs > .nav-item { margin-bottom: -2px; }
+#tabs.gs-tabs .nav-link {
+    border: 1px solid transparent;
+    border-radius: 6px 6px 0 0;
+    padding: 8px 16px;
+    margin-right: 3px;
+    color: #44403c;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 600;
+}
+#tabs.gs-tabs .nav-link.active {
+    color: #c2410c;
+    background: #ffffff;
+    border: 1px solid #fed7aa;
+    border-bottom-color: transparent;
+    font-weight: 700;
+}
+.b2b-ventana .gs-panel-body { padding: 16px 20px; }
+.b2b-ventana .buttons-area { margin: 16px 20px 0; }
+.b2b-ventana .b2b-filtros { margin-bottom: 16px; }
+@media print {
+    .unified-subbar, .gs-tabs { display: none !important; }
+    .tab-content { border: none; box-shadow: none; }
+}
+.b2b-pagina.b2b-ventana { padding-top: 0; }

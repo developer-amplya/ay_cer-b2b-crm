@@ -47,6 +47,17 @@ class StockTest extends TestCase
         $this->assertStringNotContainsString('a_stock_disponible', $this->peticiones());
     }
 
+    public function test_stock_tiene_el_aspecto_del_crm(): void
+    {
+        $this->entrar();
+
+        $this->get('/stock')->assertOk()
+            ->assertSee('class="unified-subbar"', false)
+            ->assertSee('<li class="nav-item active"><a class="nav-link" href="' . url('/stock') . '">Stock</a></li>', false)
+            ->assertSee('B2B <span class="bi bi-chevron-right"></span> Stock', false)
+            ->assertSee('<ul class="nav nav-tabs gs-tabs" id="tabs">', false);
+    }
+
     public function test_busqueda_real(): void
     {
         config(['b2b.demo' => true]);

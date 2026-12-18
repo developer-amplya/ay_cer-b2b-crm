@@ -16,7 +16,7 @@
         <link rel="stylesheet" href="{{asset('vendor/bootstrap-icons-1.11.3/bootstrap-icons.min.css')}}"/>
         <link rel="stylesheet" type="text/css" href="{{asset('css/jquery.dataTables.min.css')}}"/><!-- CSS de los Datatables -->
         <link rel="stylesheet" type="text/css" href="{{asset('css/bootstrap-datepicker.css')}}"/><!-- CSS de los Datepickers -->
-        <link rel="stylesheet" type="text/css" href="{{asset('css/custom.css')}}?v=3.0"/>
+        <link rel="stylesheet" type="text/css" href="{{asset('css/custom.css')}}?v=3.2"/>
 
         <link rel="shortcut icon" href="{{asset('images/favicon.ico')}}?v=tilepeak" type="image/x-icon">
 
@@ -81,10 +81,10 @@
         </footer>
 
         <script src="{{asset('js/list.min.js')}}"></script>
-        <script src="{{asset('js/scripts.js')}}"></script>
+        <script src="{{asset('js/scripts.js')}}?v=2"></script>
         @auth
             @include('b2b._modal_cliente')
-            <script src="{{asset('js/b2b.js')}}?v=1"></script>
+            <script src="{{asset('js/b2b.js')}}?v=2"></script>
         @endauth
 
     </body>

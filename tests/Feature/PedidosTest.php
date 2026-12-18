@@ -54,7 +54,7 @@ class PedidosTest extends TestCase
         $this->entrar();
 
         $this->get('/pedidos')->assertOk()
-            ->assertSee('Mis pedidos · AZTECA PRODUCTS')
+            ->assertSee('ES00018 · AZTECA PRODUCTS')
             ->assertSee('P001')->assertSee('P002')
             ->assertSee('1.200,50 €')->assertSee('800,00 Kg')
             ->assertSee(url('/pedidos/P001'), false)
@@ -74,6 +74,23 @@ class PedidosTest extends TestCase
             ->assertSee('tabla-apilable', false)
             ->assertSee('data-label="Descripción"', false)
             ->assertSee('data-label="Peso"', false);
+    }
+
+    public function test_mis_pedidos_tiene_el_aspecto_del_crm(): void
+    {
+        $this->entrar();
+
+        $this->get('/pedidos')->assertOk()
+            ->assertSee('class="unified-subbar"', false)
+            ->assertSee('<span class="subbar-label"><i class="bi bi-box-seam"></i> B2B</span>', false)
+            ->assertSee('<li class="nav-item active"><a class="nav-link" href="' . url('/pedidos') . '">Mis pedidos</a></li>', false)
+            ->assertSee('B2B <span class="bi bi-chevron-right"></span> Mis pedidos', false)
+            ->assertSee('<ul class="nav nav-tabs gs-tabs" id="tabs">', false)
+            ->assertSee('class="tab-content', false);
+        $this->get('/pedidos/P001')->assertOk()
+            ->assertSee('class="unified-subbar"', false)
+            ->assertSee('B2B <span class="bi bi-chevron-right"></span> Mis pedidos <span class="bi bi-chevron-right"></span> Pedido P001', false)
+            ->assertSee('class="buttons-area', false);
     }
 
     public function test_filtra_por_estado(): void
