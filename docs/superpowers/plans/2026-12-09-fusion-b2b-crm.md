@@ -90,6 +90,52 @@ Chart.js (nuevo, copia local en `public/js`), traducciones `lang/*.json` del B2B
 - Retirar lo que no se use del B2B (p. ej. `MultiDomainMiddleware`/`config/domains.php` si el logo pasa a admin; pendiente D8).
 - Quitar el acceso sin contraseña de `amplya_administrator` antes de producción.
 
+### Fase 9 — Pruebas y pendientes (decidido 2026-12-18: se deja todo para el final, tras la beta)
+
+El usuario presenta una beta del CRM + B2B el lunes 2026-12-21 y no puede probar todo al 100 %. Lo que sigue quedó
+**sin probar o por hacer** y se cierra en esta fase.
+
+**Fase 1 — sin probar**
+- Task 3 (futuros clientes del vendedor): commit sin la validación completa del usuario. Ver sus notas en
+  `2026-12-17-fase-1-sesion-roles.md`.
+- Traspasar a cliente y archivar acción: solo con el gsBase falso, no en vivo (escriben en tilepeak). Ojo: antes
+  traspasar daba de alta un cliente vacío y archivar dejaba en `FC_TRES` solo la última acción; puede haber datos así
+  en tilepeak de pruebas anteriores.
+- El administrador (`XX`) en vivo: no hay usuario `amplya_administrator` con el que entrar (D2). Comprobar que ve
+  todas las visitas (incluida la `00000`, sin vendedor) y todos los futuros clientes, y que elige vendedor y consultor.
+- Que existan en tilepeak futuros clientes de otro vendedor: los 00001–00025 no los abre test.amplya, pero no se sabe
+  si existen.
+- Pestaña de visitas del CRM de un lead propio: enseña todas sus visitas aunque alguna sea de otro vendedor
+  (decisión tomada sin consultar; confirmar).
+- Listado de futuros clientes: el filtro de fecha de la próxima acción (`FC_FPA`) está en el servidor, pero la
+  pantalla no tiene campos de fecha.
+- Prueba en navegador (Chromium) de las pantallas de Visitas y Futuros Clientes con un vendedor: el listado de
+  Futuros Clientes y los avisos de lead ajeno no se han visto en el navegador.
+
+**Migración a Bootstrap 5**
+- Task 5 (Ayuda y Mapa web) aplazada: siguen en BS3 con su propio `css/bootstrap.css` y `js/bootstrap.min.js`, que se
+  borran al cerrarla.
+- Task 6 (un solo layout BS5): según la memoria del 2026-12-15, pendiente de validación del usuario.
+
+**Documentos de Futuros Clientes**
+- El registro se creó con id `0`: hay que decidir cómo se genera el id (el siguiente podría chocar con él).
+- ws-web contesta «¡Listo! Visita guardada.» también para documentos.
+- `DU_NM` (nombre original del fichero) no se envía: la descarga sale sin extensión.
+- `storage/app/documental/` (copias locales de los documentos subidos) no está en `.gitignore`.
+
+**En gsBase (lado del usuario)**
+- `VI_NOMC` con `VI_TIPC='F'` trae el nombre del cliente con el mismo código en lugar del lead (`fclientes.FC_DENO`).
+- Textos que devuelve gsBase/ws-web con el tono de la aplicación (tuteando).
+
+**Antes de producción**
+- Rotar la contraseña de `__*webuser` (está en el historial de ay-obras-nuvol, ay_CRM y este repo).
+- `.env.example` con los valores de producción (8124, amplya-gestion, gsges_amp).
+- Altcha: HTTPS (`crypto.subtle`) y `ALTCHA_HMAC_KEY` en el `.env` del servidor.
+- Recuperar contraseña: SMTP de producción configurado y probado.
+- `amplya_administrator` con contraseña real.
+- `APP_DEBUG=true` / `APP_ENV=local` en la producción actual de tile; `public/webservice` inseguro en ay-obras-nuvol.
+- Al desplegar: `php artisan view:clear`.
+
 ## Dudas abiertas
 
 - **D1** `cod_vendedor`: ¿cuándo estará en `a_valida_usuario` de tilepeak? ¿Qué hacemos con un usuario sin

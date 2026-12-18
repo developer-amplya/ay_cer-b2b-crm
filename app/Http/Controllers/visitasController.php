@@ -57,15 +57,8 @@ class visitasController extends Controller {
      * @return array{VI_VD: string, VD_DENO: string}
      */
     private function captadorPorDefecto(): array {
-        $vd = (string) (Auth::user()->cod_vendedor ?? '');
-        if (!preg_match('/^\d{2}$/', $vd)) {
-            return ['VI_VD' => '', 'VD_DENO' => ''];
-        }
-        $conexGsbase = new ConexGsbase();
-        $q = json_encode(['tabla' => 'vendedores', 'campos' => '0 VD_DENO', 'preguntas' => [['0', '=', $vd]]]);
-        $r = json_decode($conexGsbase->request_gsBase('ws-web', 'a_select', $q, true), true);
-        $reg = isset($r['id']) ? $r : ($r[0] ?? null);
-        return ['VI_VD' => $vd, 'VD_DENO' => (string) ($reg['VD_DENO'] ?? '')];
+        $vd = app(AmbitoVendedor::class)->porDefecto();
+        return ['VI_VD' => $vd['codigo'], 'VD_DENO' => $vd['nombre']];
     }
 
     /**
@@ -644,6 +637,9 @@ class visitasController extends Controller {
         $tipo = strtoupper(trim((string)$tipo)) === 'F' ? 'F' : 'C';
         $cdcl = trim((string)$cdcl);
         if ($cdcl === '') return response()->json(['ok' => false, 'presupuestos' => []]);
+        if ($tipo === 'F' && !app(AmbitoVendedor::class)->puedeVer('fclientes', $cdcl)) {
+            return response()->json(['ok' => false, 'msg' => fclientesController::AJENO, 'presupuestos' => []], 403);
+        }
 
         $conexGsbase = new ConexGsbase();
         $q = json_encode([

@@ -286,14 +286,17 @@
                     <div class="col-sm-3 gs-field">
                         <label for="FC_VEN">Consultor Comercial:</label>
                         <div class="gs-fk-group">
-                            <input type="text" id="FC_VEN" name="FC_VEN" class="form-control gs-fk-code" value="{{ old('FC_VEN') }}" readonly="readonly">
-                            <input type="text" id="VD_DENO" name="VD_DENO" class="form-control gs-fk-deno" value="{{ old('VD_DENO') }}" readonly="readonly" placeholder="Elige consultor...">
+                            <input type="text" id="FC_VEN" name="FC_VEN" class="form-control gs-fk-code" value="{{ old('FC_VEN', $consultor['codigo'] ?? '') }}" readonly="readonly">
+                            <input type="text" id="VD_DENO" name="VD_DENO" class="form-control gs-fk-deno" value="{{ old('VD_DENO', $consultor['nombre'] ?? '') }}" readonly="readonly" placeholder="Elige consultor...">
+                            {{-- Un vendedor graba siempre con su código (fclientesRequest): solo el administrador elige consultor --}}
+                            @unless (auth()->user()->es_vendedor ?? false)
                             <button type="button" aria-labelledby="FC_VEN" class="in-form-btn buscar-clave-ajena btn btn-secondary" title="Buscar Consultor" data-bs-toggle="modal" data-bs-target="#formulario-busqueda" data-bs-backdrop="static" data-bs-keyboard="false" data-entidad="vendedores" data-campos-mostrar="id,VD_DENO,VD_TEL,VD_EMA" data-campos-cabecera="Código, Nombre, Teléfono, E-mail">
                                 <i class="bi bi-search"></i>
                             </button>
                             <button type="button" aria-labelledby="FC_VEN" class="in-form-btn btn-borrar-campo btn btn-secondary" title="Quitar consultor" data-entidad="vendedores">
                                 <i class="bi bi-dash-circle"></i>
                             </button>
+                            @endunless
                         </div>
                     </div>
                 </div>
@@ -862,7 +865,11 @@
                     <div class="col-sm-3">
                         <div class="mb-3">
                             <label for="filtro-fc-ven" style="font-size:12px; font-weight:700;">Consultor:</label>
+                            @if (auth()->user()->es_vendedor ?? false)
+                            <input type="text" id="filtro-fc-ven" class="form-control" value="{{ auth()->user()->cod_vendedor }}" readonly="readonly" title="Solo ves tus futuros clientes">
+                            @else
                             <input type="text" id="filtro-fc-ven" class="form-control" placeholder="Cód. consultor...">
+                            @endif
                         </div>
                     </div>
                 </div>

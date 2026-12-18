@@ -26,6 +26,14 @@ en el grupo web controla los 10 minutos; el layout pinta el contador.
 - La recuperación de contraseña **se queda** (rehecha el 2026-12-16): ya no es parte de esta fase.
 - Vistas sin uso, `/register` y `/password/reset`: ya hechos en la Task 6 de la migración a BS5.
 
+## Estado (2026-12-17, fin del día)
+
+- **Task 1** hecha: commit `d9932ec`. **Task 2** hecha: commits `d1de8be` (visitas del vendedor) y `3a612bf`
+  (fechas del listado de visitas como `dd\mm\aaaa`, `App\Services\FechaGsbase`). Las tres con push.
+- **Task 3** hecha y con commit el 2026-12-18 **sin la validación completa del usuario** (no le da tiempo antes de la
+  beta del lunes): lo que falta por probar está en la fase 9 del plan general. 150 tests en verde.
+- **Siguiente:** Task 4.
+
 ## Restricciones
 
 - Campos comprobados en tilepeak: `visitas.VI_VD` y `fclientes.FC_VEN` con el código de dos dígitos (`"01"`);
@@ -55,11 +63,11 @@ en el grupo web controla los 10 minutos; el layout pinta el contador.
 - Produces: usuario con `cod_vendedor` (`'XX'` o `'\d\d'`), `es_admin: bool`, `es_vendedor: bool`.
 - Produces: `GsbaseUserProvider::codVendedorValido(string $cod): bool` (static) — `XX` o dos dígitos, tras `strtoupper(trim())`.
 
-- [ ] Tests: `XX` entra con `es_admin=true, es_vendedor=false`; `07` entra con `es_vendedor=true`; `''`, `'7'`, `'ABC'`
+- [x] Tests: `XX` entra con `es_admin=true, es_vendedor=false`; `07` entra con `es_vendedor=true`; `''`, `'7'`, `'ABC'`
   y sin la clave no entran, redirigen a `/login` con el aviso de D1 y `assertGuest()`.
-- [ ] Implementar: si el código no es válido, `session()->flash('error', aviso)` y `null` / `false`.
-- [ ] Revisar tests existentes que usan el gsBase falso sin `cod_vendedor` (pasarles `'01'`).
-- [ ] Vivo: test.amplya (`01`) entra. Commit.
+- [x] Implementar: si el código no es válido, `session()->flash('error', aviso)` y `null` / `false`.
+- [x] Revisar tests existentes que usan el gsBase falso sin `cod_vendedor` (pasarles `'01'`).
+- [x] Vivo: test.amplya (`01`) entra. Commit.
 
 ### Task 2: Visitas, solo las del vendedor (D3)
 
@@ -76,16 +84,16 @@ en el grupo web controla los 10 minutos; el layout pinta el contador.
 - `AmbitoVendedor::puedeVer(string $tabla, string $id): bool` — `a_select` del campo de vendedor del registro.
 - `AmbitoVendedor::campoVendedor(string $tabla): ?string` — `VI_VD` / `FC_VEN`.
 
-- [ ] Tests (gsBase falso con `selects` filtrando por la pregunta de vendedor):
+- [x] Tests (gsBase falso con `selects` filtrando por la pregunta de vendedor):
   - la búsqueda de visitas y el listado mandan `['VI_VD','=','07']` a gsBase para el vendedor, y no para `XX`;
   - `/obtener_registros…/visitas/…` y `/obtener_registro/visitas/<id>` de otro vendedor → sin registros;
   - alta y modificación de un vendedor graban `VI_VD = '07'` aunque el formulario mande otro;
   - modificar, borrar o descargar el iCal de una visita ajena → aviso «No puedes ver ni cambiar visitas de otro vendedor.» y nada en gsBase;
   - el administrador ve y graba con el `VI_VD` que elija.
-- [ ] Implementar en `ajaxController` (añadir el filtro a las preguntas de `obtenerTodosRegistros` / `obtenerRegistros`;
+- [x] Implementar en `ajaxController` (añadir el filtro a las preguntas de `obtenerTodosRegistros` / `obtenerRegistros`;
   `obtenerUnRegistro` devuelve vacío si no `puedeVer`) y en `visitasController` (consulta, listado, alta, modificación, borrado, iCal).
-- [ ] Vista: para el vendedor, el captador fijo (solo lectura) y sin filtro de vendedor en el listado.
-- [ ] Vivo con test.amplya (`01`): ve 00001–00003 y no la 00000. Commit.
+- [x] Vista: para el vendedor, el captador fijo (solo lectura) y sin filtro de vendedor en el listado.
+- [x] Vivo con test.amplya (`01`): ve 00001–00003 y no la 00000. Commit.
 
 ### Task 3: Futuros Clientes, solo los del vendedor (D3)
 
@@ -102,7 +110,25 @@ en el grupo web controla los 10 minutos; el layout pinta el contador.
   guardar, borrar), presupuestos y sus líneas, visitas del CRM, archivar visita y traspasar a cliente.
 - [ ] Implementar con `AmbitoVendedor::puedeVer('fclientes', $id)` al principio de cada acción por id.
 - [ ] Vista: para el vendedor, el campo vendedor fijo y sin filtro de vendedor en el listado.
-- [ ] Vivo con test.amplya: ve el lead 00000 (`FC_VEN 01`). Commit.
+- [x] Vivo con test.amplya: ve el lead 00000 (`FC_VEN 01`). Commit (validación completa en la fase 9 del plan general).
+
+**Hecho (sin commit):** `fclientesController` (`AJENO`, `esAjeno`, `documentoAjeno`, `registroUnico`), `fclientesRequest`
+(`FC_VEN` forzado), `AmbitoVendedor::porDefecto()` (también la usa `visitasController::captadorPorDefecto`), vista
+(consultor fijo y filtro de listado fijo para el vendedor), `tests/Feature/FClientesAmbitoTest.php` (17 tests),
+`FClientesGrabarTest` (lead del vendedor en el gsBase falso). Además, fuera del plan:
+- `visitasController::buscarPresupuestosCliente` con tipo `F` y lead ajeno → 403.
+- **Fallo previo arreglado:** con un solo registro gsBase devuelve un objeto y `$res[0]` era el código. Traspasar a
+  cliente daba de alta un **cliente vacío**; el CIF repetido no se detectaba; archivar acción **sobrescribía `FC_TRES`**
+  con solo la última; el listado con un resultado salía mal. Ahora `registroUnico()`.
+- Archivar acción graba la visita con `VI_VD` (el del vendedor; si archiva el administrador, el `FC_VEN` del lead).
+- Listado: `FC_FPA` con `FechaGsbase` (la pantalla del listado no tiene campos de fecha).
+- La descarga de un documento exige que su `DU_FCLI` sea el lead de la URL (para todos).
+- Decisión tomada sin consultar: en un lead propio, la pestaña de visitas del CRM enseña todas sus visitas, aunque alguna
+  tenga otro `VI_VD` (historial completo del lead).
+
+**Vivo en :8003 (solo lecturas, test.amplya `01`):** búsqueda, lupa y listado → solo 00000; documentación, descarga del
+documento 0, presupuestos y visitas del 00000 OK; 00001 → 403 con el aviso. Sin probar en vivo: traspasar y archivar
+(escriben en tilepeak). Pendiente: comprobar como `amplya_administrator` que el administrador lo ve todo.
 
 ### Task 4: Cierre a los 10 minutos sin actividad
 

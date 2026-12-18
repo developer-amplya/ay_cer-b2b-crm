@@ -35,6 +35,26 @@ class AmbitoVendedor
         abort(403, 'Tu usuario no tiene un vendedor asignado en la gestión.');
     }
 
+    /**
+     * Vendedor con el que se rellena una ficha nueva: el del usuario si es vendedor, vacío para el
+     * administrador (lo elige a mano). Solo rellena la pantalla: no rechaza a nadie (eso, vendedor()).
+     *
+     * @return array{codigo: string, nombre: string}
+     */
+    public function porDefecto(): array
+    {
+        $user = Auth::user();
+        $vd = ($user->es_vendedor ?? false) ? (string) $user->cod_vendedor : null;
+        if ($vd === null) {
+            return ['codigo' => '', 'nombre' => ''];
+        }
+        $q = json_encode(['tabla' => 'vendedores', 'campos' => '0 VD_DENO', 'preguntas' => [['0', '=', $vd]]]);
+        $r = json_decode((string) (new ConexGsbase())->request_gsBase('ws-web', 'a_select', $q, true), true);
+        $reg = is_array($r) && isset($r['id']) ? $r : (is_array($r) ? ($r[0] ?? null) : null);
+
+        return ['codigo' => $vd, 'nombre' => (string) (is_array($reg) ? ($reg['VD_DENO'] ?? '') : '')];
+    }
+
     public function campoVendedor(string $tabla): ?string
     {
         return self::CAMPOS[$tabla] ?? null;

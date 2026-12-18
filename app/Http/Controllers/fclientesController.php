@@ -10,13 +10,55 @@ use SimpleXMLElement;
 use ZipArchive;
 use App\Http\Controllers\Concerns\AbrirFichaPorId;
 use App\Http\Controllers\Concerns\RespuestaGsbase;
+use App\Services\AmbitoVendedor;
+use App\Services\FechaGsbase;
 
 class fclientesController extends Controller {
 
     use RespuestaGsbase, AbrirFichaPorId;
 
+    /** Aviso cuando un vendedor pide un futuro cliente de otro (AmbitoVendedor, decisión D3). */
+    public const AJENO = 'No puedes ver ni cambiar futuros clientes de otro vendedor.';
+
     public function __construct() {
         $this->middleware('auth');
+    }
+
+    /** ¿El futuro cliente $id es de otro vendedor? Nunca para el administrador. */
+    private function esAjeno(string $id): bool {
+        return !app(AmbitoVendedor::class)->puedeVer('fclientes', $id);
+    }
+
+    /** ¿El documento $idDoc es de un futuro cliente de otro vendedor (o no existe)? Nunca para el administrador. */
+    private function documentoAjeno(string $idDoc): bool {
+        if (app(AmbitoVendedor::class)->vendedor() === null) {
+            return false;
+        }
+        $q = json_encode(['tabla' => 'dfclientes', 'campos' => '0 DU_FCLI', 'preguntas' => [['0', '=', $idDoc]]]);
+        $doc = $this->registroUnico(json_decode((string) (new ConexGsbase())->request_gsBase('ws-web', 'a_select', $q, true), true));
+        $lead = trim((string) ($doc['DU_FCLI'] ?? ''));
+
+        return $lead === '' || $this->esAjeno($lead);
+    }
+
+    private function respuestaAjeno() {
+        return response()->json(['ok' => false, 'msg' => self::AJENO], 403);
+    }
+
+    private function redirigirAjeno(Request $request) {
+        $request->session()->flash('error', self::AJENO);
+        return redirect(session()->get('ruta_origen', '/fclientes'));
+    }
+
+    /** El registro de un a_select que pide uno: gsBase da un objeto si encuentra uno y una lista si son varios. */
+    private function registroUnico($res): ?array {
+        if (!is_array($res)) {
+            return null;
+        }
+        if (isset($res['id'])) {
+            return $res;
+        }
+        return isset($res[0]) && is_array($res[0]) ? $res[0] : null;
     }
 
     /**
@@ -26,7 +68,8 @@ class fclientesController extends Controller {
         $request->session()->put('ruta_origen', '/fclientes');
         $valor_inicial = $this->idDeLaPeticion($request);
         $accionInicial = $this->accionInicial($request, $valor_inicial);
-        return view('layouts.fclientes', compact('valor_inicial', 'accionInicial'));
+        $consultor = app(AmbitoVendedor::class)->porDefecto(); // un vendedor: el suyo y fijo
+        return view('layouts.fclientes', compact('valor_inicial', 'accionInicial', 'consultor'));
     }
 
     /**
@@ -265,6 +308,9 @@ class fclientesController extends Controller {
             $request->session()->flash('error', 'No sabemos qué lead quieres actualizar: falta su código.');
             return redirect(session()->get('ruta_origen'));
         }
+        if ($this->esAjeno($id)) {
+            return $this->redirigirAjeno($request);
+        }
 
         $datos = $this->construirPayloadFCliente($request, false);
         $datos['ID'] = $id;
@@ -296,6 +342,9 @@ class fclientesController extends Controller {
         if ($id === '') {
             $request->session()->flash('error', 'Ese código de lead no es válido.');
             return redirect(session()->get('ruta_origen', '/fclientes'));
+        }
+        if ($this->esAjeno($id)) {
+            return $this->redirigirAjeno($request);
         }
 
         $payload = json_encode(['tabla' => 'fclientes', 'ID' => $id]);
@@ -361,6 +410,9 @@ class fclientesController extends Controller {
         if ($id === '') {
             return response()->json(['ok' => false, 'msg' => 'Falta el código del lead.'], 400);
         }
+        if ($this->esAjeno($id)) {
+            return $this->respuestaAjeno();
+        }
 
         $conexGsbase = new ConexGsbase();
 
@@ -371,13 +423,11 @@ class fclientesController extends Controller {
             'preguntas' => [['0', '=', $id]]
         ]);
         $resLeadRaw = $conexGsbase->request_gsBase('ws-web', 'a_select', $qLead, true);
-        $resLead = json_decode($resLeadRaw, true);
+        $lead = $this->registroUnico(json_decode($resLeadRaw, true));
 
-        if (!is_array($resLead) || count($resLead) === 0) {
+        if ($lead === null) {
             return response()->json(['ok' => false, 'msg' => 'No encontramos ese futuro cliente en gsBase.'], 404);
         }
-
-        $lead = $resLead[0];
         $cclExistente = trim((string)($lead['FC_CCL'] ?? ''));
         if ($cclExistente !== '' && $cclExistente !== '0') {
             return response()->json([
@@ -395,12 +445,12 @@ class fclientesController extends Controller {
                 'preguntas' => [['CL_CIF', '=', $cif]]
             ]);
             $resCifRaw = $conexGsbase->request_gsBase('ws-web', 'a_select', $qCif, true);
-            $resCif = json_decode($resCifRaw, true);
-            if (is_array($resCif) && count($resCif) > 0) {
-                $nomRep = $resCif[0]['CL_DENO'] ?? $resCif[0]['id'];
+            $cliCif = $this->registroUnico(json_decode($resCifRaw, true));
+            if ($cliCif !== null) {
+                $nomRep = $cliCif['CL_DENO'] ?? $cliCif['id'];
                 return response()->json([
                     'ok'  => false,
-                    'msg' => 'No podemos traspasar este lead: su CIF ya lo tiene el cliente ' . $resCif[0]['id'] . ' (' . $nomRep . ').'
+                    'msg' => 'No podemos traspasar este lead: su CIF ya lo tiene el cliente ' . $cliCif['id'] . ' (' . $nomRep . ').'
                 ], 400);
             }
         }
@@ -469,6 +519,9 @@ class fclientesController extends Controller {
         $id = trim((string)$id);
         if ($id === '') {
             return response()->json(['ok' => false, 'presupuestos' => []]);
+        }
+        if ($this->esAjeno($id)) {
+            return $this->respuestaAjeno();
         }
 
         $conexGsbase = new ConexGsbase();
@@ -550,7 +603,7 @@ class fclientesController extends Controller {
         $conexGsbase = new ConexGsbase();
         $q = json_encode([
             'tabla'     => 'presupuestos',
-            'campos'    => '0 PC_FEC PC_LNA PC_TTT',
+            'campos'    => '0 PC_FEC PC_LNA PC_TTT PC_TIPC PC_CCL',
             'preguntas' => [['0', '=', $idPresupuesto]]
         ]);
         $resRaw = $conexGsbase->request_gsBase('ws-web', 'a_select', $q, true);
@@ -567,6 +620,10 @@ class fclientesController extends Controller {
 
         if (!$reg) {
             return response()->json(['ok' => false, 'lineas' => []]);
+        }
+        // Presupuesto de un futuro cliente: solo si es del vendedor (los de clientes no se restringen)
+        if (($reg['PC_TIPC'] ?? '') === 'F' && $this->esAjeno(trim((string) ($reg['PC_CCL'] ?? '')))) {
+            return $this->respuestaAjeno();
         }
 
         $lnaRaw = $reg['PC_LNA'] ?? [];
@@ -654,6 +711,9 @@ class fclientesController extends Controller {
         if ($id === '') {
             return response()->json(['ok' => false, 'documentos' => []]);
         }
+        if ($this->esAjeno($id)) {
+            return $this->respuestaAjeno();
+        }
 
         $conexGsbase = new ConexGsbase();
         $qDoc = json_encode([
@@ -713,6 +773,9 @@ class fclientesController extends Controller {
         if ($id_fcli === '' || $id_doc === '') {
             abort(404, 'Parámetros no válidos.');
         }
+        if ($this->esAjeno($id_fcli)) {
+            abort(403, self::AJENO);
+        }
 
         $conexGsbase = new ConexGsbase();
         $qDoc = json_encode([
@@ -724,13 +787,9 @@ class fclientesController extends Controller {
             ]
         ]);
         $resRaw = $conexGsbase->request_gsBase('ws-web', 'a_select', $qDoc, true);
-        $res = json_decode($resRaw, true);
+        $res = $this->registroUnico(json_decode($resRaw, true));
 
-        if (is_array($res) && isset($res[0]) && is_array($res[0])) {
-            $res = $res[0];
-        }
-
-        if (!$res || (!isset($res['id']) && !isset($res['0']) && !isset($res['DU_DENO']))) {
+        if (!$res) {
             // Reintento buscando solo por ID
             $qDoc2 = json_encode([
                 'tabla'     => 'dfclientes',
@@ -740,16 +799,11 @@ class fclientesController extends Controller {
                 ]
             ]);
             $resRaw2 = $conexGsbase->request_gsBase('ws-web', 'a_select', $qDoc2, true);
-            $res2 = json_decode($resRaw2, true);
-            if (is_array($res2) && isset($res2[0]) && is_array($res2[0])) {
-                $res2 = $res2[0];
-            }
-            if ($res2 && (isset($res2['id']) || isset($res2['0']) || isset($res2['DU_DENO']))) {
-                $res = $res2;
-            }
+            $res = $this->registroUnico(json_decode($resRaw2, true));
         }
 
-        if (!$res) {
+        // El documento tiene que ser de ese futuro cliente (el reintento busca solo por su código)
+        if (!$res || trim((string) ($res['DU_FCLI'] ?? '')) !== $id_fcli) {
             abort(404, 'Documento no encontrado.');
         }
 
@@ -790,6 +844,10 @@ class fclientesController extends Controller {
         if ($idFcli === '') {
             return response()->json(['ok' => false, 'msg' => 'Falta el código del lead.'], 400);
         }
+        $esModificacion = $idDoc !== '' && $idDoc !== '.';
+        if ($this->esAjeno($idFcli) || ($esModificacion && $this->documentoAjeno($idDoc))) {
+            return $this->respuestaAjeno();
+        }
 
         $contenidoB64 = '';
         if ($request->hasFile('fichero')) {
@@ -822,7 +880,7 @@ class fclientesController extends Controller {
         }
 
         $conexGsbase = new ConexGsbase();
-        if ($idDoc !== '' && $idDoc !== '.') {
+        if ($esModificacion) {
             $payload['ID'] = $idDoc;
             $resRaw = $conexGsbase->request_gsBase('ws-web', 'a_update', json_encode($payload), true);
         } else {
@@ -844,6 +902,9 @@ class fclientesController extends Controller {
         if ($idDoc === '') {
             return response()->json(['ok' => false, 'msg' => 'Falta el código del documento.'], 400);
         }
+        if ($this->documentoAjeno($idDoc)) {
+            return $this->respuestaAjeno();
+        }
 
         $conexGsbase = new ConexGsbase();
         $payload = json_encode(['tabla' => 'dfclientes', 'ID' => $idDoc]);
@@ -860,6 +921,9 @@ class fclientesController extends Controller {
         $id = trim((string)$id);
         if ($id === '' || $id === '.') {
             return response()->json(['visitas' => []]);
+        }
+        if ($this->esAjeno($id)) {
+            return $this->respuestaAjeno();
         }
 
         $conexGsbase = new ConexGsbase();
@@ -1023,6 +1087,9 @@ class fclientesController extends Controller {
         if ($id === '') {
             return response()->json(['ok' => false, 'msg' => 'Falta el código del lead.'], 400);
         }
+        if ($this->esAjeno($id)) {
+            return $this->respuestaAjeno();
+        }
 
         $fecha      = trim((string)$request->input('fecha', date('d/m/Y')));
         $hora       = trim((string)$request->input('hora', date('H:i')));
@@ -1042,11 +1109,20 @@ class fclientesController extends Controller {
 
         $conexGsbase = new ConexGsbase();
 
-        // 1. Grabar la acción archivada en la tabla visitas (VI_TIPC='F')
+        $q = json_encode([
+            'tabla'     => 'fclientes',
+            'campos'    => '0 FC_TRES FC_DENO FC_VEN',
+            'preguntas' => [['0', '=', $id]]
+        ]);
+        $fcli = $this->registroUnico(json_decode($conexGsbase->request_gsBase('ws-web', 'a_select', $q, true), true));
+
+        // 1. Grabar la acción archivada en la tabla visitas (VI_TIPC='F'), del vendedor que la hace
+        //    o, si la archiva el administrador, del vendedor del lead: así sale en sus Visitas
         $dtVisita = [
             'tabla'     => 'visitas',
             'VI_TIPC'   => 'F',
             'VI_CCL'    => $id,
+            'VI_VD'     => app(AmbitoVendedor::class)->vendedor() ?? trim((string) ($fcli['FC_VEN'] ?? '')),
             'VI_FEC'    => $fecha,
             'VI_HORA'   => $hora,
             'VI_TPAC'   => $tipo,
@@ -1062,16 +1138,7 @@ class fclientesController extends Controller {
         $conexGsbase->request_gsBase('ws-web', 'a_insert', json_encode($dtVisita), true);
 
         // 2. También mantener fclientes.FC_TRES actualizado como respaldo
-        $q = json_encode([
-            'tabla'     => 'fclientes',
-            'campos'    => '0 FC_TRES FC_DENO FC_VEN',
-            'preguntas' => [['0', '=', $id]]
-        ]);
-        $resRaw = $conexGsbase->request_gsBase('ws-web', 'a_select', $q, true);
-        $res = json_decode($resRaw, true);
-
-        if (is_array($res) && count($res) > 0) {
-            $fcli = $res[0];
+        if ($fcli !== null) {
             $tresRaw = $fcli['FC_TRES'] ?? [];
             $tres = $this->normalizarArraySubcolumnas($tresRaw, 9);
             $tres[] = [
@@ -1112,9 +1179,11 @@ class fclientesController extends Controller {
         $fHastaCod   = trim((string)$request->input('hasta_cod', ''));
         $fDeno       = trim((string)$request->input('deno', ''));
         $fPob        = trim((string)$request->input('pob', ''));
-        $fVen        = trim((string)$request->input('vendedor', ''));
-        $fDesdeFec   = trim((string)$request->input('desde_fecha', ''));
-        $fHastaFec   = trim((string)$request->input('hasta_fecha', ''));
+        // Un vendedor solo lista lo suyo, pida el vendedor que pida
+        $fVen        = app(AmbitoVendedor::class)->vendedor() ?? trim((string)$request->input('vendedor', ''));
+        // gsBase solo filtra por fecha si va como dd\mm\aaaa; una fecha no válida no filtra
+        $fDesdeFec   = FechaGsbase::paraPregunta((string)$request->input('desde_fecha', '')) ?? '';
+        $fHastaFec   = FechaGsbase::paraPregunta((string)$request->input('hasta_fecha', '')) ?? '';
 
         $preguntas = [];
         if ($fDesdeCod !== '') {
@@ -1150,6 +1219,8 @@ class fclientesController extends Controller {
 
         if (!is_array($registros)) {
             $registros = [];
+        } elseif (isset($registros['id'])) {
+            $registros = [$registros]; // un solo registro: gsBase lo da como objeto
         }
 
         // Ordenar alfabéticamente por denominación o código
@@ -1346,7 +1417,7 @@ class fclientesController extends Controller {
                 'FC_CPA'   => trim($f[15] ?? ''),
                 'FC_ORI'   => trim($f[16] ?? ''),
                 'FC_TIPO'  => trim($f[17] ?? ''),
-                'FC_VEN'   => trim($f[19] ?? ''),
+                'FC_VEN'   => app(AmbitoVendedor::class)->vendedor() ?? trim($f[19] ?? ''), // un vendedor, siempre el suyo
                 'FC_FCR'   => date('d/m/Y')
             ];
 
@@ -1379,7 +1450,7 @@ class fclientesController extends Controller {
         $q = json_encode([
             'tabla'     => 'fclientes',
             'campos'    => '0 FC_DENO FC_POB FC_TEL FC_EMA',
-            'preguntas' => []
+            'preguntas' => app(AmbitoVendedor::class)->restringir('fclientes', [])
         ]);
         $conexGsbase = new ConexGsbase();
         $resRaw = $conexGsbase->request_gsBase('ws-web', 'a_select', $q, true);

@@ -17,6 +17,16 @@ class fclientesRequest extends FormRequest {
     }
 
     /**
+     * Un vendedor graba siempre con su código de consultor (AmbitoVendedor), mande lo que mande el formulario.
+     */
+    protected function prepareForValidation(): void {
+        $vendedor = app(\App\Services\AmbitoVendedor::class)->vendedor();
+        if ($vendedor !== null) {
+            $this->merge(['FC_VEN' => $vendedor]);
+        }
+    }
+
+    /**
      * Get the validation rules that apply to the request.
      * Alineado con esquema fclientes.json y ventanas de GsBase.
      *

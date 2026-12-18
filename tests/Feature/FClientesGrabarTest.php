@@ -65,6 +65,7 @@ class FClientesGrabarTest extends TestCase
     public function test_error_al_guardar_documento_muestra_el_de_gsbase_y_no_menos_2(): void
     {
         $this->arrancarGsbaseFalso(['ejercicios' => self::UN_EJERCICIO,
+            'tablas' => ['fclientes' => [['id' => '00009', 'FC_VEN' => '01']]], // lead del vendedor del login
             'error_insert' => "Error: a_insert|ws-web\n(\"'int' object has no attribute '__getitem__'\",)\n in module gsServer_ps -> insert -> line: 526"]);
         $this->loginGsbase();
 
