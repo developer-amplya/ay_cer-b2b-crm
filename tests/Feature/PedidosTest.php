@@ -61,6 +61,21 @@ class PedidosTest extends TestCase
             ->assertDontSee(self::AVISO_DEMO);
     }
 
+    public function test_en_movil_cada_pedido_es_una_tarjeta_con_etiquetas(): void
+    {
+        $this->entrar();
+
+        $this->get('/pedidos')->assertOk()
+            ->assertSee('tabla-apilable', false)
+            ->assertSee('data-label="Fecha"', false)
+            ->assertSee('data-label="Importe"', false)
+            ->assertSee('<a href="' . url('/pedidos/P001') . '" class="enlace-pedido">P001</a>', false);
+        $this->get('/pedidos/P001')->assertOk()
+            ->assertSee('tabla-apilable', false)
+            ->assertSee('data-label="Descripción"', false)
+            ->assertSee('data-label="Peso"', false);
+    }
+
     public function test_filtra_por_estado(): void
     {
         $this->entrar();

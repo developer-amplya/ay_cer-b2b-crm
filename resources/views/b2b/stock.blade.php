@@ -34,7 +34,7 @@
         <div class="b2b-vacio">No hemos encontrado artículos con esa búsqueda.</div>
     @else
         <div class="table-responsive">
-            <table class="table table-hover align-middle tabla-b2b-stock">
+            <table class="table table-hover align-middle tabla-b2b-stock tabla-apilable">
                 <thead class="table-light">
                     <tr>
                         <th>Código</th>
@@ -47,11 +47,11 @@
                 <tbody>
                     @foreach ($articulos as $a)
                         <tr>
-                            <td class="fw-semibold">{{ $a['codigo'] }}</td>
-                            <td>{{ $a['nombre'] }}</td>
-                            <td>{{ $a['ean'] }}</td>
-                            <td>{{ $a['tono'] }}</td>
-                            <td class="text-end">{{ $a['unidades'] }}</td>
+                            <td class="fw-semibold" data-label="Código">{{ $a['codigo'] }}</td>
+                            <td data-label="Nombre">{{ $a['nombre'] }}</td>
+                            <td data-label="EAN">{{ $a['ean'] }}</td>
+                            <td data-label="Tono/Calibre">{{ $a['tono'] }}</td>
+                            <td class="text-end" data-label="Uds. disponibles">{{ $a['unidades'] }}</td>
                         </tr>
                     @endforeach
                 </tbody>
